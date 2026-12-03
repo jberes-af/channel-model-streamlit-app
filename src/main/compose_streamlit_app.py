@@ -1,0 +1,61 @@
+# src/main/compose_streamlit_app.py
+
+from pathlib import Path
+
+from src.gui.streamlit.app import (
+    StreamlitApp
+)
+from src.gui.streamlit.screens.ccc_model.ccc_business_model_page import (
+    CCCBusinessModelPage
+)
+from src.gui.streamlit.screens.partnership.partnership_model_page import (
+    PartnershipModelPage
+)
+from src.gui.streamlit.state.session_view_model_holder import (
+    SessionViewModelHolder
+)
+from src.main.compose_channel_baseline import (
+    build_channel_baseline_dependencies
+)
+from src.main.compose_partnership_model import (
+    build_partnership_model_dependencies
+)
+
+APP_NAME = "Partnership Economics Model"
+DEFAULT_ROUTE_ID = "partnership"  # "ccc"
+FILE_NAME_FAVICON = Path(r"src/gui/streamlit/static/favicon/favicon.ico")
+
+
+def build_streamlit_app(
+        project_root: Path,
+) -> StreamlitApp:
+    # --- CCC BUSINESS MODEL PAGE
+
+    ccc_holder = SessionViewModelHolder("ccc_business_model_view_model")
+
+    ccc_dependencies = build_channel_baseline_dependencies(ccc_holder)
+    ccc_page = CCCBusinessModelPage(
+        ccc_dependencies.controller,
+        ccc_holder,
+    )
+
+    # --- CCC-AF PARTNERSHIP MODEL PAGE
+
+    partnership_holder = SessionViewModelHolder("partnership_model_view_model")
+
+    partner_dependencies = build_partnership_model_dependencies(partnership_holder)
+
+    partnership_page = PartnershipModelPage(
+        partner_dependencies.controller,
+        partnership_holder,
+    )
+
+    app = StreamlitApp(
+        app_name=APP_NAME,
+        ccc_page=ccc_page,
+        partnership_page=partnership_page,
+        default_page_id=DEFAULT_ROUTE_ID,
+        path_file_favicon=project_root / FILE_NAME_FAVICON,
+    )
+
+    return app

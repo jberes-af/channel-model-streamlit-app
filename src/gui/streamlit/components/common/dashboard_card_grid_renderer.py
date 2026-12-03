@@ -1,4 +1,4 @@
-# /src/gui/streamlit/components/common/dashboard_card_grid_renderer.py
+# src/gui/streamlit/components/common/dashboard_card_grid_renderer.py
 
 import streamlit as st
 

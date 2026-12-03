@@ -1,4 +1,4 @@
-# /src/gui/streamlit/components/table_searchable_renderer.py
+# src/gui/streamlit/components/common/table_searchable_renderer.py
 
 import pandas as pd
 import streamlit as st

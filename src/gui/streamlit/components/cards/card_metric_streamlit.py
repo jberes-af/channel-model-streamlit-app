@@ -1,4 +1,4 @@
-# path_file: src/gui/streamlit/components/cards/card_metric_streamlit.py
+# src/gui/streamlit/components/cards/card_metric_streamlit.py
 
 import streamlit as st
 

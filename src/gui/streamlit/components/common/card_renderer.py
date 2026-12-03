@@ -1,4 +1,4 @@
-# /src/gui/streamlit/components/card_renderer.py
+# src/gui/streamlit/components/common/card_renderer.py
 
 from src.gui.streamlit.components.common.property_grid_renderer import (
     render_property_grid)

@@ -1,4 +1,4 @@
-# /src/gui/streamlit/components/tab_renderer.py
+# src/gui/streamlit/components/widgets/tab_renderer.py
 
 from collections.abc import Callable
 

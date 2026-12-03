@@ -1,4 +1,4 @@
-# /src/gui/streamlit/components/cards/card_property_fields_button_renderer_vertical.py
+# src/gui/streamlit/components/cards/card_property_fields_button_renderer_vertical.py
 
 from html import escape
 

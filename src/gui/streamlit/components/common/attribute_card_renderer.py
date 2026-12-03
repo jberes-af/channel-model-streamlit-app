@@ -1,4 +1,4 @@
-# /src/gui/streamlit/components/common/attribute_card_renderer.py
+# src/gui/streamlit/components/common/attribute_card_renderer.py
 
 from html import escape
 

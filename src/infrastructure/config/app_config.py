@@ -99,8 +99,60 @@ NUMBER_OF_YEARS_IN_MODEL: int = 3
 TENANT_INSTALLATION_FEE_DISCOUNT = Decimal("22.00")
 
 
-CHANNEL_CURRENT_SALES_PCT_RPM: int = 30
-CHANNEL_CURRENT_SALES_PCT_CCM: int = 70
+# Stored as fractional revenue shares (0.70 == 70% of revenue), not patients.
+CHANNEL_CURRENT_SALES_PCT_RPM = Decimal("0.30")
+CHANNEL_CURRENT_SALES_PCT_CCM = Decimal("0.70")
+
+# CY 2026 phase-one scenario defaults. Cohorts are unique people, not a
+# translation of the observed revenue mix. Counts and minute profiles are
+# provisional editable planning assumptions.
+CHANNEL_PATIENT_COUNT = 1000
+# Migrated from 500/100/200/200: participating shares are 500/800, 100/800,
+# 200/800. Neither is removed and the unchanged 1,000 now means participants.
+CHANNEL_PROVISIONAL_COHORT_SHARES = (Decimal("0.625"), Decimal("0.125"), Decimal("0.250"))
+CHANNEL_MINUTE_BANDS = ((0, 9), (10, 19), (20, 39), (40, 59))
+CHANNEL_CCM_MINUTE_WEIGHTS = (Decimal("0.05"), Decimal("0.25"), Decimal("0.50"), Decimal("0.20"))
+CHANNEL_RPM_MINUTE_WEIGHTS = (Decimal("0.05"), Decimal("0.25"), Decimal("0.50"), Decimal("0.20"))
+CHANNEL_ACTIVE_MONTH_COUNTS = (3, 6, 12)
+CHANNEL_ACTIVE_MONTH_WEIGHTS = (Decimal("0.10"), Decimal("0.30"), Decimal("0.60"))
+CHANNEL_RPM_INTERACTION_PROBABILITY = Decimal("0.85")
+CHANNEL_COLLECTION_RATE = Decimal("1.00")
+CHANNEL_CCM_STAFF_COST_PER_HOUR = Decimal("0.00")
+CHANNEL_RPM_STAFF_COST_PER_HOUR = Decimal("0.00")
+
+CHANNEL_CPT_PRICES_2026 = MappingProxyType({
+    "99490": Decimal("66.13"), "99439": Decimal("50.44"),
+    "99470": Decimal("26.05"), "99457": Decimal("51.77"), "99458": Decimal("41.42"),
+})
+CHANNEL_CPT_PRICE_SOURCE = (
+    "CY 2026 Medicare PFS national non-facility, non-QP reference (national GPCI 1.0); "
+    "editable scenario input. Source: CMS CY 2026 MPFS final rule and MedPAC March 2026 "
+    "payment table, checked 2026-12-02. Locality, QP status, payer mix, coverage, "
+    "sequestration, and actual allowed amounts vary."
+)
+
+
+@dataclass(frozen=True)
+class AppConfig:
+    channel_year: int = 2026
+    channel_patient_count: int = CHANNEL_PATIENT_COUNT
+    channel_provisional_cohort_shares: tuple[Decimal, Decimal, Decimal] = CHANNEL_PROVISIONAL_COHORT_SHARES
+    channel_current_sales_pct_ccm: Decimal = CHANNEL_CURRENT_SALES_PCT_CCM
+    channel_current_sales_pct_rpm: Decimal = CHANNEL_CURRENT_SALES_PCT_RPM
+    channel_cpt_prices: Mapping[str, Decimal] = CHANNEL_CPT_PRICES_2026
+    channel_minute_bands: tuple[tuple[int, int], ...] = CHANNEL_MINUTE_BANDS
+    channel_ccm_minute_weights: tuple[Decimal, ...] = CHANNEL_CCM_MINUTE_WEIGHTS
+    channel_rpm_minute_weights: tuple[Decimal, ...] = CHANNEL_RPM_MINUTE_WEIGHTS
+    channel_active_month_counts: tuple[int, ...] = CHANNEL_ACTIVE_MONTH_COUNTS
+    channel_active_month_weights: tuple[Decimal, ...] = CHANNEL_ACTIVE_MONTH_WEIGHTS
+    channel_rpm_interaction_probability: Decimal = CHANNEL_RPM_INTERACTION_PROBABILITY
+    channel_collection_rate: Decimal = CHANNEL_COLLECTION_RATE
+    channel_ccm_staff_cost_per_hour: Decimal = CHANNEL_CCM_STAFF_COST_PER_HOUR
+    channel_rpm_staff_cost_per_hour: Decimal = CHANNEL_RPM_STAFF_COST_PER_HOUR
+
+
+def load_app_config() -> AppConfig:
+    return AppConfig()
 
 
 

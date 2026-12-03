@@ -1,4 +1,4 @@
-# path_file: src/gui/streamlit/dependencies/gui_dependencies.py
+# src/gui/streamlit/dependencies/gui_dependencies.py
 
 from dataclasses import dataclass
 
@@ -28,29 +28,29 @@ from src.infrastructure.visualization.plotly.candidate_end_trend_renderer import
 
 # --- INTERFACE ADAPTERS
 
-from src.interface_adapters.controllers.startup.startup_controller import (
+from src.interface_adapters.controllers.legacy.startup.startup_controller import (
     StartupController,
 )
-from src.interface_adapters.controllers.startup.load_dataset_controller import (
+from src.interface_adapters.controllers.legacy.startup import (
     LoadDatasetController,
 )
-from src.interface_adapters.controllers.episodes.episodes_diagnostics_controller import (
+from src.interface_adapters.controllers.legacy.episodes import (
     EpisodesDiagnosticsController,
 )
-from src.interface_adapters.controllers.episodes.analysis_mattress_controller import (
+from src.interface_adapters.controllers.legacy.episodes.analysis_mattress_controller import (
     MattressSensorEpisodesAnalysisController,
 )
-from src.interface_adapters.controllers.episodes.mattress_reliability_sections_controller import (
+from src.interface_adapters.controllers.legacy.episodes.mattress_reliability_sections_controller import (
     MattressReliabilitySectionsController,
 )
 
-from src.interface_adapters.controllers.analysis.compare_windows_statistics_controller import (
+from src.interface_adapters.controllers.legacy.analysis import (
     CompareWindowStatisticsController,
 )
-from src.interface_adapters.controllers.analysis.analyze_intervals_controller import (
+from src.interface_adapters.controllers.legacy.analysis import (
     AnalyzeWindowIntervalsController
 )
-from src.interface_adapters.controllers.analysis.mattress_analytics_controller import (
+from src.interface_adapters.controllers.legacy.analysis import (
     MattressSensorAnalyticsController,
 )
 

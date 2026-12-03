@@ -1,4 +1,4 @@
-# /src/interface_adapters/view_models/shared/card_grid_view_model.py
+# src/interface_adapters/view_models/common/card_grid_view_model.py
 
 from dataclasses import dataclass, field
 

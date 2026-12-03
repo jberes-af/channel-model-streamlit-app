@@ -1,4 +1,4 @@
-# path-file: src/interface_adapters/presenters/shared_presenter.py
+# src/interface_adapters/presenters/shared_presenter.py
 
 from collections.abc import Mapping
 from datetime import datetime, UTC

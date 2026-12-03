@@ -1,4 +1,4 @@
-# /src/gui/streamlit/components/cards/card_property_value_renderer_hor.py
+# src/gui/streamlit/components/cards/card_property_value_renderer_hor.py
 
 from html import escape
 

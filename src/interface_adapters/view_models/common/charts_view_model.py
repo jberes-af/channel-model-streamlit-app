@@ -1,4 +1,4 @@
-# /src/interface_adapters/view_models/charts_view_model.py
+# src/interface_adapters/view_models/common/charts_view_model.py
 
 from collections.abc import Sequence
 from dataclasses import dataclass

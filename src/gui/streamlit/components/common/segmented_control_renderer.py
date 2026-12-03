@@ -1,3 +1,4 @@
+# src/gui/streamlit/components/common/segmented_control_renderer.py
 # src/gui/streamlit/components/common/segmented_control_renderer.txt
 
 from typing import Any

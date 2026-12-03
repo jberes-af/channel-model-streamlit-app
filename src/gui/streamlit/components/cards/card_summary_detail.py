@@ -1,4 +1,4 @@
-# /src/gui/streamlit/components/shared/card_summary_detail.py
+# src/gui/streamlit/components/cards/card_summary_detail.py
 
 from html import escape
 

@@ -1,2 +1,2 @@
-# /src/gui/streamlit/components/sidebar_inputs.py
+# src/gui/streamlit/components/common/sidebar_inputs.py
 

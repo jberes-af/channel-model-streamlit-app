@@ -1,4 +1,4 @@
-# /src/gui/streamlit/components/property_grid_renderer.py
+# src/gui/streamlit/components/common/property_grid_renderer.py
 
 from src.gui.streamlit.components.common.property_field_renderer import render_property_field
 

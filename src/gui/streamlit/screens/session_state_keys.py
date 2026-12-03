@@ -1,10 +1,5 @@
-# path_file: src/gui/streamlit/screens.session_state_keys.py
+# src/gui/streamlit/screens/session_state_keys.py
 
-OVERVIEW_VM_KEY = "overview_view_model"
-DIAGNOSTICS_VM_KEY = "diagnostics_view_model"
-MATTRESS_EPISODES_ANALYSIS_VM_KEY = "mattress_episodes_analysis_view_model"
-DIAGNOSTICS_DATA_QUALITY_VM_KEY = "diagnostics_data_quality_view_model"
-COMPARE_EPISODE_WINDOW_STATS_VM_KEY = "compare_episode_window_statistics_view_model"
-ANALYZE_INTERVALS_VM_KEY = "analyze_intervals_view_model"
-ANALYZE_MATTRESS_START_END_TIMES_VM_KEY = "analyze_mattress_start_end_times_view_model"
-RAW_EPISODE_TIMELINES_VM_KEY = "raw_episode_timelines_view_models"
+
+CHANNEL_BASELINE_LAST_REQUEST_KEY = "channel_baseline_last_successful_request"
+PARTNERSHIP_MODEL_LAST_REQUEST_KEY = "partnership_model_last_successful_request"

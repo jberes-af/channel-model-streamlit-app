@@ -1,4 +1,4 @@
-# /src/gui/streamlit/components/badge_renderer.py
+# src/gui/streamlit/components/cards/badge_renderer.py
 
 
 import streamlit as st

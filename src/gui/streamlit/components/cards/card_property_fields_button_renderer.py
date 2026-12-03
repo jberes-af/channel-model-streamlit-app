@@ -1,4 +1,4 @@
-# /src/gui/streamlit/components/cards/card_property_fields_button_renderer.py
+# src/gui/streamlit/components/cards/card_property_fields_button_renderer.py
 
 import streamlit as st
 

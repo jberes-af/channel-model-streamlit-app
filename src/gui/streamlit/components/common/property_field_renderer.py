@@ -1,4 +1,4 @@
-# /src/gui/streamlit/components/property_field_renderer.py
+# src/gui/streamlit/components/common/property_field_renderer.py
 
 from src.interface_adapters.view_models.common.property_field_view_model import (
     PropertyStatus,

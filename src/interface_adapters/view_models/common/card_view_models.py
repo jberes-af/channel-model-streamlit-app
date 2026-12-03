@@ -1,4 +1,4 @@
-# /src/interface_adapters/view_models/shared/card_view_models.py
+# src/interface_adapters/view_models/common/card_view_models.py
 
 from collections.abc import Iterable
 from dataclasses import dataclass
