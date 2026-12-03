@@ -14,7 +14,7 @@ from src.gui.streamlit.screens.partnership.section_assumptions import (
     PartnershipAssumptionsFormData,
     render_assumptions_section,
 )
-from src.gui.streamlit.screens.partnership.section_results import (
+from src.gui.streamlit.screens.partnership.results.section_results import (
     render_results_section,
 )
 from src.gui.streamlit.screens.partnership.section_sources import (
@@ -117,7 +117,43 @@ class PartnershipModelPage:
 
         stale = (old_request != request)
 
-        clicked = st.button(
+        st.write("")
+
+        clicked, stale = self._render_button_run_model(
+            stale=stale,
+            request=request,
+            errors=errors,
+        )
+
+        vm = self.view_model_holder.get()
+
+        if vm is not None and stale:
+            st.warning("Showing the last successful result; draft assumptions have changed.")
+
+        render_results_section(vm)
+
+        st.write("")
+
+        render_sources_and_limitations_section()
+
+    def _render_button_run_model(
+            self,
+            stale: bool,
+            request: PartnershipModelRequest,
+            errors: list[str],
+    ) -> tuple[bool, bool]:
+
+        st.html(
+            """
+            <style>
+            .st-key-pm_run button p {
+                font-size: 1.25rem;
+                font-weight: 600;
+            }
+            </style>
+            """
+        )
+        clicked: bool = st.button(
             "Run Model",
             type="primary",
             disabled=request is None or bool(errors),
@@ -133,10 +169,4 @@ class PartnershipModelPage:
                 st.error(str(exc))
                 stale = True
 
-        vm = self.view_model_holder.get()
-
-        if vm is not None and stale:
-            st.warning("Showing the last successful result; draft assumptions have changed.")
-
-        render_results_section(vm)
-        render_sources_and_limitations_section()
+        return clicked, stale
