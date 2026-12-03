@@ -4,7 +4,7 @@ import streamlit as st
 
 # --- APPLICATION
 
-from src.application.partnership.partnership_model_dtos import (
+from src.application.use_cases.partnership.partnership_model_dtos import (
     PartnershipModelRequest,
 )
 
@@ -18,7 +18,7 @@ from src.gui.streamlit.screens.partnership.section_results import (
     render_results_section,
 )
 from src.gui.streamlit.screens.partnership.section_sources import (
-    render_sources_and_limitations_sections
+    render_sources_and_limitations_section
 )
 from src.gui.streamlit.state.session_view_model_holder import (
     SessionViewModelHolder
@@ -43,22 +43,18 @@ class PartnershipModelPage:
 
     def render(self) -> None:
         st.title("Partnership Model")
-        st.caption("AF–CCC RTM economic allocation scenario "
-                   "· CY 2026 reference rates"
-                   " · expected values"
-                   )
-        st.warning(
-            "Economic allocation only. This does not assign billing, receivables, "
-            "accounting revenue recognition, or cash timing.")
+        st.caption("AF–CCC RTM economic allocation scenario")
 
-        assumptions: PartnershipAssumptionsFormData = render_assumptions_section()
+        assumptions: PartnershipAssumptionsFormData = (
+            render_assumptions_section()
+        )
 
         request: PartnershipModelRequest | None = None
         errors: list[str] = []
         try:
             if any(
-                band.weight < 0
-                for band in assumptions.management_bands + assumptions.device_day_bands
+                    band.weight < 0
+                    for band in assumptions.management_bands + assumptions.device_day_bands
             ):
                 raise ValueError(
                     "Band weights exceed 100%; reduce editable weights."
@@ -102,9 +98,15 @@ class PartnershipModelPage:
             errors.append(str(exc))
 
         if request is not None:
-            from src.application.partnership.calculate_partnership_model_service import validate_request
+
+            from src.application.use_cases.partnership. \
+                calculate_partnership_model_service import (
+                validate_request
+            )
+
             try:
                 validate_request(request)
+
             except ValueError as exc:
                 errors.append(str(exc))
 
@@ -112,9 +114,11 @@ class PartnershipModelPage:
             st.error(err)
 
         old_request = st.session_state.get(PARTNERSHIP_MODEL_LAST_REQUEST_KEY)
+
         stale = (old_request != request)
+
         clicked = st.button(
-            "Run model",
+            "Run Model",
             type="primary",
             disabled=request is None or bool(errors),
             key="pm_run",
@@ -128,8 +132,11 @@ class PartnershipModelPage:
             except (ValueError, ArithmeticError) as exc:
                 st.error(str(exc))
                 stale = True
+
         vm = self.view_model_holder.get()
+
         if vm is not None and stale:
             st.warning("Showing the last successful result; draft assumptions have changed.")
+
         render_results_section(vm)
-        render_sources_and_limitations_sections()
+        render_sources_and_limitations_section()

@@ -5,24 +5,29 @@ from typing import Sequence
 
 import streamlit as st
 
-from src.application.partnership.partnership_model_dtos import WeightedBand
-
+from src.application.use_cases.partnership.partnership_model_dtos import WeightedBand
 
 CODE_SOURCE = (
     "CY 2026 Medicare PFS national non-facility non-QP reference, GPCI 1.0; "
     "editable scenario input."
 )
 CODE_STATUS = (
-    "Reference only; payer, locality, QP status, coverage and contract rates vary; "
-    "checked 2026-12-03."
+    "Reference only; payer, locality, QP status, coverage and contract"
+    " rates vary; checked December 3, 2026."
 )
 
 
-def decimal_from_widget(value: object) -> Decimal:
+def decimal_from_widget(
+        value: object,
+) -> Decimal:
     return Decimal(str(value))
 
 
-def percentage_input(label: str, default_percent: Decimal | int, key: str) -> Decimal:
+def percentage_input(
+        label: str,
+        default_percent: Decimal | int,
+        key: str,
+) -> Decimal:
     value = st.number_input(
         label,
         min_value=0.0,
@@ -35,12 +40,12 @@ def percentage_input(label: str, default_percent: Decimal | int, key: str) -> De
     return decimal_from_widget(value) / Decimal(100)
 
 
+# Render weights with each weight permanently paired to its own bounds.
 def render_weighted_bands(
-    label: str,
-    default_bands: Sequence[WeightedBand],
-    key_prefix: str,
+        label: str,
+        default_bands: Sequence[WeightedBand],
+        key_prefix: str,
 ) -> tuple[WeightedBand, ...]:
-    """Render weights with each weight permanently paired to its own bounds."""
     if not default_bands:
         raise ValueError("At least one weighted band is required")
 

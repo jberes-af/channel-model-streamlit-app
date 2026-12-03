@@ -3,7 +3,7 @@ from decimal import Decimal as D
 
 import pytest
 
-from src.application.sales_channel.calculate_channel_base_ccm_rpm_use_case import (
+from src.application.use_cases.sales_channel import (
     ChannelBaselineRequest,
     calculate_channel_base_ccm_rpm,
 )
@@ -80,7 +80,7 @@ def test_phase_one_request_contains_only_participating_cohorts():
 
 
 def _minimal_request():
-    from src.application.sales_channel.calculate_channel_base_ccm_rpm_use_case import (
+    from src.application.use_cases.sales_channel import (
         CptPrice, MinuteBand, WeightedMonths,
     )
 

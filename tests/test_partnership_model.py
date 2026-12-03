@@ -4,8 +4,8 @@ from decimal import Decimal as D
 
 import pytest
 
-from src.application.partnership.calculate_partnership_model_service import calculate_partnership_model
-from src.application.partnership.partnership_model_dtos import (
+from src.application.use_cases.partnership.calculate_partnership_model_service import calculate_partnership_model
+from src.application.use_cases.partnership.partnership_model_dtos import (
     PartnershipCodePrice, PartnershipModelRequest, WeightedBand,
 )
 

@@ -1,5 +1,5 @@
 # src/interface_adapters/controllers/partnership_model_controller.py
-from src.application.partnership.partnership_model_dtos import PartnershipModelRequest
+from src.application.use_cases.partnership.partnership_model_dtos import PartnershipModelRequest
 from src.interface_adapters.presenters.partnership_model_presenter import PartnershipModelPresenter
 
 

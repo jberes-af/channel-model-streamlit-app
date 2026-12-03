@@ -1,4 +1,4 @@
-# src/application/partnership/partnership_model_dtos.py
+# src/application/use_cases/partnership/partnership_model_dtos.py
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Mapping
@@ -17,13 +17,50 @@ class PartnershipCodePrice:
     source: str
     status: str
 
+@dataclass(frozen=True)
+class CommercialInputs:
+    initial_active_customers: Decimal
+    new_activations_per_month: Decimal
+    monthly_retention: Decimal
+    horizon_months: int
+    initial_equipment_already_deployed:bool
+    practitioner_retention: Decimal
+    collection_realization: Decimal
+    ccc_fee_per_active_patient_month: Decimal
+
 
 @dataclass(frozen=True)
-class CccCostAssumptions:
+class RtmActivityAndPriceInputs:
+    code_prices: dict[str, PartnershipCodePrice]
+    management_bands: tuple[WeightedBand, ...]
+    device_day_bands: tuple[WeightedBand, ...]
+    management_eligibility: Decimal
+    interaction_probability: Decimal
+    device_eligibility: Decimal
+
+
+@dataclass(frozen=True)
+class CccCostInputs:
     service_hours_per_active_patient_month: Decimal
     loaded_hourly_cost: Decimal
     other_variable_cost_per_active_patient_month: Decimal
     fixed_monthly_cost: Decimal
+
+
+@dataclass(frozen=True)
+class AfCostInputs:
+    af_cloud_cost: Decimal
+    af_connectivity_cost: Decimal
+    af_analytics_cost: Decimal
+    af_technical_support_cost: Decimal
+    af_maintenance_allowance: Decimal
+    af_fixed_monthly_overhead: Decimal
+    hardware_cost_per_activation: Decimal
+    shipping_cost_per_activation: Decimal
+    provisioning_cost_per_activation: Decimal
+    activation_cost_per_activation: Decimal
+    installation_cost_per_activation: Decimal
+    recovery_months: int
 
 
 @dataclass(frozen=True)
@@ -55,7 +92,7 @@ class PartnershipModelRequest:
     activation_cost_per_activation: Decimal
     installation_cost_per_activation: Decimal
     recovery_months: int
-    ccc_costs: CccCostAssumptions | None = None
+    ccc_costs: CccCostInputs | None = None
 
 
 @dataclass(frozen=True)

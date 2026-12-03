@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
-from src.application.sales_channel.calculate_channel_base_ccm_rpm_use_case import ChannelBaselineResponse
+from src.application.use_cases.sales_channel import ChannelBaselineResponse
 from src.interface_adapters.ports.view_model_sink import ViewModelSink
 
 

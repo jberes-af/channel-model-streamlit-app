@@ -1,4 +1,4 @@
-# src/application/sales_channel/calculate_channel_base_ccm_rpm_use_case.py
+# src/application/use_cases/sales_channel/calculate_channel_base_ccm_rpm_use_case.py
 """Deterministic annual CCM/RPM management-services baseline (CY 2026)."""
 
 from __future__ import annotations

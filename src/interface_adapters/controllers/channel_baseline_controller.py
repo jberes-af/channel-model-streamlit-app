@@ -1,10 +1,9 @@
 # src/interface_adapters/controllers/channel_baseline_controller.py
-from src.application.sales_channel.calculate_channel_base_ccm_rpm_use_case import (
+from src.application.use_cases.sales_channel import (
     CalculateChannelBaseCcmRpmUseCase, ChannelBaselineRequest,
 )
 from src.interface_adapters.presenters.channel_baseline_presenter import (
-    ChannelBaselinePresenter, ChannelBaselineViewModel,
-)
+    ChannelBaselinePresenter, )
 
 
 class ChannelBaselineController:

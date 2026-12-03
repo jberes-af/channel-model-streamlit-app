@@ -3,7 +3,7 @@ from decimal import Decimal as D
 
 import pytest
 
-from src.application.sales_channel.calculate_channel_base_ccm_rpm_use_case import (
+from src.application.use_cases.sales_channel import (
     CptPrice, ChannelBaselineRequest, MinuteBand, WeightedMonths,
     calculate_channel_base_ccm_rpm,
 )

@@ -5,7 +5,7 @@ from decimal import Decimal
 import pandas as pd
 import streamlit as st
 
-from src.application.sales_channel.calculate_channel_base_ccm_rpm_use_case import (
+from src.application.use_cases.sales_channel.calculate_channel_base_ccm_rpm_use_case import (
     CptPrice,
     ChannelBaselineRequest,
     MinuteBand,
@@ -158,10 +158,7 @@ def render_channel_baseline(
         controller,
         view_model_holder: SessionViewModelHolder,
 ) -> None:
-    st.title("🚧 CCC Business Model")
-    st.warning(
-        "This page is not developed."
-    )
+    render_channel_baseline2(controller, view_model_holder)
 
 
 def render_channel_baseline2(controller, view_model_holder: SessionViewModelHolder) -> None:

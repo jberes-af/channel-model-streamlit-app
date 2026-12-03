@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from src.application.sales_channel.calculate_channel_base_ccm_rpm_use_case import CalculateChannelBaseCcmRpmUseCase
+from src.application.use_cases.sales_channel import CalculateChannelBaseCcmRpmUseCase
 from src.interface_adapters.controllers.channel_baseline_controller import ChannelBaselineController
 from src.interface_adapters.presenters.channel_baseline_presenter import ChannelBaselinePresenter
 from src.interface_adapters.ports.view_model_sink import ViewModelSink

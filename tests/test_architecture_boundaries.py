@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from decimal import Decimal as D
 
-from src.application.partnership.calculate_partnership_model_service import calculate_partnership_model
+from src.application.use_cases.partnership.calculate_partnership_model_service import calculate_partnership_model
 from src.gui.streamlit.state.session_view_model_holder import SessionViewModelHolder
 from src.interface_adapters.presenters.partnership_model_presenter import (
     PartnershipModelPresenter, PartnershipModelViewModel,
@@ -36,7 +36,7 @@ builtins.__import__ = guarded_import
 from decimal import Decimal as D
 from dataclasses import asdict
 from src.main.compose_partnership_application import build_partnership_use_case
-from src.application.sales_channel.calculate_channel_base_ccm_rpm_use_case import (
+from src.application.use_cases.sales_channel import (
     CalculateChannelBaseCcmRpmUseCase, ChannelBaselineRequest, CptPrice, MinuteBand, WeightedMonths,
 )
 from test_partnership_model import request
@@ -74,7 +74,7 @@ def test_partnership_presenter_writes_plain_view_model_to_sink():
 
 
 def test_baseline_presenter_writes_plain_view_model_to_sink():
-    from src.application.sales_channel.calculate_channel_base_ccm_rpm_use_case import (
+    from src.application.use_cases.sales_channel import (
         ChannelBaselineRequest, CptPrice, MinuteBand, WeightedMonths, CalculateChannelBaseCcmRpmUseCase,
     )
 
@@ -98,9 +98,9 @@ def test_baseline_presenter_writes_plain_view_model_to_sink():
 
 
 def test_streamlit_composition_shares_each_page_sink_and_separates_pages():
-    app = build_streamlit_app()
-    ccc = app.ccc_page
-    partnership = app.partnership_page
+    app = build_streamlit_app(ROOT)
+    ccc = app._ccc_page
+    partnership = app._partnership_page
     assert ccc.controller._presenter._output is ccc.view_model_holder
     assert partnership.controller._presenter._output is partnership.view_model_holder
     assert ccc.view_model_holder is not partnership.view_model_holder

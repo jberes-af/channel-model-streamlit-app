@@ -1,7 +1,7 @@
-# src/application/partnership/calculate_partnership_model_service.py
+# src/application/use_cases/partnership/calculate_partnership_model_service.py
 from decimal import Decimal
 
-from src.application.partnership.partnership_model_dtos import (
+from src.application.use_cases.partnership.partnership_model_dtos import (
     PartnershipModelRequest, PartnershipModelResponse, PartnershipCodeResult,
     MonthlyPartnershipResult, RetentionSensitivity,
 )

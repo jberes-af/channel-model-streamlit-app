@@ -1,6 +1,6 @@
 # src/interface_adapters/presenters/partnership_model_presenter.py
 from dataclasses import dataclass
-from src.application.partnership.partnership_model_dtos import PartnershipModelResponse
+from src.application.use_cases.partnership.partnership_model_dtos import PartnershipModelResponse
 
 from src.interface_adapters.ports.view_model_sink import ViewModelSink
 

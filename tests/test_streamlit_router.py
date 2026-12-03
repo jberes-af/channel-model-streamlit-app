@@ -28,14 +28,22 @@ def test_router_registers_only_bound_render_methods_in_sidebar(monkeypatch):
 
     monkeypatch.setattr(router.st, "Page", page)
     monkeypatch.setattr(router.st, "navigation", navigation)
-    router.run_router(ccc, partnership)
+    router.run_router("ccc", ccc, partnership)
 
     assert len(page_defs) == 2
     assert page_defs[0][0].__self__ is ccc
     assert page_defs[0][0].__name__ == "render"
-    assert page_defs[0][1] == {"title": "CCC Business Model", "default": True}
+    assert page_defs[0][1] == {
+        "title": "CCC Business Model",
+        "url_path": "ccc",
+        "default": True,
+    }
     assert page_defs[1][0].__self__ is partnership
     assert page_defs[1][0].__name__ == "render"
-    assert page_defs[1][1] == {"title": "Partnership Model", "url_path": "partnership"}
+    assert page_defs[1][1] == {
+        "title": "Partnership Model",
+        "url_path": "partnership",
+        "default": False,
+    }
     assert calls["navigation_kwargs"] == {"position": "sidebar"}
     assert calls["ran"] is True

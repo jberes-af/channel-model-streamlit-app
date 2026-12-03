@@ -1,1 +1,1 @@
-# src/gui/__init__.py
+# src/interface_adapters/ports/__init__.py

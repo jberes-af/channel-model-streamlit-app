@@ -1,6 +1,6 @@
 # src/main/compose_partnership_application.py
 
-from src.application.partnership.calculate_partnership_model_use_case import (
+from src.application.use_cases.partnership.calculate_partnership_model_use_case import (
     CalculatePartnershipModelUseCase
 )
 
