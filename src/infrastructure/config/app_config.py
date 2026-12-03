@@ -1,4 +1,4 @@
-# src/main/host_inputs.py
+# src/infrastructure/config/app_config.py
 
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -12,15 +12,57 @@ CPT_CODE_PRICES: Mapping[str, Decimal] = MappingProxyType({
     "98980": Decimal("54.11"),
     "98981": Decimal("41.42"),
     "98985": Decimal("51.44"),
+
+    "99453": Decimal("21.71"),
+    "99454": Decimal("47.43"),
+    "99445": Decimal("47.43"),
+    "99457": Decimal("51.77"),
+    "99458": Decimal("41.42"),
+    "99470": Decimal("26.05"),
+    "99091": Decimal("55.45"),
+
+    "99490": Decimal("66.13"),
+    "99439": Decimal("50.44"),
+    "99491": Decimal("89.18"),
+    "99437": Decimal("63.13"),
+    "99487": Decimal("144.29"),
+    "99489": Decimal("78.16"),
+
+    "99424": Decimal("87.51"),
+    "99425": Decimal("61.46"),
+    "99426": Decimal("67.8"),
+    "99427": Decimal("54.11"),
+
 })
 
 CPT_CODE_DEFINITIONS: Mapping[str, str] = MappingProxyType({
-    "98975": "Initial setup and education",
-    "98977": "MSK device-data: 16–30 days per 30-day period",
-    "98979": "Provider management: first 10 minutes per calendar month",
-    "98980": "Provider management: first 20 minutes per calendar month",
-    "98981": "Provider management: each additional 20 minutes",
-    "98985": 'MSK device-data: 2–15 days per 30-day period',
+    "98975": "RTM Initial setup and education",
+    "98977": "RTM MSK device-data: 16–30 days per 30-day period",
+    "98979": "RTM Provider management: first 10 minutes per calendar month",
+    "98980": "RTM Provider management: first 20 minutes per calendar month",
+    "98981": "RTM Provider management: each additional 20 minutes",
+    "98985": "RTM MSK device-data: 2–15 days per 30-day period",
+
+    "99453": "RPM Initial setup & patient education",
+    "99454": "RPM Standard device supply (16–30 days)",
+    "99445": "RPM NEW shorter device supply (2–15 days)",
+    "99457": "RPM First management threshold w/ live interaction",
+    "99458": "RPM Additional management increments",
+    "99470": "RPM NEW shorter management threshold (10 min)",
+    "99091": "RPM Physician interpretation & data review",
+
+    "99490": "CCM First 20 min clinical staff time",
+    "99439": "CCM Additional 20 min increments",
+    "99491": "CCM First 30 min physician/QHP time",
+    "99437": "CCM Additional 30 min physician/QHP increments",
+    "99487": "CCM Complex: first 60 min",
+    "99489": "CCM Complex: additional 30 min",
+
+    "99424": "PCM Physician/QHP: first 30 min",
+    "99425": "PCM Physician/QHP: additional 30 min",
+    "99426": "PCM Clinical staff: first 30 min",
+    "99427": "PCM Clinical staff: additional 30 min",
+
 })
 
 PATIENT_COUNT = 1000
@@ -56,8 +98,14 @@ INSTALLATION_CHARGE = Decimal("99.00")
 NUMBER_OF_YEARS_IN_MODEL: int = 3
 TENANT_INSTALLATION_FEE_DISCOUNT = Decimal("22.00")
 
+
+CHANNEL_CURRENT_SALES_PCT_RPM: int = 30
+CHANNEL_CURRENT_SALES_PCT_CCM: int = 70
+
+
+
 @dataclass(frozen=True)
-class AlertaHomeAssumptions:
+class RtmPlatformProviderAssumptions:
     installation_charge: Decimal
     subscription_per_month_provider: Decimal
     subscription_per_month_tenant: Decimal
@@ -100,7 +148,7 @@ class HostInputs:
     cpt_code_inputs: CptCodeAssumptions
 
     rtm_provider_assumptions: RtmProviderAssumptions
-    alerta_home_assumptions: AlertaHomeAssumptions
+    alerta_home_assumptions: RtmPlatformProviderAssumptions
 
     output_file_name: str
     version: str
@@ -131,7 +179,7 @@ def load_host_inputs() -> HostInputs:
         ),
 
         alerta_home_assumptions=(
-            AlertaHomeAssumptions(
+            RtmPlatformProviderAssumptions(
                 installation_charge=INSTALLATION_CHARGE,
                 subscription_per_month_provider=ALERTA_HOME_SUBSCRIPTION_PER_MONTH_PROVIDER,
                 subscription_per_month_tenant=ALERTA_HOME_SUBSCRIPTION_PER_TENANT,
@@ -144,7 +192,7 @@ def load_host_inputs() -> HostInputs:
                 model_year_count=NUMBER_OF_YEARS_IN_MODEL,
             )),
 
-        output_file_name = f"rtm_billing_model_results-{OUTPUT_FILE_SUFFIX}.md",
-        version = OUTPUT_FILE_SUFFIX,
+        output_file_name=f"rtm_billing_model_results-{OUTPUT_FILE_SUFFIX}.md",
+        version=OUTPUT_FILE_SUFFIX,
 
     )

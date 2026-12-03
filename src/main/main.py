@@ -1,114 +1,117 @@
-# src/main/main.py
+# path-file: src/main/main.py
 
-from os import startfile
+"""
+Local entry point:
+python -m streamlit run src/main/main.py
+"""
+
 from pathlib import Path
 
-from src.domain.entities import (
-    RtmPatientMonthProfile,
-    RtmAnnualRevenuePerPatient,
-    ProviderAnnualProfit,
-    AlertaHomeProfitProfile,
+import sys
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import logging
+
+# --- APPLICATION
+
+# --- UI FRAMEWORK
+
+from src.gui.streamlit.app import run_app
+
+# --- INTERFACE ADAPTERS
+
+# --- MAIN & COMPOSITE ROOT
+
+from src.infrastructure.config.app_config import (
+    AppConfig,
+    load_app_config,
 )
-from src.application.generate_patient_rtm_profiles import (
-    get_profiles,
+from src.main.compose_infrastructure_adapters import (
+    InfrastructureAdaptersContainer,
+    build_infrastructure_adapters,
 )
-from src.application.calculate_revenues_use_case import (
-    calculate_patient_annual_revenues,
+from src.main.compose_use_cases import (
+    UseCasesContainer,
+    build_use_cases,
 )
-from src.application.calculate_provider_profit_use_case import (
-    calculate_patient_profit_profiles,
+from src.main.compose_presenters import (
+    PresentersContainer,
+    build_presenters,
 )
-from src.application.calculate_alerta_home_economics_use_case import (
-    calculate_alerta_home_profit_profiles,
+from src.main.compose_controllers import (
+    ControllersContainer,
+    build_controllers,
 )
-from src.interface_adapters.handle_outputs import (
-    display_results,
-)
-from src.main.host_inputs import (
-    CptCodeAssumptions,
-    RtmProviderAssumptions,
-    AlertaHomeAssumptions,
-    HostInputs,
-    load_host_inputs,
+from src.main.compose_gui_dependencies import (
+    GuiDependenciesContainer,
+    build_gui_dependencies,
 )
 
+if TYPE_CHECKING:
+    pass
+
+
+def configure_logging() -> None:
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(levelname)s |  %(message)s | %(filename)s:%(lineno)d",
+    )
+
+
 ROOT_DIR = Path(__file__).parent.parent.parent
+APP_NAME = "Alerta Analytics"
+DEFAULT_ROUTE_ID = "overview"
 
 
 # --- PROGRAM
 
-def main() -> None:
-    # --- INPUTS
+def main() -> int:
+    configure_logging()
 
-    host_inputs: HostInputs = load_host_inputs()
-    provider_inputs: RtmProviderAssumptions = host_inputs.rtm_provider_assumptions
-    cpt_code_inputs: CptCodeAssumptions = host_inputs.cpt_code_inputs
-    alerta_home_inputs: AlertaHomeAssumptions = host_inputs.alerta_home_assumptions
+    app_config: AppConfig = load_app_config()
 
-    # --- GENERATE RANDOM CPT CODE PROFILES PER PATIENT-MONTH
+    use_cases_container: UseCasesContainer = (
+        build_use_cases(
+            project_root=ROOT_DIR,
+            app_config=app_config,
+        ))
 
-    profiles: tuple[RtmPatientMonthProfile, ...] = get_profiles(
-        patient_count=host_inputs.patient_count,
-        interaction_probability=provider_inputs.interaction_probability,
-        minute_bands=provider_inputs.minute_bands,
-        minute_weights=provider_inputs.minute_weights,
-        active_month_counts=provider_inputs.active_month_counts,
-        active_month_weights=provider_inputs.active_month_weights,
-        device_day_bands=provider_inputs.device_day_bands,
-        device_day_weights=provider_inputs.device_day_weights,
+    presenters_container: PresentersContainer = (
+        build_presenters()
     )
 
-    # --- CALCULATE REVENUE
-
-    annual_revenues_per_patient: tuple[RtmAnnualRevenuePerPatient, ...] = (
-        calculate_patient_annual_revenues(
-            profiles=profiles,
-            cpt_price_mapping=cpt_code_inputs.cpt_code_prices,
-        )
+    infrastructure_container: InfrastructureAdaptersContainer = (
+        build_infrastructure_adapters()
     )
 
-    # --- CALCULATE ANNUAL PROVIDER PROFIT PER PATIENT INCLUDING ALERTA HOME COSTS
+    controllers_container: ControllersContainer = (
+        build_controllers(
+            infrastructure_container=infrastructure_container,
 
-    annual_provider_profit_profiles: ProviderAnnualProfit = (
-        calculate_patient_profit_profiles(
-            revenue_profiles=annual_revenues_per_patient,
-            provider_cost_rate=provider_inputs.provider_cost_rate,
-            billing_cost_of_sales_percent=provider_inputs.billing_cost_of_sales_percent,
-            alerta_home_monthly_subscription=provider_inputs.alerta_home_subscription_provider,
-        )
+            use_cases_container=use_cases_container,
+            presenters_container=presenters_container,
+        ))
+
+    gui_dependencies_container: GuiDependenciesContainer = (
+        build_gui_dependencies(
+            infrastructure_container=infrastructure_container,
+            controllers_container=controllers_container,
+        ))
+
+    run_app(
+        app_name=APP_NAME,
+        default_page=DEFAULT_ROUTE_ID,
+        path_file_favicon=ROOT_DIR / app_config.favicon_file,
+        gui_dependencies_container=gui_dependencies_container,
     )
 
-    # --- CALCULATE ALERTA HOME ECONOMICS
-
-    annual_alerta_home_profit: AlertaHomeProfitProfile = (
-        calculate_alerta_home_profit_profiles(
-            installation_charge=alerta_home_inputs.installation_charge,
-            subscription_per_month_provider=alerta_home_inputs.subscription_per_month_provider,
-            subscription_per_month_tenant=alerta_home_inputs.subscription_per_month_tenant,
-            kit_hardware_cost=alerta_home_inputs.kit_hardware_cost,
-            cloud_cost_per_kit_per_month=alerta_home_inputs.cloud_cost_per_kit_per_month,
-            business_days_per_year=alerta_home_inputs.business_days_per_year,
-            kit_installations_per_business_day=alerta_home_inputs.kit_installations_per_business_day,
-            annual_technician_cost=alerta_home_inputs.annual_cost_installation_technician,
-            patient_count=len(annual_revenues_per_patient),
-            model_year_count=alerta_home_inputs.model_year_count,
-        )
-    )
-
-    # --- PRESENT RESULTS
-
-    output_path_file = ROOT_DIR / "data" / host_inputs.output_file_name
-
-    display_results(
-        output_path_file=output_path_file,
-        inputs=host_inputs,
-        revenue_profiles=annual_revenues_per_patient,
-        provider_profit_profiles=annual_provider_profit_profiles,
-        alerta_home_profit_profiles=annual_alerta_home_profit,
-        version=host_inputs.version,
-    )
-
-    startfile(output_path_file)
+    return 0
 
 
 if __name__ == "__main__":

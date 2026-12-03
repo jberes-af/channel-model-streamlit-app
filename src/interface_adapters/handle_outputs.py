@@ -11,9 +11,9 @@ from src.domain.entities import (
     ProviderAnnualProfit,
     AlertaHomeProfitProfile,
 )
-from src.main.host_inputs import (
+from src.infrastructure.config.app_config import (
     RtmProviderAssumptions,
-    AlertaHomeAssumptions,
+    RtmPlatformProviderAssumptions,
     CptCodeAssumptions,
     HostInputs,
 )
@@ -46,7 +46,7 @@ def _markdown_table(
 
 
 def _display_alerta_home_economics(
-        assumptions: AlertaHomeAssumptions,
+        assumptions: RtmPlatformProviderAssumptions,
         economics: AlertaHomeProfitProfile,
 ) -> str:
     rows_inputs = [
