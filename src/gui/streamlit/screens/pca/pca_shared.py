@@ -6,6 +6,8 @@ from decimal import Decimal
 from types import MappingProxyType
 from typing import Mapping
 
+from _decimal import Decimal, ROUND_HALF_UP
+
 from src.application.use_cases.pca.pca_analysis_dtos import (
     PcaAnalysisRequest
 )
@@ -63,7 +65,6 @@ PCA_INPUTS_TEXT_NOTES_LOOKUP: Mapping[str, str] = MappingProxyType({
                  " CY 2026 values. Device-service and setup reimbursement"
                  " are excluded.",
 })
-
 
 
 @dataclass(frozen=True)
@@ -144,3 +145,37 @@ def metric_summaries_to_tables_rows(
         })
     return rows
 
+
+def extract_metric_value(
+        rows: list[dict[str, str | int]],
+        metric_name: str,
+        metric_value_label: str,
+        key_name: str = "Measure",
+) -> str:
+    row = next(
+        (row for row in rows if row.get(key_name) == metric_name),
+        None,
+    )
+    return str(row[metric_value_label]) if row is not None else "---"
+
+
+def format_metric_value(
+        value: str | int | float | Decimal,
+        *,
+        decimal_places: int,
+) -> str:
+    text = str(value).strip()
+
+    if text in {"", "---", "—"} or text.endswith("%"):
+        return text
+
+    is_currency = text.startswith("$")
+    if is_currency:
+        text = text.removeprefix("$")
+
+    number = Decimal(text.replace(",", ""))
+    quantum = Decimal("1").scaleb(-decimal_places)
+    rounded = number.quantize(quantum, rounding=ROUND_HALF_UP)
+    formatted = f"{rounded:,.{decimal_places}f}"
+
+    return f"${formatted}" if is_currency else formatted

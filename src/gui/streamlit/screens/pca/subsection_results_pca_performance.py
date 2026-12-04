@@ -1,23 +1,18 @@
 # src/gui/streamlit/screens/pca/subsection_results_pca_performance.py
 
-from collections.abc import Mapping
-from decimal import Decimal, ROUND_HALF_UP
-
 import streamlit as st
 
 from src.application.use_cases.pca.pca_analysis_dtos import (
-    SimulationMetricSummary,
     PcaAnalysisResponse,
 )
 
 from src.gui.streamlit.screens.pca.pca_shared import (
     COUNT_METRICS,
     TIME_METRICS,
-    REIMBURSEMENT_METRICS,
-    FEE_METRICS,
-    decimal_or_percent_to_string_number,
-    metric_summaries_to_tables_rows,
     PCA_RESULTS_TEXT_NOTES_LOOKUP,
+    format_metric_value,
+    extract_metric_value,
+    metric_summaries_to_tables_rows,
 )
 
 
@@ -55,21 +50,6 @@ def _format_expander2() -> None:
     )
 
 
-def _format_metric_value(
-        value: str | int | float | Decimal,
-        *,
-        decimal_places: int,
-) -> str:
-    if isinstance(value, str) and value.endswith("%"):
-        return value
-
-    number = Decimal(str(value).replace(",", ""))
-    quantum = Decimal("1").scaleb(-decimal_places)
-    rounded = number.quantize(quantum, rounding=ROUND_HALF_UP)
-
-    return f"{rounded:,.{decimal_places}f}"
-
-
 def _render_pca_capacity_inputs_and_outputs(
         result: PcaAnalysisResponse,
         metric_sessions: str,
@@ -84,14 +64,14 @@ def _render_pca_capacity_inputs_and_outputs(
     qualifying_cols = st.columns(4)
     qualifying_cols[0].metric(
         "Patients with Qualifying Activity",
-        _format_metric_value(
+        format_metric_value(
             metric_qualifying_patient_count,
             decimal_places=1,
         ),
     )
     qualifying_cols[1].metric(
         "Qualifying Management Minutes",
-        _format_metric_value(
+        format_metric_value(
             metric_qualifying_minutes,
             decimal_places=1,
         ),
@@ -100,21 +80,21 @@ def _render_pca_capacity_inputs_and_outputs(
     patient_session_cols = st.columns(4)
     patient_session_cols[0].metric(
         "Patient Sessions Logged",
-        _format_metric_value(
+        format_metric_value(
             metric_sessions,
             decimal_places=1,
         ),
     )
     patient_session_cols[1].metric(
         "Sessions per Patient",
-        _format_metric_value(
+        format_metric_value(
             metric_sessions_per_patient,
             decimal_places=1,
         ),
     )
     patient_session_cols[2].metric(
         "Minutes per Session",
-        _format_metric_value(
+        format_metric_value(
             metric_minutes_per_session,
             decimal_places=1,
         ),
@@ -123,14 +103,14 @@ def _render_pca_capacity_inputs_and_outputs(
     paid_cols = st.columns(4)
     paid_cols[0].metric(
         "Paid Hours",
-        _format_metric_value(
+        format_metric_value(
             result.paid_hours,
             decimal_places=1,
         ),
     )
     paid_cols[1].metric(
         "Paid Minutes",
-        _format_metric_value(
+        format_metric_value(
             result.paid_minutes,
             decimal_places=0,
         ),
@@ -139,21 +119,21 @@ def _render_pca_capacity_inputs_and_outputs(
     productivity_cols = st.columns(4)
     productivity_cols[0].metric(
         "PCA Capacity Utilization",
-        _format_metric_value(
+        format_metric_value(
             metric_pca_capacity_utilization,
             decimal_places=1,
         ),
     )
     productivity_cols[1].metric(
         "Productive Minutes",
-        _format_metric_value(
+        format_metric_value(
             result.productive_minutes,
             decimal_places=0,
         ),
     )
     productivity_cols[2].metric(
         "Available Patient-Session Minutes",
-        _format_metric_value(
+        format_metric_value(
             result.available_patient_minutes,
             decimal_places=0,
         ),
@@ -183,59 +163,41 @@ def _render_pca_deliverd_workload(
     st.caption(PCA_RESULTS_TEXT_NOTES_LOOKUP["pca_results_caption_1"])
 
 
-def _extract_metric_value(
-        rows: list[dict[str, str | int]],
-        metric_name: str,
-        metric_value_label: str,
-) -> str:  # str | int | float | Decimal:
-    row = next(
-        (row
-         for row in rows
-         if row.get("Measure") == metric_name),
-        None,
-    )
-
-    if row is None:
-        return "---"
-
-    return str(row[metric_value_label])
-
-
 def _lookup_pca_metrics(
         table_count_metrics: list[dict[str, str | int]],
         table_time_metrics: list[dict[str, str | int]],
 ) -> tuple[str, ...]:
-    metric_sessions_mean: str = _extract_metric_value(
+    metric_sessions_mean: str = extract_metric_value(
         rows=table_count_metrics,
         metric_name="Patient sessions delivered",
         metric_value_label="Mean",
     )
 
-    metric_qualifying_patient_count_mean: str = _extract_metric_value(
+    metric_qualifying_patient_count_mean: str = extract_metric_value(
         rows=table_count_metrics,
         metric_name="Patients with qualifying management activity",
         metric_value_label="Mean",
     )
 
-    metric_qualifying_minutes_mean: str = _extract_metric_value(
+    metric_qualifying_minutes_mean: str = extract_metric_value(
         rows=table_count_metrics,
         metric_name="Qualifying management minutes",
         metric_value_label="Mean",
     )
 
-    metric_pca_time_capacity_utilization_mean: str = _extract_metric_value(
+    metric_pca_time_capacity_utilization_mean: str = extract_metric_value(
         rows=table_time_metrics,
         metric_name="Capacity utilization",
         metric_value_label="Mean",
     )
 
-    metric_sessions_per_patient_mean: str = _extract_metric_value(
+    metric_sessions_per_patient_mean: str = extract_metric_value(
         rows=table_time_metrics,
         metric_name="Realized sessions per admitted patient",
         metric_value_label="Mean",
     )
 
-    metric_minutes_per_session_mean: str = _extract_metric_value(
+    metric_minutes_per_session_mean: str = extract_metric_value(
         rows=table_time_metrics,
         metric_name="Realized minutes per session",
         metric_value_label="Mean",
@@ -297,7 +259,7 @@ def render_pca_results_pca_performance(
         )
 
         _format_expander2()
-        
+
         with st.expander(
                 "Workload Analysis Details",
                 expanded=False,

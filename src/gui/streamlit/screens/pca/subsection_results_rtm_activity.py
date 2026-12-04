@@ -9,6 +9,13 @@ from src.application.use_cases.pca.pca_analysis_dtos import (
 from src.gui.streamlit.screens.pca.pca_shared import (
     decimal_or_percent_to_string_number,
     PCA_RESULTS_TEXT_NOTES_LOOKUP,
+    format_metric_value,
+    extract_metric_value,
+)
+
+# ⚠️ NEED TO FIX THIS: NOT CLEAN ARCHITECTURE:
+from src.infrastructure.config.app_config import (
+    CPT_CODE_DEFINITIONS
 )
 
 
@@ -28,12 +35,70 @@ def _format_expander() -> None:
     )
 
 
+def _lookup_activity_metrics(
+        rows: list[dict[str, str | int]],
+) -> tuple[str, str, str]:
+    code_98979_mean: str = extract_metric_value(
+        rows=rows,
+        metric_name="98979",
+        metric_value_label="Mean reference amount",
+        key_name="Code",
+    )
+
+    code_98980_mean: str = extract_metric_value(
+        rows=rows,
+        metric_name="98980",
+        metric_value_label="Mean reference amount",
+        key_name="Code",
+    )
+    code_98981_mean: str = extract_metric_value(
+        rows=rows,
+        metric_name="98981",
+        metric_value_label="Mean reference amount",
+        key_name="Code",
+    )
+
+    return code_98979_mean, code_98980_mean, code_98981_mean
+
+
+def _render_activity_metrics(
+        code_98979: str,
+        code_98980: str,
+        code_98981: str,
+):
+    cpt_cols = st.columns(4)
+    cpt_cols[0].metric(
+        "Patients with Qualifying Activity",
+        format_metric_value(
+            code_98979,
+            decimal_places=2,
+        ),
+        help=CPT_CODE_DEFINITIONS["98979"],
+    )
+    cpt_cols[1].metric(
+        "Qualifying Management Minutes",
+        format_metric_value(
+            code_98980,
+            decimal_places=2,
+        ),
+        help=CPT_CODE_DEFINITIONS["98980"],
+    )
+    cpt_cols[1].metric(
+        "CPT 98981",
+        format_metric_value(
+            code_98981,
+            decimal_places=2,
+        ),
+        help=CPT_CODE_DEFINITIONS["98981"],
+    )
+
+
 def render_patient_rtm_activity(
         result: PcaAnalysisResponse,
 ):
     _format_expander()
     with st.expander(
-            "Patient-level RTM Management Activity",
+            "Patient RTM Management Activity",
             expanded=False,
             key="pca_results_patient_rtm_expander",
     ):
@@ -59,6 +124,28 @@ def render_patient_rtm_activity(
                 "P90 reference amount":
                     "Unavailable" if amount is None else f"${amount.p90:,.2f}",
             })
+
+        print()
+        print()
+        print()
+        print(code_rows)
+        print()
+        print()
+
+        # --- EXTRACT METRICS
+
+        metrics_results: tuple[str, str, str] = _lookup_activity_metrics(
+            rows=code_rows,
+        )
+
+        _render_activity_metrics(
+            code_98979=metrics_results[0],
+            code_98980=metrics_results[1],
+            code_98981=metrics_results[2],
+        )
+
+        st.write("")
+
         if code_rows:
             st.dataframe(
                 code_rows,
