@@ -9,6 +9,9 @@ import streamlit as st
 from src.gui.streamlit.screens.pca.pca_shared import (
     to_decimal_type
 )
+from src.gui.streamlit.screens.pca.utils_pca_format import (
+    _format_expander_pca_rtm_reimbursement
+)
 
 _CAPTION_LOOKUP: Mapping[str, str] = MappingProxyType({
     "caption_1": "Only the modeled qualifying share of patient-session "
@@ -18,75 +21,62 @@ _CAPTION_LOOKUP: Mapping[str, str] = MappingProxyType({
 })
 
 
-def _format_expander() -> None:
-    st.html(
-        """
-        <style>
-        .st-key-rtm_reimbursement_expander details {
-            border: none;
-        }
-        .st-key-rtm_reimbursement_expander details summary p {
-            font-size: 1.25rem;
-            font-weight: 500;
-        }
-        </style>
-        """
-    )
-
-
 def render_rtm_reimbursement_assumptions(
 ) -> tuple[Decimal, Decimal, Decimal, Decimal]:
     # st.subheader("RTM management reimbursement assumptions")
 
-    _format_expander()
+    _format_expander_pca_rtm_reimbursement()
 
     with st.expander(
             "04: RTM Reimbursement Assumptions",
             expanded=False,
             key="rtm_reimbursement_expander",
     ):
-        qualifying_share = to_decimal_type(
-            st.slider(
-                "Session time qualifying for management (%)",
-                0,
-                100,
-                50,
-                key="pca_qualifying_share_pct",
-                help=
-                "Provisional 50% assumption. Fractional qualifying minutes are "
-                "rounded down before monthly code selection.",
-            )) / Decimal(100)
-        management_eligibility = to_decimal_type(
-            st.slider(
-                "Management-service eligibility (%)",
-                0,
-                100,
-                100,
-                key="pca_management_eligibility_pct",
-                help=
-                "Provisional assumption; actual coverage and eligibility vary.",
-            )) / Decimal(100)
-        live_eligibility = to_decimal_type(
-            st.slider(
-                "Qualifying interaction eligibility (%)",
-                0,
-                100,
-                85,
-                key="pca_live_eligibility_pct",
-                help=
-                "Provisional assumption consistent with the existing Partnership Model.",
-            )) / Decimal(100)
-        collection = to_decimal_type(
-            st.slider(
-                "Collection realization (%)",
-                0,
-                100,
-                100,
-                key="pca_collection_pct",
-                help=
-                "Expected-value collection factor, not a random event in each trial.",
-            )) / Decimal(100)
+        col13, _ = st.columns(2, gap="medium")
 
-        st.caption(_CAPTION_LOOKUP["caption_1"])
+        with col13:
+            qualifying_share = to_decimal_type(
+                st.slider(
+                    "Session time qualifying for management (%)",
+                    0,
+                    100,
+                    50,
+                    key="pca_qualifying_share_pct",
+                    help=
+                    "Provisional 50% assumption. Fractional qualifying minutes are "
+                    "rounded down before monthly code selection.",
+                )) / Decimal(100)
+            management_eligibility = to_decimal_type(
+                st.slider(
+                    "Management-service eligibility (%)",
+                    0,
+                    100,
+                    100,
+                    key="pca_management_eligibility_pct",
+                    help=
+                    "Provisional assumption; actual coverage and eligibility vary.",
+                )) / Decimal(100)
+            live_eligibility = to_decimal_type(
+                st.slider(
+                    "Qualifying interaction eligibility (%)",
+                    0,
+                    100,
+                    85,
+                    key="pca_live_eligibility_pct",
+                    help=
+                    "Provisional assumption consistent with the existing Partnership Model.",
+                )) / Decimal(100)
+            collection = to_decimal_type(
+                st.slider(
+                    "Collection realization (%)",
+                    0,
+                    100,
+                    100,
+                    key="pca_collection_pct",
+                    help=
+                    "Expected-value collection factor, not a random event in each trial.",
+                )) / Decimal(100)
 
-        return qualifying_share, management_eligibility, live_eligibility, collection
+            st.caption(_CAPTION_LOOKUP["caption_1"])
+
+            return qualifying_share, management_eligibility, live_eligibility, collection

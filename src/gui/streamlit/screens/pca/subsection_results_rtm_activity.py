@@ -12,27 +12,14 @@ from src.gui.streamlit.screens.pca.pca_shared import (
     format_metric_value,
     extract_metric_value,
 )
+from src.gui.streamlit.screens.pca.utils_pca_format import (
+    _format_expander_pca_results_rtm_activity
+)
 
 # ⚠️ NEED TO FIX THIS: NOT CLEAN ARCHITECTURE:
 from src.infrastructure.config.app_config import (
     CPT_CODE_DEFINITIONS
 )
-
-
-def _format_expander() -> None:
-    st.html(
-        """
-        <style>
-        .st-key-pca_results_patient_rtm_expander details {
-            border: none;
-        }
-        .st-key-pca_results_patient_rtm_expander details summary p {
-            font-size: 1.25rem;
-            font-weight: 500;
-        }
-        </style>
-        """
-    )
 
 
 def _lookup_activity_metrics(
@@ -131,7 +118,7 @@ def render_patient_rtm_activity(
 
     # "CPT Code Contributions from RTM Management Activity"
 
-    _format_expander()
+    _format_expander_pca_results_rtm_activity()
     with st.expander(
             "RTM CPT Code Contributions",
             expanded=False,

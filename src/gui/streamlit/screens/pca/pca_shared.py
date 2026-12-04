@@ -64,6 +64,11 @@ PCA_INPUTS_TEXT_NOTES_LOOKUP: Mapping[str, str] = MappingProxyType({
     "caption_2": "Management code reference prices use the app’s configured"
                  " CY 2026 values. Device-service and setup reimbursement"
                  " are excluded.",
+
+    "help_practitioner_rev_share": "Provisional editable share of realized management collections.",
+    "help_ccc_rev_share": "Provisional 25% assumption because no deliberate CCC-share default is configured elsewhere.",
+    "aleta_error_rev_share": "Practitioner and CCC shares cannot exceed 100% combined.",
+
 })
 
 

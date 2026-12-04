@@ -14,40 +14,10 @@ from src.gui.streamlit.screens.pca.pca_shared import (
     extract_metric_value,
     metric_summaries_to_tables_rows,
 )
-
-
-# summaries: Mapping[str, SimulationMetricSummary]
-
-def _format_expander() -> None:
-    st.html(
-        """
-        <style>
-        .st-key-pca_results_pca_performance_expander details {
-            border: none;
-        }
-        .st-key-pca_results_pca_performance_expander details summary p {
-            font-size: 1.25rem;
-            font-weight: 500;
-        }
-        </style>
-        """
-    )
-
-
-def _format_expander2() -> None:
-    st.html(
-        """
-        <style>
-        .st-key-pca_results_workload-details_expander details {
-            border: none;
-        }
-        .st-key-pca_results_workload-details_expander details summary p {
-            font-size: 1.1rem;
-            font-weight: 500;
-        }
-        </style>
-        """
-    )
+from src.gui.streamlit.screens.pca.utils_pca_format import (
+    _format_expander_pca_results_pca_workload,
+    _format_expander_pca_results_pca_workload2,
+)
 
 
 def _render_pca_capacity_inputs_and_outputs(
@@ -216,10 +186,10 @@ def _lookup_pca_metrics(
 def render_pca_results_pca_performance(
         result: PcaAnalysisResponse,
 ):
-    _format_expander()
+    _format_expander_pca_results_pca_workload()
 
     with st.expander(
-            label="PCA Performance",
+            label="PCA Capacity & Workload",
             expanded=False,
             key="pca_results_pca_performance_expander",
 
@@ -258,7 +228,7 @@ def render_pca_results_pca_performance(
             metric_minutes_per_session=metrics_results[5],
         )
 
-        _format_expander2()
+        _format_expander_pca_results_pca_workload2()
 
         with st.expander(
                 "Workload Analysis Details",

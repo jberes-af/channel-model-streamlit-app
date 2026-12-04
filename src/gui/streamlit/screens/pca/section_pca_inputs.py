@@ -35,24 +35,11 @@ def render_inputs_section() -> PcaAssumptionsFormData:
     st.caption(PCA_INPUTS_TEXT_NOTES_LOOKUP["caption_1"])
 
     col1, col2 = st.columns(2, gap="medium")
+    # col11, col12, col13, col14 = st.columns(4, gap="medium")
 
     with col1:
         time_inputs = render_pca_time_availability()
 
-    with col2:
-        count_dist, duration_dist = render_distributions()
-
-    col11, col12, col13 = st.columns(3, gap="medium")
-
-    with col13:
-        random_seed: int
-        simulation_trials: int
-        fee: Decimal
-        random_seed, simulation_trials, fee = (
-            render_simulation_inputs()
-        )
-
-    with col11:
         practitioner_share: Decimal
         ccc_share: Decimal
         alerta_share: Decimal
@@ -60,7 +47,16 @@ def render_inputs_section() -> PcaAssumptionsFormData:
             render_rtm_revenue_percent_allocations()
         )
 
-    with col12:
+        random_seed: int
+        simulation_trials: int
+        fee: Decimal
+        random_seed, simulation_trials, fee = (
+            render_simulation_inputs()
+        )
+
+    with col2:
+        count_dist, duration_dist = render_distributions()
+
         management_eligibility: Decimal
         live_eligibility: Decimal
         collection: Decimal
@@ -68,6 +64,8 @@ def render_inputs_section() -> PcaAssumptionsFormData:
         qualifying_share, management_eligibility, live_eligibility, collection = (
             render_rtm_reimbursement_assumptions()
         )
+
+
 
     prices = {
         code: CPT_CODE_PRICES[code]

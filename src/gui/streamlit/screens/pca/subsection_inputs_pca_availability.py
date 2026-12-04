@@ -10,6 +10,9 @@ from src.gui.streamlit.screens.pca.pca_shared import (
     to_decimal_type,
     PcaTimeAvailabilityInputs
 )
+from src.gui.streamlit.screens.pca.utils_pca_format import (
+    _format_expander_pca_availability
+)
 
 _HELP_LOOKUP: Mapping[str, str] = MappingProxyType({
     "paid_hours": "PCA compensation uses all paid hours, including coordination and other activities.",
@@ -19,26 +22,10 @@ _HELP_LOOKUP: Mapping[str, str] = MappingProxyType({
 })
 
 
-def _format_expander() -> None:
-    st.html(
-        """
-        <style>
-        .st-key-pca_time_availability_expander details {
-            border: none;
-        }
-        .st-key-pca_time_availability_expander details summary p {
-            font-size: 1.25rem;
-            font-weight: 500;
-        }
-        </style>
-        """
-    )
-
-
 def render_pca_time_availability() -> PcaTimeAvailabilityInputs:
     # st.markdown("**PCA Availability**")
 
-    _format_expander()
+    _format_expander_pca_availability()
 
     with st.expander(
             "01: PCA Availability",

@@ -12,22 +12,9 @@ from src.gui.streamlit.screens.pca.pca_shared import (
     format_metric_value,
     extract_metric_value,
 )
-
-
-def _format_expander() -> None:
-    st.html(
-        """
-        <style>
-        .st-key-pca_results_collections_sharing_expander details {
-            border: none;
-        }
-        .st-key-pca_results_collections_sharing_expander details summary p {
-            font-size: 1.25rem;
-            font-weight: 500;
-        }
-        </style>
-        """
-    )
+from src.gui.streamlit.screens.pca.utils_pca_format import (
+    _format_expander_pca_results_collections_share
+)
 
 
 def _lookup_activity_metrics(
@@ -100,9 +87,9 @@ def render_rtm_collections_sharing(
 
     # --- RENDER DATA
 
-    _format_expander()
+    _format_expander_pca_results_collections_share()
     with st.expander(
-            "RTM Collections Sharing",
+            "Monthly Collections Splits",
             expanded=False,
             key="pca_results_collections_sharing_expander",
     ):

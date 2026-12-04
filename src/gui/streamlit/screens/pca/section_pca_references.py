@@ -8,13 +8,35 @@ from src.gui.streamlit.screens.shared import (
 )
 
 
+def _format_expander() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca_model_page_references_expander details {
+            border: none;
+        }
+        .st-key-pca_model_page_references_expander details summary p {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+        </style>
+        """
+    )
+
+
 def render_sources_section(
         coordination_minutes,
         random_seed,
 ) -> None:
     st.subheader(":material/dictionary: References")
 
-    with st.expander("Sources and limitations"):
+    _format_expander()
+
+    with st.expander(
+            "Notes & Sources",
+            expanded=False,
+            key="pca_model_page_references_expander"
+    ):
         st.write(
             "Each trial is one PCA during one modeled month. Candidate patients arrive in generated order; this sequential admission method is not an optimal scheduling algorithm. "
             "Unused time is the residual after the first non-fitting complete patient-month and is not guaranteed to be small. "

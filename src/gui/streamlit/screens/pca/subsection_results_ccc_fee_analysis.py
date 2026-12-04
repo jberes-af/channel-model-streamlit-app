@@ -9,24 +9,10 @@ from src.application.use_cases.pca.pca_analysis_dtos import (
 from src.gui.streamlit.screens.pca.pca_shared import (
     FEE_METRICS,
     metric_summaries_to_tables_rows,
-    PCA_RESULTS_TEXT_NOTES_LOOKUP,
 )
-
-
-def _format_expander() -> None:
-    st.html(
-        """
-        <style>
-        .st-key-pca_results_ccc_fee_expander details {
-            border: none;
-        }
-        .st-key-pca_results_ccc_fee_expander details summary p {
-            font-size: 1.25rem;
-            font-weight: 500;
-        }
-        </style>
-        """
-    )
+from src.gui.streamlit.screens.pca.utils_pca_format import (
+    _format_expander_pca_results_ccc_fee,
+)
 
 
 def _render_first_part(
@@ -125,7 +111,7 @@ def _build_fee_table(
 def render_ccc_fee_analysis(
         result: PcaAnalysisResponse,
 ):
-    _format_expander()
+    _format_expander_pca_results_ccc_fee()
     with st.expander(
             "Collection allocation and CCC fee comparison",
             expanded=False,

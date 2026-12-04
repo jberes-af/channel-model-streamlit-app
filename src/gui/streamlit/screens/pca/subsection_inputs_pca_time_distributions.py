@@ -10,6 +10,7 @@ from src.gui.streamlit.screens.pca.pca_shared import (
     to_decimal_type,
     DistributionInputs
 )
+from src.gui.streamlit.screens.pca.utils_pca_format import _format_expander_pca_distribution
 from src.infrastructure.visualization.plotly.triangular_distribution_renderer import (
     PlotlyTriangularDistributionRenderer
 )
@@ -34,27 +35,11 @@ _CAPTIONS_LOOKUP: Mapping[str, str] = MappingProxyType({
 })
 
 
-def _format_expander() -> None:
-    st.html(
-        """
-        <style>
-        .st-key-pca_time_distribution_expander details {
-            border: none;
-        }
-        .st-key-pca_time_distribution_expander details summary p {
-            font-size: 1.25rem;
-            font-weight: 500;
-        }
-        </style>
-        """
-    )
-
-
 def render_distributions(
 ) -> tuple[DistributionInputs, DistributionInputs]:
     # st.markdown("**PCA Time Allocation**")
 
-    _format_expander()
+    _format_expander_pca_distribution()
 
     with st.expander(
             "02: PCA Time Allocation",
