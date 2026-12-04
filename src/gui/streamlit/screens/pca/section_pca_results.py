@@ -19,6 +19,9 @@ from src.gui.streamlit.screens.pca.subsection_results_rtm_activity import (
 from src.gui.streamlit.screens.pca.subsection_results_collections_sharing import (
     render_rtm_collections_sharing
 )
+from src.gui.streamlit.screens.pca.subsection_results_ccc_fee_analysis import (
+    render_ccc_fee_analysis
+)
 
 from src.interface_adapters.view_models.pca_analysis_view_model import (
     PcaAnalysisViewModel,
@@ -71,7 +74,7 @@ def render_results_section(
 
     _render_results_summary_notes(result=view_model.response)
 
-    render_pca_results_pca_performance(
+    render_rtm_collections_sharing(
         result=view_model.response,
     )
 
@@ -79,7 +82,10 @@ def render_results_section(
         result=view_model.response,
     )
 
-    render_rtm_collections_sharing(
+    render_pca_results_pca_performance(
         result=view_model.response,
     )
 
+    render_ccc_fee_analysis(
+        result=view_model.response,
+    )

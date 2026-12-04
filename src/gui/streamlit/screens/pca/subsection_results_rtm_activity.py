@@ -93,46 +93,53 @@ def _render_activity_metrics(
     )
 
 
+def _build_table(
+        result: PcaAnalysisResponse,
+) -> list[dict[str, str | int]]:
+    code_rows: list[dict[str, str | int]] = []
+    for code, summary in result.code_unit_summaries.items():
+        amount = result.code_reference_summaries.get(code)
+        code_rows.append({
+            "Code":
+                code,
+            "Mean units per PCA-month":
+                decimal_or_percent_to_string_number(summary.mean),
+            "P10 units":
+                decimal_or_percent_to_string_number(summary.p10),
+            "P90 units":
+                decimal_or_percent_to_string_number(summary.p90),
+            "Mean reference amount":
+                "Unavailable" if amount is None else f"${amount.mean:,.2f}",
+            "P10 reference amount":
+                "Unavailable" if amount is None else f"${amount.p10:,.2f}",
+            "P90 reference amount":
+                "Unavailable" if amount is None else f"${amount.p90:,.2f}",
+        })
+    return code_rows
+
+
 def render_patient_rtm_activity(
         result: PcaAnalysisResponse,
 ):
+    code_rows: list[dict[str, str | int]] = _build_table(result)
+
+    metrics_results: tuple[str, str, str] = _lookup_activity_metrics(
+        rows=code_rows,
+    )
+
+    # --- RENDER DATA
+
+    # "CPT Code Contributions from RTM Management Activity"
+
     _format_expander()
     with st.expander(
-            "Patient RTM Management Activity",
+            "RTM CPT Code Contributions",
             expanded=False,
             key="pca_results_patient_rtm_expander",
     ):
-
-        # st.subheader("Patient-level RTM Management Activity")
         st.caption(PCA_RESULTS_TEXT_NOTES_LOOKUP["pca_results_caption_2"])
 
         st.write("")
-
-        code_rows: list[dict[str, str | int]] = []
-        for code, summary in result.code_unit_summaries.items():
-            amount = result.code_reference_summaries.get(code)
-            code_rows.append({
-                "Code":
-                    code,
-                "Mean units per PCA-month":
-                    decimal_or_percent_to_string_number(summary.mean),
-                "P10 units":
-                    decimal_or_percent_to_string_number(summary.p10),
-                "P90 units":
-                    decimal_or_percent_to_string_number(summary.p90),
-                "Mean reference amount":
-                    "Unavailable" if amount is None else f"${amount.mean:,.2f}",
-                "P10 reference amount":
-                    "Unavailable" if amount is None else f"${amount.p10:,.2f}",
-                "P90 reference amount":
-                    "Unavailable" if amount is None else f"${amount.p90:,.2f}",
-            })
-
-        # --- EXTRACT METRICS
-
-        metrics_results: tuple[str, str, str] = _lookup_activity_metrics(
-            rows=code_rows,
-        )
 
         _render_activity_metrics(
             code_98979=metrics_results[0],
