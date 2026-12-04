@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/subsection_pca_time.py
+# src/gui/streamlit/screens/pca/subsection_pca_availability.py
 
 from decimal import Decimal
 from types import MappingProxyType
@@ -6,7 +6,10 @@ from typing import Mapping
 
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.pca_shared import to_decimal_type, PcaTimeAllocationInputs
+from src.gui.streamlit.screens.pca.pca_shared import (
+    to_decimal_type,
+    PcaTimeAvailabilityInputs
+)
 
 _HELP_LOOKUP: Mapping[str, str] = MappingProxyType({
     "paid_hours": "PCA compensation uses all paid hours, including coordination and other activities.",
@@ -16,12 +19,31 @@ _HELP_LOOKUP: Mapping[str, str] = MappingProxyType({
 })
 
 
-def render_pca_time_allocation() -> PcaTimeAllocationInputs:
+def _format_expander() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca_time_availability_expander details {
+            border: none;
+        }
+        .st-key-pca_time_availability_expander details summary p {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+        </style>
+        """
+    )
+
+
+def render_pca_time_availability() -> PcaTimeAvailabilityInputs:
     # st.markdown("**PCA Availability**")
 
+    _format_expander()
+
     with st.expander(
-            "PCA Availability",
-                     expanded=False,
+            "01 PCA Availability",
+            expanded=False,
+            key="pca_time_availability_expander",
     ):
         col1, _ = st.columns(
             [1, 2],
@@ -76,7 +98,7 @@ def render_pca_time_allocation() -> PcaTimeAllocationInputs:
                     help=_HELP_LOOKUP["coordination"],
                 )) / Decimal(100)
 
-    return PcaTimeAllocationInputs(
+    return PcaTimeAvailabilityInputs(
         weekly_paid_hours=paid_hours,
         weeks_per_month=weeks,
         productive_time_fraction=productivity,

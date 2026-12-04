@@ -1,6 +1,8 @@
-﻿# src/gui/streamlit/screens/pca/section_assumptions.py
+﻿# src/gui/streamlit/screens/pca/section_pca_assumptions.py
 
+from collections.abc import Mapping
 from decimal import Decimal
+from types import MappingProxyType
 
 import streamlit as st
 
@@ -8,11 +10,10 @@ from src.application.use_cases.pca import (
     PcaAnalysisRequest
 )
 from src.gui.streamlit.screens.pca.pca_shared import (
-    to_decimal_type,
     PcaAssumptionsFormData
 )
-from src.gui.streamlit.screens.pca.subsection_pca_time import (
-    render_pca_time_allocation
+from src.gui.streamlit.screens.pca.subsection_pca_availability import (
+    render_pca_time_availability
 )
 from src.gui.streamlit.screens.pca.subsection_pca_time_distributions import (
     render_distributions
@@ -30,16 +31,23 @@ from src.infrastructure.config.app_config import (
     CPT_CODE_PRICES
 )
 
+_PAGE_TEXT_INPUTS: Mapping[str, str] = MappingProxyType({
+    "caption_1": "One PCA, one modeled month. Capacity and patient "
+                 "count are calculated outputs.",
+    "caption_2": "Management code reference prices use the app’s configured"
+                 " CY 2026 values. Device-service and setup reimbursement"
+                 " are excluded.",
+})
+
 
 def render_assumptions_section() -> PcaAssumptionsFormData:
-    st.header("Assumptions")
-    st.caption("One PCA, one modeled month. Capacity and patient "
-               "count are calculated outputs.")
+    st.subheader(":material/arrow_circle_left: Assumptions")
+    st.caption(_PAGE_TEXT_INPUTS["caption_1"])
 
     col1, col2 = st.columns(2, gap="medium")
 
     with col1:
-        time_inputs = render_pca_time_allocation()
+        time_inputs = render_pca_time_availability()
 
     with col2:
         count_dist, duration_dist = render_distributions()
@@ -75,9 +83,8 @@ def render_assumptions_section() -> PcaAssumptionsFormData:
         code: CPT_CODE_PRICES[code]
         for code in ("98979", "98980", "98981")
     }
-    st.caption(
-        "Management code reference prices use the app’s configured CY 2026 values. "
-        "Device-service and setup reimbursement are excluded.")
+    st.caption(_PAGE_TEXT_INPUTS["caption_2"])
+
     request = PcaAnalysisRequest(
         weekly_paid_hours=time_inputs.weekly_paid_hours,
         weeks_per_month=time_inputs.weeks_per_month,

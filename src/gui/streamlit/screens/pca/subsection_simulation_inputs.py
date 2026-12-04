@@ -9,10 +9,29 @@ from src.gui.streamlit.screens.pca.pca_shared import (
 )
 
 
+def _format_expander() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-simulation_inputs_expander details {
+            border: none;
+        }
+        .st-key-simulation_inputs_expander details summary p {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+        </style>
+        """
+    )
+
+
 def render_simulation_inputs() -> tuple[int, int, Decimal]:
+    _format_expander()
+
     with st.expander(
-            'Simulation Inputs',
-            expanded=False
+            '05 Simulation Inputs',
+            expanded=False,
+            key="simulation_inputs_expander",
     ):
         random_seed = int(
             st.number_input(

@@ -34,13 +34,32 @@ _CAPTIONS_LOOKUP: Mapping[str, str] = MappingProxyType({
 })
 
 
+def _format_expander() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca_time_distribution_expander details {
+            border: none;
+        }
+        .st-key-pca_time_distribution_expander details summary p {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+        </style>
+        """
+    )
+
+
 def render_distributions(
 ) -> tuple[DistributionInputs, DistributionInputs]:
     # st.markdown("**PCA Time Allocation**")
 
+    _format_expander()
+
     with st.expander(
-            "PCA Time Allocation",
+            "02 PCA Time Allocation",
             expanded=False,
+            key="pca_time_distribution_expander",
     ):
         count = _render_distribution(
             title="Sessions per Patient per Month",
@@ -85,7 +104,10 @@ def _render_distribution(
         chart_key: str,
         integer_values: bool,
 ) -> DistributionInputs:
-    st.markdown(f"**{title}**")
+
+    title_slot = st.empty()
+
+    # st.markdown(f"**{title}**")
     input_col, chart_col = st.columns(
         [1, 2],
         gap="small",
@@ -122,7 +144,7 @@ def _render_distribution(
                     "Minimum",
                     min_value=0.0,
                     value=float(default_minimum),
-                    step=1,  # 0.1,
+                    step=1.,  # 0.1,
                     key=minimum_key,
                 ))
             mode = to_decimal_type(
@@ -130,7 +152,7 @@ def _render_distribution(
                     "Mode",
                     min_value=0.0,
                     value=float(default_mode),
-                    step=1,  # 0.1,
+                    step=1.,  # 0.1,
                     key=mode_key,
                 ))
             maximum = to_decimal_type(
@@ -138,7 +160,7 @@ def _render_distribution(
                     "Maximum",
                     min_value=0.0,
                     value=float(default_maximum),
-                    step=1,  # 0.1,
+                    step=1.,  # 0.1,
                     key=maximum_key,
                 ))
 
@@ -147,7 +169,8 @@ def _render_distribution(
             st.error("Use minimum ≤ mode ≤ maximum.")
 
     mean: Decimal = (minimum + mode + maximum) / 3
-    st.markdown(f"_Average: **`{mean:,.1f}`**_")
+    # st.markdown(f"_Average: **`{mean:,.1f}`**_")
+    title_slot.markdown(f"**{title}** (Average: **`{mean:,.1f}`**)")
 
     with chart_col:
         if distribution.is_ordered:

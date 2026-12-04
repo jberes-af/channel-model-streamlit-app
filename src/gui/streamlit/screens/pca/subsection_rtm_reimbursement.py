@@ -18,13 +18,32 @@ _CAPTION_LOOKUP: Mapping[str, str] = MappingProxyType({
 })
 
 
+def _format_expander() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-rtm_reimbursement_expander details {
+            border: none;
+        }
+        .st-key-rtm_reimbursement_expander details summary p {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+        </style>
+        """
+    )
+
+
 def render_rtm_reimbursement_assumptions(
 ) -> tuple[Decimal, Decimal, Decimal, Decimal]:
     # st.subheader("RTM management reimbursement assumptions")
 
+    _format_expander()
+
     with st.expander(
-            "RTM Management Reimbursement Assumptions",
+            "04 RTM Reimbursement Assumptions",
             expanded=False,
+            key="rtm_reimbursement_expander",
     ):
         qualifying_share = to_decimal_type(
             st.slider(

@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/partnership/section_references.py
+# src/gui/streamlit/screens/partnership/section_pca_references.py
 
 import streamlit as st
 

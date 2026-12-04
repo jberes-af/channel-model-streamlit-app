@@ -1,12 +1,27 @@
-# src/gui/streamlit/screens/pca/section_sources.py
+# src/gui/streamlit/screens/pca/section_pca_references.py
 
 import streamlit as st
 
-from src.gui.streamlit.screens.shared import CODE_SOURCE, CODE_STATUS
+from src.gui.streamlit.screens.shared import (
+    CODE_SOURCE,
+    CODE_STATUS
+)
 
 
-def render_sources_section() -> None:
+def render_sources_section(
+        coordination_minutes,
+        random_seed,
+) -> None:
+    st.subheader(":material/dictionary: References")
+
     with st.expander("Sources and limitations"):
+        st.write(
+            "Each trial is one PCA during one modeled month. Candidate patients arrive in generated order; this sequential admission method is not an optimal scheduling algorithm. "
+            "Unused time is the residual after the first non-fitting complete patient-month and is not guaranteed to be small. "
+            "Practitioner clinical-staff coordination consumes PCA capacity and remains separate practice labor. "
+            "Simulation capacity does not establish that PCA work is professionally authorized, clinically appropriate, documented, covered, or eligible for reimbursement."
+        )
+
         st.markdown(
             "- RTM management code selection and thresholds reuse the application’s canonical CY 2026 Partnership Model rules.\n"
             "- RTM reference prices are the configured application values for 98979, 98980, and 98981.\n"
@@ -17,4 +32,9 @@ def render_sources_section() -> None:
             "- Trials use independent seeded random streams. P10/P90 are empirical simulation percentiles, not confidence intervals.\n"
             "- A trial is incomplete if it exceeds 10,000 candidate patient-months or 100,000 session-duration draws. Repeated zero-workload candidates are admitted and counted until that finite safety limit is reached. Selected-trial detail is bounded to 500 patients and 5,000 durations.\n"
             "- Management-only reference reimbursement is not a guarantee, a legal maximum, an eligibility determination, or complete RTM collections."
+        )
+
+        st.caption(
+            f"Coordination uses {coordination_minutes:,.3f} paid minutes. "
+            f"Seed {random_seed}; summaries are for this one modeled month."
         )

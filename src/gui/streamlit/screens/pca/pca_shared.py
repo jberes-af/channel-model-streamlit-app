@@ -2,9 +2,56 @@
 
 from dataclasses import dataclass
 from decimal import Decimal
+from types import MappingProxyType
+from typing import Mapping
 
-from src.application.use_cases.pca import PcaAnalysisRequest
+from src.application.use_cases.pca.pca_analysis_dtos import (
+    PcaAnalysisRequest
+)
+from src.application.use_cases.pca.pca_analysis_dtos import (
+    SimulationMetricSummary
+)
 
+COUNT_METRICS = {
+    "admitted_patients": "Patients admitted",
+    "total_sessions": "Patient sessions delivered",
+    "zero_workload_patients": "Zero-workload patient-months admitted",
+    "qualifying_patients": "Patients with qualifying management activity",
+    "qualifying_minutes": "Qualifying management minutes",
+}
+TIME_METRICS = {
+    "used_minutes": "Used patient-session minutes",
+    "unused_minutes": "Unused patient-session minutes",
+    "utilization": "Capacity utilization",
+    "average_sessions_per_patient": "Realized sessions per admitted patient",
+    "average_minutes_per_session": "Realized minutes per session",
+}
+REIMBURSEMENT_METRICS = {
+    "reference_reimbursement": "Reference CPT reimbursement",
+    "management_collections": "Expected RTM management collections",
+    "practitioner_receipts": "Practitioner receipts",
+    "ccc_share_receipts": "CCC percentage-share receipts",
+    "alerta_receipts": "Alerta receipts",
+}
+FEE_METRICS = {
+    "fixed_fee_receipts": "CCC fixed-fee alternative receipts",
+    "ccc_receipts_difference": "CCC percentage receipts minus fixed-fee receipts",
+    "required_ccc_share": "CCC share needed to match fixed fee",
+    "required_share_exceeds_pool": "Trials where required CCC share exceeds post-practitioner pool",
+    "post_practitioner_shortfall": "Shortfall after practitioner share vs. fixed fee",
+    "ccc_share_receipts_per_patient": "CCC share receipts per admitted patient-month",
+    "fixed_fee_receipts_per_patient": "Fixed-fee receipts per admitted patient-month",
+    "ccc_share_receipts_per_paid_hour": "CCC share receipts per paid PCA hour",
+    "fixed_fee_receipts_per_paid_hour": "Fixed-fee receipts per paid PCA hour",
+}
+
+PCA_RESULTS_TEXT_NOTES_LOOKUP: Mapping[str, str] = MappingProxyType({
+    "pca_results_caption_1": "Each admitted patient-month is complete. Simulation stops at the first candidate that does not fit; it does not redraw for a smaller workload. Used minutes never exceed the available time budget.",
+    "pca_results_caption_2": "Monthly minutes are aggregated per admitted patient before code selection. Displayed amounts are management-only and are not total RTM collections. Eligibility and collection factors are expected-value multipliers.",
+    "pca_results_caption_3": "Model considers one PCA for one month.",
+    "pca_results_info_1": "Enter assumptions and select **Run Model** to simulate one PCA-month.",
+    "pca_results_warning_1": "Capacity is not estimable because the entered distributions necessarily produce zero monthly workload.",
+})
 
 
 @dataclass(frozen=True)
@@ -19,7 +66,7 @@ class DistributionInputs:
 
 
 @dataclass(frozen=True)
-class PcaTimeAllocationInputs:
+class PcaTimeAvailabilityInputs:
     weekly_paid_hours: Decimal
     weeks_per_month: Decimal
     productive_time_fraction: Decimal
@@ -33,6 +80,54 @@ class PcaAssumptionsFormData:
     session_duration_distribution: DistributionInputs
 
 
-
 def to_decimal_type(value: object) -> Decimal:
     return Decimal(str(value))
+
+
+def decimal_or_percent_to_string_number(
+        value: Decimal,
+        *,
+        percent: bool = False,
+) -> str:
+    return f"{value:.1%}" if percent else f"{value:,.3f}"
+
+
+def metric_summaries_to_tables_rows(
+        summaries: dict[str, SimulationMetricSummary],
+        labels: dict[str, str],
+        *,
+        money_fields: set[str] | None = None,
+        percent_fields: set[str] | None = None,
+) -> list[dict[str, str | int]]:
+    rows = []
+    for name, label in labels.items():
+        summary = summaries.get(name)
+        if summary is None:
+            rows.append({
+                "Measure": label,
+                "Mean": "Unavailable",
+                "Median": "Unavailable",
+                "P10 (simulation percentile)": "Unavailable",
+                "P90 (simulation percentile)": "Unavailable",
+                "Minimum": "Unavailable",
+                "Maximum": "Unavailable",
+                "Trials": 0,
+            })
+            continue
+        if money_fields and name in money_fields:
+            fmt = lambda value: f"${value:,.2f}"
+        elif percent_fields and name in percent_fields:
+            fmt = lambda value: f"{value:.1%}"
+        else:
+            fmt = lambda value: decimal_or_percent_to_string_number(value)
+        rows.append({
+            "Measure": label,
+            "Mean": fmt(summary.mean),
+            "Median": fmt(summary.median),
+            "P10 (simulation percentile)": fmt(summary.p10),
+            "P90 (simulation percentile)": fmt(summary.p90),
+            "Minimum": fmt(summary.minimum),
+            "Maximum": fmt(summary.maximum),
+            "Trials": summary.sample_count,
+        })
+    return rows

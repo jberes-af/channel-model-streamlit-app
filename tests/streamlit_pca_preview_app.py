@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.section_assumptions import render_assumptions_section
+from src.gui.streamlit.screens.pca.section_pca_assumptions import render_assumptions_section
 
 
 form_data = render_assumptions_section()

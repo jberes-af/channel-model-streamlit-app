@@ -14,14 +14,14 @@ from src.application.use_cases.partnership.calculate_partnership_model_service i
 
 # --- GUI
 
-from src.gui.streamlit.screens.partnership.section_assumptions import (
+from src.gui.streamlit.screens.partnership.section_partner_assumptions import (
     PartnershipAssumptionsFormData,
     render_assumptions_section,
 )
-from src.gui.streamlit.screens.partnership.results.section_results import (
+from src.gui.streamlit.screens.partnership.results.section_partner_results import (
     render_results_section,
 )
-from src.gui.streamlit.screens.partnership.section_references import (
+from src.gui.streamlit.screens.partnership.section_partner_references import (
     render_sources_and_limitations_section
 )
 from src.gui.streamlit.state.session_view_model_holder import (
@@ -149,7 +149,7 @@ class PartnershipModelPage:
         st.html(
             """
             <style>
-            .st-key-pm_run button p {
+            .st-key-pm_run_model button p {
                 font-size: 1.25rem;
                 font-weight: 600;
             }
@@ -160,7 +160,7 @@ class PartnershipModelPage:
             "Run Model",
             type="primary",
             disabled=request is None or bool(errors),
-            key="pm_run",
+            key="pm_run_model",
         )
 
         if clicked and request is not None and not errors:
