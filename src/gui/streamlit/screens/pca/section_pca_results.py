@@ -7,12 +7,6 @@ from src.application.use_cases.pca.pca_analysis_dtos import (
 )
 
 from src.gui.streamlit.screens.pca.pca_shared import (
-    COUNT_METRICS,
-    TIME_METRICS,
-    REIMBURSEMENT_METRICS,
-    FEE_METRICS,
-    decimal_or_percent_to_string_number,
-    metric_summaries_to_tables_rows,
     PCA_RESULTS_TEXT_NOTES_LOOKUP,
 )
 from src.gui.streamlit.screens.pca.subsection_results_pca_performance import (
@@ -76,8 +70,6 @@ def render_results_section(
         return
 
     _render_results_summary_notes(result=view_model.response)
-
-    result = view_model.response
 
     render_pca_results_pca_performance(
         result=view_model.response,

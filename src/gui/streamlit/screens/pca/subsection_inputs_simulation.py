@@ -1,4 +1,4 @@
-# subsection_simulation_inputs.py
+# subsection_inputs_simulation.py
 
 from decimal import Decimal
 
@@ -29,7 +29,7 @@ def render_simulation_inputs() -> tuple[int, int, Decimal]:
     _format_expander()
 
     with st.expander(
-            '05 Simulation Inputs',
+            '05: Simulation Inputs',
             expanded=False,
             key="simulation_inputs_expander",
     ):

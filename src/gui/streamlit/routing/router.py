@@ -49,10 +49,10 @@ def run_router(
     selected_page = st.navigation(
         [
             st.Page(
-                ccc_page.render,
-                title="CCC Business Model",
-                url_path="ccc",
-                default=default_page_id == "ccc",
+                pca_analysis_page.render,
+                title="PCA Analysis Model",
+                url_path="pca-analysis",
+                default=default_page_id == "pca",
             ),
             st.Page(
                 partnership_page.render,
@@ -61,10 +61,10 @@ def run_router(
                 default=default_page_id == "partnership",
             ),
             st.Page(
-                pca_analysis_page.render,
-                title="PCA Analysis Model",
-                url_path="pca-analysis",
-                default=default_page_id == "pca",
+                ccc_page.render,
+                title="CCC Business Model",
+                url_path="ccc",
+                default=default_page_id == "ccc",
             ),
         ],
         position="sidebar",

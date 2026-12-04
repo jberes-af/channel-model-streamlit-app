@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from types import MappingProxyType
+from typing import Mapping
 
 from src.application.use_cases.pca.pca_analysis_dtos import (
     PcaAnalysisRequest
@@ -31,7 +32,7 @@ REIMBURSEMENT_METRICS: Mapping[str, str] = MappingProxyType({
     "management_collections": "Expected RTM management collections",
     "practitioner_receipts": "Practitioner receipts",
     "ccc_share_receipts": "CCC percentage-share receipts",
-    "alerta_receipts": "Alerta receipts",
+    "alerta_receipts": "Alerta Family receipts",
 })
 FEE_METRICS: Mapping[str, str] = MappingProxyType({
     "fixed_fee_receipts": "CCC fixed-fee alternative receipts",
@@ -55,6 +56,14 @@ PCA_RESULTS_TEXT_NOTES_LOOKUP: Mapping[str, str] = MappingProxyType({
     "pca_results_info_1": "Enter assumptions and select **Run Model** to simulate one PCA-month.",
     "pca_results_warning_1": "Capacity is not estimable because the entered distributions necessarily produce zero monthly workload.",
 })
+PCA_INPUTS_TEXT_NOTES_LOOKUP: Mapping[str, str] = MappingProxyType({
+    "caption_1": "One PCA, one modeled month. Capacity and patient "
+                 "count are calculated outputs.",
+    "caption_2": "Management code reference prices use the app’s configured"
+                 " CY 2026 values. Device-service and setup reimbursement"
+                 " are excluded.",
+})
+
 
 
 @dataclass(frozen=True)
@@ -96,7 +105,7 @@ def decimal_or_percent_to_string_number(
 
 
 def metric_summaries_to_tables_rows(
-        summaries: dict[str, SimulationMetricSummary],
+        summaries: Mapping[str, SimulationMetricSummary],
         labels: dict[str, str],
         *,
         money_fields: set[str] | None = None,
@@ -134,3 +143,4 @@ def metric_summaries_to_tables_rows(
             "Trials": summary.sample_count,
         })
     return rows
+

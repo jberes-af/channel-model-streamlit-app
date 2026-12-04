@@ -8,8 +8,8 @@ from src.application.use_cases.pca.pca_analysis_use_case import (
 from src.application.use_cases.pca import (
     PcaAnalysisRequest,
 )
-from src.gui.streamlit.screens.pca.section_pca_assumptions import (
-    render_assumptions_section,
+from src.gui.streamlit.screens.pca.section_pca_inputs import (
+    render_inputs_section,
 )
 from src.gui.streamlit.screens.pca.pca_shared import (
     PCA_MODEL_PAGE_TEXT_NOTES_LOOKUP,
@@ -48,7 +48,7 @@ class PcaAnalysisModelPage:
         st.title("PCA Analysis Model")
         st.caption(PCA_MODEL_PAGE_TEXT_NOTES_LOOKUP["pca_model_page_caption_1"])
 
-        form_data: PcaAssumptionsFormData = render_assumptions_section()
+        form_data: PcaAssumptionsFormData = render_inputs_section()
         request: PcaAnalysisRequest = form_data.request
 
         try:

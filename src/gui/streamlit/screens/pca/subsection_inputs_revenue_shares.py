@@ -1,4 +1,4 @@
-# subsection_revenue_shares.py
+# subsection_inputs_revenue_shares.py
 
 from collections.abc import Mapping
 from decimal import Decimal
@@ -39,7 +39,7 @@ def render_rtm_revenue_percent_allocations() -> tuple[Decimal, Decimal, Decimal]
     _format_expander()
 
     with st.expander(
-            "03 RTM Collections Allocation",
+            "03: RTM Collections Allocation",
             expanded=False,
             key="rtm_allocation_expander",
     ):

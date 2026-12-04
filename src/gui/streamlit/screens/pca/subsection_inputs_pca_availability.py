@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/subsection_pca_availability.py
+# src/gui/streamlit/screens/pca/subsection_inputs_pca_availability.py
 
 from decimal import Decimal
 from types import MappingProxyType
@@ -41,7 +41,7 @@ def render_pca_time_availability() -> PcaTimeAvailabilityInputs:
     _format_expander()
 
     with st.expander(
-            "01 PCA Availability",
+            "01: PCA Availability",
             expanded=False,
             key="pca_time_availability_expander",
     ):

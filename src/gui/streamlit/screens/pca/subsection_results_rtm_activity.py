@@ -2,25 +2,15 @@
 
 import streamlit as st
 
-
-
 from src.application.use_cases.pca.pca_analysis_dtos import (
-    SimulationMetricSummary,
     PcaAnalysisResponse,
 )
 
 from src.gui.streamlit.screens.pca.pca_shared import (
-    COUNT_METRICS,
-    TIME_METRICS,
-    REIMBURSEMENT_METRICS,
-    FEE_METRICS,
     decimal_or_percent_to_string_number,
-    metric_summaries_to_tables_rows,
     PCA_RESULTS_TEXT_NOTES_LOOKUP,
 )
 
-
-# summaries: Mapping[str, SimulationMetricSummary]
 
 def _format_expander() -> None:
     st.html(
@@ -38,9 +28,6 @@ def _format_expander() -> None:
     )
 
 
-
-
-
 def render_patient_rtm_activity(
         result: PcaAnalysisResponse,
 ):
@@ -48,7 +35,7 @@ def render_patient_rtm_activity(
     with st.expander(
             "Patient-level RTM Management Activity",
             expanded=False,
-        key="pca_results_patient_rtm_expander",
+            key="pca_results_patient_rtm_expander",
     ):
 
         # st.subheader("Patient-level RTM Management Activity")
@@ -73,15 +60,8 @@ def render_patient_rtm_activity(
                     "Unavailable" if amount is None else f"${amount.p90:,.2f}",
             })
         if code_rows:
-            st.dataframe(code_rows, hide_index=True, width="stretch")
-
-
-        st.dataframe(
-            metric_summaries_to_tables_rows(
-                dict(result.summaries),
-                REIMBURSEMENT_METRICS,
-                money_fields=set(REIMBURSEMENT_METRICS),
-            ),
-            hide_index=True,
-            width="stretch",
-        )
+            st.dataframe(
+                code_rows,
+                hide_index=True,
+                width="stretch",
+            )

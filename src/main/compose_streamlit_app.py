@@ -30,8 +30,8 @@ from src.main.compose_partnership_model import (
 )
 from src.main.compose_pca_analysis import build_pca_analysis_dependencies
 
-APP_NAME = "Partnership Economics Model"
-DEFAULT_ROUTE_ID = "partnership"  # "ccc"
+APP_NAME = "Economic Model"
+DEFAULT_ROUTE_ID = "pca"  # "ccc"  "partnership"  "pca"
 FILE_NAME_FAVICON = Path(r"src/gui/streamlit/static/favicon/favicon.ico")
 
 

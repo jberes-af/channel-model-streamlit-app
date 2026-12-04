@@ -1,4 +1,4 @@
-# subsection_rtm_reimbursement.py
+# subsection_inputs_rtm_reimbursement.py
 
 from collections.abc import Mapping
 from decimal import Decimal
@@ -41,7 +41,7 @@ def render_rtm_reimbursement_assumptions(
     _format_expander()
 
     with st.expander(
-            "04 RTM Reimbursement Assumptions",
+            "04: RTM Reimbursement Assumptions",
             expanded=False,
             key="rtm_reimbursement_expander",
     ):

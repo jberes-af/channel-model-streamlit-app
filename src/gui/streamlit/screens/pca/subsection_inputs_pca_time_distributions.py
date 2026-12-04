@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/subsection_pca_time_distributions.py
+# src/gui/streamlit/screens/pca/subsection_inputs_pca_time_distributions.py
 
 from collections.abc import Mapping
 from decimal import Decimal
@@ -57,7 +57,7 @@ def render_distributions(
     _format_expander()
 
     with st.expander(
-            "02 PCA Time Allocation",
+            "02: PCA Time Allocation",
             expanded=False,
             key="pca_time_distribution_expander",
     ):

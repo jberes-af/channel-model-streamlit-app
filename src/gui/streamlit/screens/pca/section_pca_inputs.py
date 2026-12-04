@@ -1,8 +1,6 @@
-﻿# src/gui/streamlit/screens/pca/section_pca_assumptions.py
+﻿# src/gui/streamlit/screens/pca/section_pca_inputs.py
 
-from collections.abc import Mapping
 from decimal import Decimal
-from types import MappingProxyType
 
 import streamlit as st
 
@@ -10,39 +8,31 @@ from src.application.use_cases.pca import (
     PcaAnalysisRequest
 )
 from src.gui.streamlit.screens.pca.pca_shared import (
-    PcaAssumptionsFormData
+    PcaAssumptionsFormData, PCA_INPUTS_TEXT_NOTES_LOOKUP
 )
-from src.gui.streamlit.screens.pca.subsection_pca_availability import (
+from src.gui.streamlit.screens.pca.subsection_inputs_pca_availability import (
     render_pca_time_availability
 )
-from src.gui.streamlit.screens.pca.subsection_pca_time_distributions import (
+from src.gui.streamlit.screens.pca.subsection_inputs_pca_time_distributions import (
     render_distributions
 )
-from src.gui.streamlit.screens.pca.subsection_simulation_inputs import (
+from src.gui.streamlit.screens.pca.subsection_inputs_simulation import (
     render_simulation_inputs
 )
-from src.gui.streamlit.screens.pca.subsection_revenue_shares import (
+from src.gui.streamlit.screens.pca.subsection_inputs_revenue_shares import (
     render_rtm_revenue_percent_allocations
 )
-from src.gui.streamlit.screens.pca.subsection_rtm_reimbursement import (
+from src.gui.streamlit.screens.pca.subsection_inputs_rtm_reimbursement import (
     render_rtm_reimbursement_assumptions
 )
 from src.infrastructure.config.app_config import (
     CPT_CODE_PRICES
 )
 
-_PAGE_TEXT_INPUTS: Mapping[str, str] = MappingProxyType({
-    "caption_1": "One PCA, one modeled month. Capacity and patient "
-                 "count are calculated outputs.",
-    "caption_2": "Management code reference prices use the app’s configured"
-                 " CY 2026 values. Device-service and setup reimbursement"
-                 " are excluded.",
-})
 
-
-def render_assumptions_section() -> PcaAssumptionsFormData:
-    st.subheader(":material/arrow_circle_left: Assumptions")
-    st.caption(_PAGE_TEXT_INPUTS["caption_1"])
+def render_inputs_section() -> PcaAssumptionsFormData:
+    st.subheader(":material/arrow_circle_left: Inputs")
+    st.caption(PCA_INPUTS_TEXT_NOTES_LOOKUP["caption_1"])
 
     col1, col2 = st.columns(2, gap="medium")
 
@@ -83,7 +73,7 @@ def render_assumptions_section() -> PcaAssumptionsFormData:
         code: CPT_CODE_PRICES[code]
         for code in ("98979", "98980", "98981")
     }
-    st.caption(_PAGE_TEXT_INPUTS["caption_2"])
+    st.caption(PCA_INPUTS_TEXT_NOTES_LOOKUP["caption_2"])
 
     request = PcaAnalysisRequest(
         weekly_paid_hours=time_inputs.weekly_paid_hours,
