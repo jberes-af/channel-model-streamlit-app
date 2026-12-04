@@ -1,9 +1,9 @@
 # src/gui/streamlit/screens/pca/pca_shared.py
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from types import MappingProxyType
-from typing import Mapping
 
 from src.application.use_cases.pca.pca_analysis_dtos import (
     PcaAnalysisRequest
@@ -12,28 +12,28 @@ from src.application.use_cases.pca.pca_analysis_dtos import (
     SimulationMetricSummary
 )
 
-COUNT_METRICS = {
+COUNT_METRICS: Mapping[str, str] = MappingProxyType({
     "admitted_patients": "Patients admitted",
     "total_sessions": "Patient sessions delivered",
     "zero_workload_patients": "Zero-workload patient-months admitted",
     "qualifying_patients": "Patients with qualifying management activity",
     "qualifying_minutes": "Qualifying management minutes",
-}
-TIME_METRICS = {
+})
+TIME_METRICS: Mapping[str, str] = MappingProxyType({
     "used_minutes": "Used patient-session minutes",
     "unused_minutes": "Unused patient-session minutes",
     "utilization": "Capacity utilization",
     "average_sessions_per_patient": "Realized sessions per admitted patient",
     "average_minutes_per_session": "Realized minutes per session",
-}
-REIMBURSEMENT_METRICS = {
+})
+REIMBURSEMENT_METRICS: Mapping[str, str] = MappingProxyType({
     "reference_reimbursement": "Reference CPT reimbursement",
     "management_collections": "Expected RTM management collections",
     "practitioner_receipts": "Practitioner receipts",
     "ccc_share_receipts": "CCC percentage-share receipts",
     "alerta_receipts": "Alerta receipts",
-}
-FEE_METRICS = {
+})
+FEE_METRICS: Mapping[str, str] = MappingProxyType({
     "fixed_fee_receipts": "CCC fixed-fee alternative receipts",
     "ccc_receipts_difference": "CCC percentage receipts minus fixed-fee receipts",
     "required_ccc_share": "CCC share needed to match fixed fee",
@@ -43,8 +43,11 @@ FEE_METRICS = {
     "fixed_fee_receipts_per_patient": "Fixed-fee receipts per admitted patient-month",
     "ccc_share_receipts_per_paid_hour": "CCC share receipts per paid PCA hour",
     "fixed_fee_receipts_per_paid_hour": "Fixed-fee receipts per paid PCA hour",
-}
-
+})
+PCA_MODEL_PAGE_TEXT_NOTES_LOOKUP: Mapping[str, str] = MappingProxyType({
+    "pca_model_page_caption_1": "CCC economics for PCA services supporting RTM",
+    "pca_model_page_warning_1": "Showing the last successful PCA result; draft assumptions have changed.",
+})
 PCA_RESULTS_TEXT_NOTES_LOOKUP: Mapping[str, str] = MappingProxyType({
     "pca_results_caption_1": "Each admitted patient-month is complete. Simulation stops at the first candidate that does not fit; it does not redraw for a smaller workload. Used minutes never exceed the available time budget.",
     "pca_results_caption_2": "Monthly minutes are aggregated per admitted patient before code selection. Displayed amounts are management-only and are not total RTM collections. Eligibility and collection factors are expected-value multipliers.",

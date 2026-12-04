@@ -1,26 +1,38 @@
 ﻿# src/gui/streamlit/screens/pca/pca_model_page.py
-from collections.abc import Mapping
-from types import MappingProxyType
 
 import streamlit as st
 
-from src.application.use_cases.pca.pca_analysis_use_case import validate_request
-from src.application.use_cases.pca import PcaAnalysisRequest
+from src.application.use_cases.pca.pca_analysis_use_case import (
+    validate_request,
+)
+from src.application.use_cases.pca import (
+    PcaAnalysisRequest,
+)
 from src.gui.streamlit.screens.pca.section_pca_assumptions import (
     render_assumptions_section,
 )
-from src.gui.streamlit.screens.pca.pca_shared import PcaAssumptionsFormData
-from src.gui.streamlit.screens.pca.section_pca_results import render_results_section
-from src.gui.streamlit.screens.pca.section_pca_references import render_sources_section
-from src.gui.streamlit.screens.session_state_keys import PCA_ANALYSIS_LAST_REQUEST_KEY
-from src.gui.streamlit.state.session_view_model_holder import SessionViewModelHolder
-from src.interface_adapters.controllers.pca_analysis_controller import PcaAnalysisController
-from src.interface_adapters.view_models.pca_analysis_view_model import PcaAnalysisViewModel
-
-_TEXT_NOTES_LOOKUP: Mapping[str, str] = MappingProxyType({
-    "pca_model_page_caption_1": "CCC economics for PCA services supporting RTM",
-    "pca_model_page_warning_1": "Showing the last successful PCA result; draft assumptions have changed.",
-})
+from src.gui.streamlit.screens.pca.pca_shared import (
+    PCA_MODEL_PAGE_TEXT_NOTES_LOOKUP,
+    PcaAssumptionsFormData,
+)
+from src.gui.streamlit.screens.pca.section_pca_results import (
+    render_results_section,
+)
+from src.gui.streamlit.screens.pca.section_pca_references import (
+    render_sources_section,
+)
+from src.gui.streamlit.screens.session_state_keys import (
+    PCA_ANALYSIS_LAST_REQUEST_KEY,
+)
+from src.gui.streamlit.state.session_view_model_holder import (
+    SessionViewModelHolder,
+)
+from src.interface_adapters.controllers.pca_analysis_controller import (
+    PcaAnalysisController,
+)
+from src.interface_adapters.view_models.pca_analysis_view_model import (
+    PcaAnalysisViewModel,
+)
 
 
 class PcaAnalysisModelPage:
@@ -34,7 +46,7 @@ class PcaAnalysisModelPage:
 
     def render(self) -> None:
         st.title("PCA Analysis Model")
-        st.caption(_TEXT_NOTES_LOOKUP["pca_model_page_caption_1"])
+        st.caption(PCA_MODEL_PAGE_TEXT_NOTES_LOOKUP["pca_model_page_caption_1"])
 
         form_data: PcaAssumptionsFormData = render_assumptions_section()
         request: PcaAnalysisRequest = form_data.request
@@ -61,7 +73,7 @@ class PcaAnalysisModelPage:
         view_model = self.view_model_holder.get()
         if view_model is not None:
             if stale:
-                st.warning(_TEXT_NOTES_LOOKUP["pca_model_page_warning_1"])
+                st.warning(PCA_MODEL_PAGE_TEXT_NOTES_LOOKUP["pca_model_page_warning_1"])
 
             st.write("")
 
