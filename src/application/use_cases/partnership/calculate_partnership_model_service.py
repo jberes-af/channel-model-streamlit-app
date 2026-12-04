@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from src.application.use_cases.partnership.partnership_model_dtos import (
     PartnershipModelRequest, PartnershipModelResponse, PartnershipCodeResult,
-    MonthlyPartnershipResult, RetentionSensitivity,
+    MonthlyPartnershipResult, PractitionerShareSensitivity,
 )
 
 ZERO = Decimal("0")
@@ -33,7 +33,7 @@ def validate_request(r: PartnershipModelRequest):
                        ("new activations", r.new_activations_per_month)):
         _finite_nonnegative(label, val)
     for label, val in (("monthly retention", r.monthly_retention),
-                       ("practitioner retention", r.practitioner_retention),
+                       ("practitioner share of RTM collections", r.practitioner_share_of_rtm_collections),
                        ("collection realization", r.collection_realization),
                        ("management eligibility", r.management_eligibility),
                        ("interaction probability", r.interaction_probability),
@@ -96,10 +96,10 @@ def _code_units(r):
     return units
 
 
-def _break_even(numerator, retention):
-    if retention == ONE:
-        return (None, "Unattainable at 100% practitioner retention") if numerator > ZERO else (ZERO, "Zero-cost case at 100% practitioner retention")
-    return numerator / (ONE - retention), "Available"
+def _break_even(numerator, practitioner_share):
+    if practitioner_share == ONE:
+        return (None, "Unattainable at 100% practitioner share") if numerator > ZERO else (ZERO, "Zero-cost case at 100% practitioner share")
+    return numerator / (ONE - practitioner_share), "Available"
 
 
 def calculate_partnership_model(r: PartnershipModelRequest) -> PartnershipModelResponse:
@@ -124,9 +124,10 @@ def calculate_partnership_model(r: PartnershipModelRequest) -> PartnershipModelR
     mgmt = (per_code_collection["98979"] + per_code_collection["98980"] + per_code_collection["98981"])
     device = per_code_collection["98985"] + per_code_collection["98977"]
     total = mgmt + device
-    p, fee = r.practitioner_retention, r.ccc_fee_per_active_patient_month
+    practitioner_share = r.practitioner_share_of_rtm_collections
+    fee = r.ccc_fee_per_active_patient_month
     af_cost = r.af_cloud_cost + r.af_connectivity_cost + r.af_analytics_cost + r.af_technical_support_cost + r.af_maintenance_allowance
-    residual = total * (ONE - p) - fee
+    residual = total * (ONE - practitioner_share) - fee
     op = residual - af_cost
     initial_h = sum((r.hardware_cost_per_activation, r.shipping_cost_per_activation,
                      r.provisioning_cost_per_activation, r.activation_cost_per_activation,
@@ -147,7 +148,7 @@ def calculate_partnership_model(r: PartnershipModelRequest) -> PartnershipModelR
         exits = active * (ONE - r.monthly_retention)
         survivors = active - exits
         collections = active * total
-        pract = collections * p
+        pract = collections * practitioner_share
         ccc_fee = active * fee
         af_resid = collections - pract - ccc_fee
         recurring = active * af_cost
@@ -177,18 +178,18 @@ def calculate_partnership_model(r: PartnershipModelRequest) -> PartnershipModelR
         total_collections += collections; total_practitioner += pract; total_fee += ccc_fee
         total_af_cost += recurring; total_fixed += fixed; total_spend += spending
         active = survivors
-    op_be, op_status = _break_even(fee + af_cost, p)
+    op_be, op_status = _break_even(fee + af_cost, practitioner_share)
     recovery = initial_h / Decimal(r.recovery_months) if r.recovery_months else None
-    economic_be, econ_status = (None, "Recovery period not supplied") if recovery is None else _break_even(fee + af_cost + recovery, p)
+    economic_be, econ_status = (None, "Recovery period not supplied") if recovery is None else _break_even(fee + af_cost + recovery, practitioner_share)
     sensitivity = []
-    for rate in sorted(set((ZERO, p, Decimal("0.5"), Decimal("0.75"), ONE))):
-        be, status = _break_even(fee + af_cost, rate)
-        sensitivity.append(RetentionSensitivity(rate, total * (ONE-rate)-fee, total*(ONE-rate)-fee-af_cost, be, status))
+    for share in sorted(set((ZERO, practitioner_share, Decimal("0.5"), Decimal("0.75"), ONE))):
+        be, status = _break_even(fee + af_cost, share)
+        sensitivity.append(PractitionerShareSensitivity(share, total * (ONE-share)-fee, total*(ONE-share)-fee-af_cost, be, status))
     ccc_total_cost = None if ccc_cost_pm is None else total_active_months * ccc_cost_pm + r.ccc_costs.fixed_monthly_cost * Decimal(r.horizon_months)
     ccc_total_contribution = None if ccc_total_cost is None else total_fee - ccc_total_cost
     return PartnershipModelResponse(
-        r.year, tuple(code_results), tuple(rows), mgmt, device, total, total*p, fee, residual,
-        af_cost, op, None if ccc_cost_pm is None else total * (ONE-p) - af_cost - ccc_cost_pm,
+        r.year, tuple(code_results), tuple(rows), mgmt, device, total, total*practitioner_share, fee, residual,
+        af_cost, op, None if ccc_cost_pm is None else total * (ONE-practitioner_share) - af_cost - ccc_cost_pm,
         total_active_months, total_acts, total_exits, total_collections, total_practitioner,
         total_fee, total_af_cost, total_fixed, total_spend, cumulative, -min_cumulative,
         total_fee, ccc_total_cost, ccc_total_contribution, op_be, op_status, economic_be,

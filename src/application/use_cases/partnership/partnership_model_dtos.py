@@ -24,7 +24,7 @@ class CommercialInputs:
     monthly_retention: Decimal
     horizon_months: int
     initial_equipment_already_deployed:bool
-    practitioner_retention: Decimal
+    practitioner_share_of_rtm_collections: Decimal
     collection_realization: Decimal
     ccc_fee_per_active_patient_month: Decimal
 
@@ -71,7 +71,7 @@ class PartnershipModelRequest:
     monthly_retention: Decimal
     horizon_months: int
     initial_equipment_already_deployed: bool
-    practitioner_retention: Decimal
+    practitioner_share_of_rtm_collections: Decimal
     collection_realization: Decimal
     ccc_fee_per_active_patient_month: Decimal
     management_bands: tuple[WeightedBand, ...]
@@ -135,8 +135,8 @@ class MonthlyPartnershipResult:
 
 
 @dataclass(frozen=True)
-class RetentionSensitivity:
-    practitioner_retention: Decimal
+class PractitionerShareSensitivity:
+    practitioner_share_of_rtm_collections: Decimal
     af_residual_per_active_patient_month: Decimal
     af_operating_contribution_per_active_patient_month: Decimal
     operating_break_even_collections: Decimal | None
@@ -180,4 +180,4 @@ class PartnershipModelResponse:
     cohort_payback_status: str
     program_payback_month: int | None
     program_payback_status: str
-    retention_sensitivity: tuple[RetentionSensitivity, ...]
+    practitioner_share_sensitivity: tuple[PractitionerShareSensitivity, ...]

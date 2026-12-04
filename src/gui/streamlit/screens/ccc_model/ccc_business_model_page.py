@@ -6,13 +6,16 @@ from src.gui.streamlit.screens.ccc_model.render_channel_baseline import (
 from src.gui.streamlit.state.session_view_model_holder import (
     SessionViewModelHolder
 )
+from src.interface_adapters.presenters.channel_baseline_presenter import (
+    ChannelBaselineViewModel,
+)
 
 
 class CCCBusinessModelPage:
     def __init__(
             self,
             controller,
-            view_model_holder: SessionViewModelHolder
+            view_model_holder: SessionViewModelHolder[ChannelBaselineViewModel]
     ):
         self.controller = controller
         self.view_model_holder = view_model_holder

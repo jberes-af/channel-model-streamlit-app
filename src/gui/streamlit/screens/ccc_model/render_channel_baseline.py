@@ -15,6 +15,9 @@ from src.application.use_cases.sales_channel.calculate_channel_base_ccm_rpm_use_
 from src.gui.streamlit.screens.session_state_keys import (
     CHANNEL_BASELINE_LAST_REQUEST_KEY
 )
+from src.interface_adapters.presenters.channel_baseline_presenter import (
+    ChannelBaselineViewModel,
+)
 from src.infrastructure.config.app_config import (
     CHANNEL_CPT_PRICE_SOURCE,
     load_app_config
@@ -150,18 +153,21 @@ def _limitations():
         - **Other provisional inputs:** 85% RPM interaction probability, 100% expected collections, and $0/hour direct staff costs. Zero costs omit labor from contribution. Prices are editable source-labeled national non-facility 2026 references; locality, QP status, payer contracts, eligibility, sequestration, and actual allowed amounts vary.
         - **Population:** customer count is the initial annual cohort; no growth or churn engine. Active-month weights summarize expected annual activity; month-level timing is not modeled.
         - **Rules (effective CY 2026; checked 2026-12-02):** CCM 99490 first 20 minutes; 99439 full additional 20-minute increments capped at two units. RPM 99470 covers 10–19 minutes; 99457 starts at 20 minutes; 99458 full additional 20-minute increments capped at three units. RPM requires qualifying interactive communication; CCM does not inherit that requirement. Sources: [CMS CY 2026 PFS final rule](https://www.govinfo.gov/content/pkg/FR-2025-11-05/pdf/2025-19787.pdf) and [CMS 2026 practitioner MUE file archive](https://www.cms.gov/medicare/coding-billing/national-correct-coding-initiative-ncci-edits/medicare-ncci-medically-unlikely-edit-mue-archive).
-        - **Excluded:** complex/practitioner-only CCM, RPM device/setup fees, RTM, Alerta, hardware, tenant, ownership and partnership pricing. Company-wide observed mix may include omitted services. Operating, billing, platform, acquisition, overhead, taxes, denials, practitioner-retention and other costs are not estimated. No practitioner/CCC split or billing fee is presumed. Money rounds half-up to cents at code revenue and collection/cost totals; expected units remain fractional.
+        - **Excluded:** complex/practitioner-only CCM, RPM device/setup fees, RTM, Alerta, hardware, tenant, ownership and partnership pricing. Company-wide observed mix may include omitted services. Operating, billing, platform, acquisition, overhead, taxes, denials, practitioner allocation and other costs are not estimated. No practitioner/CCC split or billing fee is presumed. Money rounds half-up to cents at code revenue and collection/cost totals; expected units remain fractional.
         """)
 
 
 def render_channel_baseline(
         controller,
-        view_model_holder: SessionViewModelHolder,
+        view_model_holder: SessionViewModelHolder[ChannelBaselineViewModel],
 ) -> None:
     render_channel_baseline2(controller, view_model_holder)
 
 
-def render_channel_baseline2(controller, view_model_holder: SessionViewModelHolder) -> None:
+def render_channel_baseline2(
+        controller,
+        view_model_holder: SessionViewModelHolder[ChannelBaselineViewModel],
+) -> None:
     config = load_app_config()
     st.title("CCC Business Model")
     st.caption("CY 2026 CCM/RPM management-services scenario before RTM")

@@ -14,6 +14,12 @@ from src.gui.streamlit.screens.partnership.partnership_model_page import (
 from src.gui.streamlit.state.session_view_model_holder import (
     SessionViewModelHolder
 )
+from src.interface_adapters.presenters.channel_baseline_presenter import (
+    ChannelBaselineViewModel,
+)
+from src.interface_adapters.view_models.partnership_model_view_models import (
+    PartnershipModelViewModel,
+)
 from src.main.compose_channel_baseline import (
     build_channel_baseline_dependencies
 )
@@ -31,7 +37,9 @@ def build_streamlit_app(
 ) -> StreamlitApp:
     # --- CCC BUSINESS MODEL PAGE
 
-    ccc_holder = SessionViewModelHolder("ccc_business_model_view_model")
+    ccc_holder = SessionViewModelHolder[ChannelBaselineViewModel](
+        "ccc_business_model_view_model"
+    )
 
     ccc_dependencies = build_channel_baseline_dependencies(ccc_holder)
     ccc_page = CCCBusinessModelPage(
@@ -41,7 +49,9 @@ def build_streamlit_app(
 
     # --- CCC-AF PARTNERSHIP MODEL PAGE
 
-    partnership_holder = SessionViewModelHolder("partnership_model_view_model")
+    partnership_holder = SessionViewModelHolder[PartnershipModelViewModel](
+        "partnership_model_view_model"
+    )
 
     partner_dependencies = build_partnership_model_dependencies(partnership_holder)
 

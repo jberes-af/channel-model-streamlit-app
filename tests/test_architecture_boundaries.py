@@ -8,8 +8,8 @@ from decimal import Decimal as D
 from src.application.use_cases.partnership.calculate_partnership_model_service import calculate_partnership_model
 from src.gui.streamlit.state.session_view_model_holder import SessionViewModelHolder
 from src.interface_adapters.presenters.partnership_model_presenter import (
-    PartnershipModelPresenter, PartnershipModelViewModel,
-)
+    PartnershipModelPresenter, )
+from src.interface_adapters.view_models.partnership_model_view_models import PartnershipModelViewModel
 from src.interface_adapters.presenters.channel_baseline_presenter import ChannelBaselinePresenter
 from src.main.compose_streamlit_app import build_streamlit_app
 

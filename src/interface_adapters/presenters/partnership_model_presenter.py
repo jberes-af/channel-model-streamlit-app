@@ -1,13 +1,15 @@
 # src/interface_adapters/presenters/partnership_model_presenter.py
-from dataclasses import dataclass
-from src.application.use_cases.partnership.partnership_model_dtos import PartnershipModelResponse
 
-from src.interface_adapters.ports.view_model_sink import ViewModelSink
+from src.application.use_cases.partnership.partnership_model_dtos import (
+    PartnershipModelResponse
+)
 
-
-@dataclass(frozen=True)
-class PartnershipModelViewModel:
-    response: PartnershipModelResponse
+from src.interface_adapters.ports.view_model_sink import (
+    ViewModelSink
+)
+from src.interface_adapters.view_models.partnership_model_view_models import (
+    PartnershipModelViewModel
+)
 
 
 class PartnershipModelPresenter:

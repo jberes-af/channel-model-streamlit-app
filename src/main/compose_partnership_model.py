@@ -11,6 +11,9 @@ from src.interface_adapters.presenters.partnership_model_presenter import (
 from src.interface_adapters.ports.view_model_sink import (
     ViewModelSink
 )
+from src.interface_adapters.view_models.partnership_model_view_models import (
+    PartnershipModelViewModel,
+)
 from src.main.compose_partnership_application import (
     build_partnership_use_case
 )
@@ -22,7 +25,7 @@ class PartnershipModelDependencies:
 
 
 def build_partnership_model_dependencies(
-        output: ViewModelSink,
+        output: ViewModelSink[PartnershipModelViewModel],
 ) -> PartnershipModelDependencies:
     presenter = PartnershipModelPresenter(output)
 

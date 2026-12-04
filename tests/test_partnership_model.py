@@ -63,7 +63,7 @@ def test_cohort_retention_activations_and_cost_once():
 
 
 def test_percentage_100_is_categorical_and_safe():
-    r=calculate_partnership_model(request(practitioner_retention=D("1")))
+    r=calculate_partnership_model(request(practitioner_share_of_rtm_collections=D("1")))
     assert r.operating_break_even_collections is None
     assert "Unattainable" in r.operating_break_even_status
 
@@ -81,7 +81,7 @@ def test_management_codes_do_not_stack_and_require_interaction():
 
 
 def test_invalid_probability_sum_and_weights_rejected():
-    with pytest.raises(ValueError): calculate_partnership_model(request(practitioner_retention=D("1.1")))
+    with pytest.raises(ValueError): calculate_partnership_model(request(practitioner_share_of_rtm_collections=D("1.1")))
     with pytest.raises(ValueError): calculate_partnership_model(request(device_day_bands=(WeightedBand(2,15,D(".5")),)))
 
 

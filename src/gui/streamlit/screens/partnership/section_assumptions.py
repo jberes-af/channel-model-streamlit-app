@@ -32,7 +32,7 @@ class PartnershipAssumptionsFormData:
     monthly_retention: Decimal
     horizon_months: int
     initial_equipment_already_deployed: bool
-    practitioner_retention: Decimal
+    practitioner_share_of_rtm_collections: Decimal
     collection_realization: Decimal
     ccc_fee_per_active_patient_month: Decimal
     management_bands: tuple[WeightedBand, ...]
@@ -78,15 +78,11 @@ def _render_commercial_assumptions() -> CommercialInputs:
     ):
         # commercial_columns = st.columns(4)
         # with commercial_columns[0]:
-        # practitioner_retention: Decimal = percentage_number_input(
-        #    "Practitioner share of RTM collections (%)", 50, "pm_practitioner_pct"
-        # )
-
         with st.expander(
                 label="Practitioner Share",
                 expanded=False,
         ):
-            practitioner_retention: Decimal = percent_slider_input(
+            practitioner_share_of_rtm_collections: Decimal = percent_slider_input(
                 label="Practitioner Share of RTM Collections (%)",
                 default_percent=50,
                 min_value=0.,
@@ -174,7 +170,9 @@ def _render_commercial_assumptions() -> CommercialInputs:
             monthly_retention=monthly_retention,
             horizon_months=horizon_months,
             initial_equipment_already_deployed=initial_equipment_already_deployed,
-            practitioner_retention=practitioner_retention,
+            practitioner_share_of_rtm_collections=(
+                practitioner_share_of_rtm_collections
+            ),
             collection_realization=collection_realization,
             ccc_fee_per_active_patient_month=ccc_fee,
         )
@@ -502,7 +500,9 @@ def render_assumptions_section() -> PartnershipAssumptionsFormData:
         monthly_retention=sales.monthly_retention,
         horizon_months=sales.horizon_months,
         initial_equipment_already_deployed=sales.initial_equipment_already_deployed,
-        practitioner_retention=sales.practitioner_retention,
+        practitioner_share_of_rtm_collections=(
+            sales.practitioner_share_of_rtm_collections
+        ),
         collection_realization=sales.collection_realization,
         ccc_fee_per_active_patient_month=(
             sales.ccc_fee_per_active_patient_month

@@ -20,16 +20,16 @@ collection rate, and direct staff costs are editable provisional inputs.
 The baseline excludes complex/practitioner-only CCM, RPM device/setup revenue,
 RTM, Alerta, hardware, tenant, ownership, and partnership pricing. Missing
 operating, billing, platform, acquisition, overhead, taxes, denial, and
-practitioner-retention items are not modeled. See the page's source and
+practitioner allocation items are not modeled. See the page's source and
 exclusions panel for full context and links to the CY 2026 CMS fee schedule
 rule and MedPAC payment table.
 
 ## Partnership Model
 
 The Partnership Model page adds an expected-value RTM cohort scenario with
-CY 2026 editable national reference prices, practitioner retention, the CCC
+CY 2026 editable national reference prices, practitioner share of RTM collections, the CCC
 active-patient-month fee, AF operating and activation costs, retention-aware
-cohorts, payback, funding need, and practitioner-retention sensitivity. Unknown
+cohorts, payback, funding need, and practitioner-share sensitivity. Unknown
 CCC costs remain unestimated unless entered. RTM code references and
 assumptions are documented on the page; no billing or accounting cash-routing
 model is implied.
