@@ -21,7 +21,7 @@ from src.gui.streamlit.screens.partnership.section_assumptions import (
 from src.gui.streamlit.screens.partnership.results.section_results import (
     render_results_section,
 )
-from src.gui.streamlit.screens.partnership.section_sources import (
+from src.gui.streamlit.screens.partnership.section_references import (
     render_sources_and_limitations_section
 )
 from src.gui.streamlit.state.session_view_model_holder import (
@@ -79,7 +79,8 @@ class PartnershipModelPage:
         vm = self.view_model_holder.get()
 
         if vm is not None and stale:
-            st.warning("Showing the last successful result; draft assumptions have changed.")
+            st.warning(
+                "Showing the last successful result; assumptions have changed.")
 
         render_results_section(vm)
 

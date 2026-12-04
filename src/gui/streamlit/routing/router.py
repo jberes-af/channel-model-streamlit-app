@@ -8,12 +8,13 @@ from src.gui.streamlit.screens.ccc_model.ccc_business_model_page import (
 from src.gui.streamlit.screens.partnership.partnership_model_page import (
     PartnershipModelPage
 )
+from src.gui.streamlit.screens.pca.pca_model_page import PcaAnalysisModelPage
 
 
 def _validate_pages(
         default_page_id: str,
 ):
-    valid_page_ids = {"ccc", "partnership"}
+    valid_page_ids = {"ccc", "partnership", "pca"}
 
     if default_page_id not in valid_page_ids:
         raise ValueError(
@@ -41,6 +42,7 @@ def run_router(
         default_page_id: str,
         ccc_page: CCCBusinessModelPage,
         partnership_page: PartnershipModelPage,
+        pca_analysis_page: PcaAnalysisModelPage,
 ):
     _validate_pages(default_page_id)
 
@@ -57,6 +59,12 @@ def run_router(
                 title="Partnership Model",
                 url_path="partnership",
                 default=default_page_id == "partnership",
+            ),
+            st.Page(
+                pca_analysis_page.render,
+                title="PCA Analysis Model",
+                url_path="pca-analysis",
+                default=default_page_id == "pca",
             ),
         ],
         position="sidebar",

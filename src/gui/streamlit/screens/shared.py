@@ -33,7 +33,7 @@ def percentage_number_input(
         min_value=0.0,
         max_value=100.0,
         value=float(default_percent),
-        step=0.25,
+        step=1.,
         format="%.2f",
         key=key,
     )

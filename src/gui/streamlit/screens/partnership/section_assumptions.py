@@ -478,7 +478,9 @@ def _render_ccc_costs() -> CccCostInputs | None:
 
 
 def render_assumptions_section() -> PartnershipAssumptionsFormData:
-    st.subheader("Model Assumptions")
+    st.subheader(":material/arrow_circle_left: Model Assumptions")
+
+    # st.markdown("### Model Assumptions")
 
     col1, col2, col3, col4 = st.columns(4)
 

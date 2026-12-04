@@ -26,3 +26,8 @@ include = ["src", "src.*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.yapf]
+based_on_style = "pep8"
+column_limit = 75
+split_arguments_when_comma_terminated = true

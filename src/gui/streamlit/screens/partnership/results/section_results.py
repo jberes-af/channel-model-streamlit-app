@@ -22,7 +22,11 @@ from src.interface_adapters.view_models.partnership_model_view_models import (
 )
 
 
-def render_results_section(view_model: PartnershipModelViewModel | None) -> None:
+def render_results_section(
+        view_model: PartnershipModelViewModel | None
+) -> None:
+    st.subheader(":material/arrow_circle_right: Model Results")  # = st.markdown("### Model Results")
+
     if view_model is None:
         st.info("Set assumptions and run the model.")
         return

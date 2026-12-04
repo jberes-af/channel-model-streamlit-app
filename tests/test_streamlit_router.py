@@ -13,6 +13,7 @@ def test_router_registers_only_bound_render_methods_in_sidebar(monkeypatch):
 
     ccc = PageObject()
     partnership = PageObject()
+    pca = PageObject()
     page_defs = []
 
     def page(callable_, **kwargs):
@@ -28,9 +29,9 @@ def test_router_registers_only_bound_render_methods_in_sidebar(monkeypatch):
 
     monkeypatch.setattr(router.st, "Page", page)
     monkeypatch.setattr(router.st, "navigation", navigation)
-    router.run_router("ccc", ccc, partnership)
+    router.run_router("ccc", ccc, partnership, pca)
 
-    assert len(page_defs) == 2
+    assert len(page_defs) == 3
     assert page_defs[0][0].__self__ is ccc
     assert page_defs[0][0].__name__ == "render"
     assert page_defs[0][1] == {
@@ -43,6 +44,13 @@ def test_router_registers_only_bound_render_methods_in_sidebar(monkeypatch):
     assert page_defs[1][1] == {
         "title": "Partnership Model",
         "url_path": "partnership",
+        "default": False,
+    }
+    assert page_defs[2][0].__self__ is pca
+    assert page_defs[2][0].__name__ == "render"
+    assert page_defs[2][1] == {
+        "title": "PCA Analysis Model",
+        "url_path": "pca-analysis",
         "default": False,
     }
     assert calls["navigation_kwargs"] == {"position": "sidebar"}

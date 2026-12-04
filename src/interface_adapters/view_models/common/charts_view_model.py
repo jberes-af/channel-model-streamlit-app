@@ -60,6 +60,16 @@ class BarChartViewModel:
     bars: Sequence[BarVM]
 
 
+@dataclass(frozen=True)
+class TriangularDistributionViewModel:
+    title: str
+    x_axis_label: str
+    minimum: float | int
+    mode: float | int
+    maximum: float | int
+    y_axis_label: str = "Probability density"
+
+
 """
 SCATTER CHART
 """

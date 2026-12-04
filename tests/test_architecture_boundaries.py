@@ -101,11 +101,15 @@ def test_streamlit_composition_shares_each_page_sink_and_separates_pages():
     app = build_streamlit_app(ROOT)
     ccc = app._ccc_page
     partnership = app._partnership_page
+    pca = app._pca_analysis_page
     assert ccc.controller._presenter._output is ccc.view_model_holder
     assert partnership.controller._presenter._output is partnership.view_model_holder
+    assert pca.controller._presenter._output is pca.view_model_holder
     assert ccc.view_model_holder is not partnership.view_model_holder
+    assert pca.view_model_holder not in (ccc.view_model_holder, partnership.view_model_holder)
     assert ccc.view_model_holder.key == "ccc_business_model_view_model"
     assert partnership.view_model_holder.key == "partnership_model_view_model"
+    assert pca.view_model_holder.key == "pca_analysis_model_view_model"
 
 
 def test_holder_reads_latest_value_isolates_keys_and_survives_reinitialization(monkeypatch):

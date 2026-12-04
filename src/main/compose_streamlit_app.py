@@ -11,6 +11,7 @@ from src.gui.streamlit.screens.ccc_model.ccc_business_model_page import (
 from src.gui.streamlit.screens.partnership.partnership_model_page import (
     PartnershipModelPage
 )
+from src.gui.streamlit.screens.pca.pca_model_page import PcaAnalysisModelPage
 from src.gui.streamlit.state.session_view_model_holder import (
     SessionViewModelHolder
 )
@@ -20,12 +21,14 @@ from src.interface_adapters.presenters.channel_baseline_presenter import (
 from src.interface_adapters.view_models.partnership_model_view_models import (
     PartnershipModelViewModel,
 )
+from src.interface_adapters.view_models.pca_analysis_view_model import PcaAnalysisViewModel
 from src.main.compose_channel_baseline import (
     build_channel_baseline_dependencies
 )
 from src.main.compose_partnership_model import (
     build_partnership_model_dependencies
 )
+from src.main.compose_pca_analysis import build_pca_analysis_dependencies
 
 APP_NAME = "Partnership Economics Model"
 DEFAULT_ROUTE_ID = "partnership"  # "ccc"
@@ -60,10 +63,17 @@ def build_streamlit_app(
         partnership_holder,
     )
 
+    pca_holder = SessionViewModelHolder[PcaAnalysisViewModel](
+        "pca_analysis_model_view_model"
+    )
+    pca_dependencies = build_pca_analysis_dependencies(pca_holder)
+    pca_page = PcaAnalysisModelPage(pca_dependencies.controller, pca_holder)
+
     app = StreamlitApp(
         app_name=APP_NAME,
         ccc_page=ccc_page,
         partnership_page=partnership_page,
+        pca_analysis_page=pca_page,
         default_page_id=DEFAULT_ROUTE_ID,
         path_file_favicon=project_root / FILE_NAME_FAVICON,
     )

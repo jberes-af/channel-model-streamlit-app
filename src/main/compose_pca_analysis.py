@@ -1,0 +1,21 @@
+# src/main/compose_pca_analysis.py
+
+from dataclasses import dataclass
+
+from src.application.use_cases.pca.pca_analysis_use_case import RunPcaAnalysisUseCase
+from src.interface_adapters.controllers.pca_analysis_controller import PcaAnalysisController
+from src.interface_adapters.ports.view_model_sink import ViewModelSink
+from src.interface_adapters.presenters.pca_analysis_presenter import PcaAnalysisPresenter
+from src.interface_adapters.view_models.pca_analysis_view_model import PcaAnalysisViewModel
+
+
+@dataclass(frozen=True)
+class PcaAnalysisDependencies:
+    controller: PcaAnalysisController
+
+
+def build_pca_analysis_dependencies(
+    output: ViewModelSink[PcaAnalysisViewModel],
+) -> PcaAnalysisDependencies:
+    controller = PcaAnalysisController(RunPcaAnalysisUseCase(), PcaAnalysisPresenter(output))
+    return PcaAnalysisDependencies(controller=controller)

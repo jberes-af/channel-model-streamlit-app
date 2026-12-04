@@ -5,6 +5,9 @@ from src.application.use_cases.partnership.partnership_model_dtos import (
     PartnershipModelRequest, PartnershipModelResponse, PartnershipCodeResult,
     MonthlyPartnershipResult, PractitionerShareSensitivity,
 )
+from src.application.use_cases.rtm_platform.management_code_rules import (
+    management_units_for_minutes,
+)
 
 ZERO = Decimal("0")
 ONE = Decimal("1")
@@ -68,14 +71,6 @@ def validate_request(r: PartnershipModelRequest):
             _finite_nonnegative(name, value)
 
 
-def _management_units(minutes: int):
-    if 10 <= minutes <= 19:
-        return {"98979": Decimal(1)}
-    if minutes >= 20:
-        return {"98980": Decimal(1), "98981": Decimal(min(3, (minutes - 20) // 20))}
-    return {}
-
-
 def _code_units(r):
     units = {code: ZERO for code in CODE_INFO}
     # One mutually exclusive device service per modeled patient-month.
@@ -91,7 +86,7 @@ def _code_units(r):
         if n <= 0:
             raise ValueError("Band maximum must be >= minimum")
         for minute in range(band.minimum, band.maximum + 1):
-            for code, count in _management_units(minute).items():
+            for code, count in management_units_for_minutes(minute).items():
                 units[code] += band.weight * Decimal(count) / Decimal(n) * r.management_eligibility * r.interaction_probability
     return units
 

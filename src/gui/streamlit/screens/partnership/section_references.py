@@ -1,10 +1,34 @@
-# src/gui/streamlit/screens/partnership/section_sources.py
+# src/gui/streamlit/screens/partnership/section_references.py
 
 import streamlit as st
 
 
+def _set_expander_css() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-references_partnership_page_expander details {
+            border: none;
+        }
+        .st-key-references_partnership_page_expander details summary p {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        </style>
+        """
+    )
+
+
 def render_sources_and_limitations_section() -> None:
-    with st.expander("Assumptions, sources, and limitations"):
+    st.subheader(":material/dictionary: References")
+
+    _set_expander_css()
+
+    with st.expander(
+            "Assumptions & Sources",
+            expanded=False,
+            key="references_partnership_page_expander",
+    ):
         st.warning(
             "Economic allocation only. This does not assign billing, receivables, "
             "accounting revenue recognition, or cash timing."
@@ -14,7 +38,6 @@ def render_sources_and_limitations_section() -> None:
             "Editable CY 2026 national non-facility reference rates (GPCI 1.0, non-QP); "
             "see Sources below for documents, date checked, and payer caveats."
         )
-
 
         st.markdown(
             """- Editable price inputs use CY 2026 national non-facility Medicare PFS references at GPCI 1.0, non-QP; they are not payer-confirmed: [CMS RVU26D](https://www.cms.gov/medicare/payment/fee-schedules/physician/pfs-relative-value-files/rvu26d), [CY 2026 PFS final rule](https://www.govinfo.gov/content/pkg/FR-2025-11-05/pdf/2025-19787.pdf). Checked 2026-12-03. Rates vary by payer, locality and contract.
