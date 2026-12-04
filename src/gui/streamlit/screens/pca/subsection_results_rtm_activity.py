@@ -68,7 +68,7 @@ def _render_activity_metrics(
 ):
     cpt_cols = st.columns(4)
     cpt_cols[0].metric(
-        "Patients with Qualifying Activity",
+        "CPT 98979",
         format_metric_value(
             code_98979,
             decimal_places=2,
@@ -76,14 +76,14 @@ def _render_activity_metrics(
         help=CPT_CODE_DEFINITIONS["98979"],
     )
     cpt_cols[1].metric(
-        "Qualifying Management Minutes",
+        "CPT 98980",
         format_metric_value(
             code_98980,
             decimal_places=2,
         ),
         help=CPT_CODE_DEFINITIONS["98980"],
     )
-    cpt_cols[1].metric(
+    cpt_cols[2].metric(
         "CPT 98981",
         format_metric_value(
             code_98981,
@@ -105,7 +105,10 @@ def render_patient_rtm_activity(
 
         # st.subheader("Patient-level RTM Management Activity")
         st.caption(PCA_RESULTS_TEXT_NOTES_LOOKUP["pca_results_caption_2"])
-        code_rows = []
+
+        st.write("")
+
+        code_rows: list[dict[str, str | int]] = []
         for code, summary in result.code_unit_summaries.items():
             amount = result.code_reference_summaries.get(code)
             code_rows.append({
@@ -125,13 +128,6 @@ def render_patient_rtm_activity(
                     "Unavailable" if amount is None else f"${amount.p90:,.2f}",
             })
 
-        print()
-        print()
-        print()
-        print(code_rows)
-        print()
-        print()
-
         # --- EXTRACT METRICS
 
         metrics_results: tuple[str, str, str] = _lookup_activity_metrics(
@@ -145,6 +141,9 @@ def render_patient_rtm_activity(
         )
 
         st.write("")
+        st.write("")
+
+        st.markdown("**Detailed Results")
 
         if code_rows:
             st.dataframe(
