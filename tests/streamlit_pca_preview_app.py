@@ -3,12 +3,13 @@
 import streamlit as st
 
 from src.gui.streamlit.screens.pca.section_pca_inputs import render_inputs_section
+from src.interface_adapters.controllers.pca_analysis_inputs import PcaAnalysisInputs
 
 
-form_data = render_inputs_section()
-st.session_state["test_pca_preview_request"] = form_data.request
+inputs: PcaAnalysisInputs = render_inputs_section()
+st.session_state["test_pca_preview_inputs"] = inputs
 st.session_state["test_pca_preview_modes"] = (
-    form_data.session_count_distribution.mode,
-    form_data.session_duration_distribution.mode,
+    inputs.session_count_distribution.mode,
+    inputs.session_duration_distribution.mode,
 )
 

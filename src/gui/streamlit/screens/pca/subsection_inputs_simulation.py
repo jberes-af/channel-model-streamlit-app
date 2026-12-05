@@ -1,4 +1,4 @@
-# subsection_inputs_simulation.py
+# src/gui/streamlit/screens/pca/subsection_inputs_simulation.py
 
 from decimal import Decimal
 

@@ -8,7 +8,6 @@ import streamlit as st
 
 from src.gui.streamlit.screens.pca.pca_shared import (
     to_decimal_type,
-    DistributionInputs
 )
 from src.gui.streamlit.screens.pca.utils_pca_format import (
     _format_expander_pca_distribution
@@ -18,6 +17,9 @@ from src.infrastructure.visualization.plotly.triangular_distribution_renderer im
 )
 from src.interface_adapters.view_models.common.charts_view_model import (
     TriangularDistributionViewModel
+)
+from src.interface_adapters.controllers.pca_analysis_inputs import (
+    DistributionInputs,
 )
 
 _CAPTIONS_LOOKUP: Mapping[str, str] = MappingProxyType({

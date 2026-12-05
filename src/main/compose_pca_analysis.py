@@ -1,6 +1,8 @@
 # src/main/compose_pca_analysis.py
 
 from dataclasses import dataclass
+from decimal import Decimal
+from typing import Mapping
 
 from src.application.use_cases.pca.pca_analysis_use_case import RunPcaAnalysisUseCase
 from src.interface_adapters.controllers.pca_analysis_controller import PcaAnalysisController
@@ -16,6 +18,11 @@ class PcaAnalysisDependencies:
 
 def build_pca_analysis_dependencies(
     output: ViewModelSink[PcaAnalysisViewModel],
+    management_code_prices: Mapping[str, Decimal],
 ) -> PcaAnalysisDependencies:
-    controller = PcaAnalysisController(RunPcaAnalysisUseCase(), PcaAnalysisPresenter(output))
+    controller = PcaAnalysisController(
+        RunPcaAnalysisUseCase(),
+        PcaAnalysisPresenter(output),
+        management_code_prices,
+    )
     return PcaAnalysisDependencies(controller=controller)

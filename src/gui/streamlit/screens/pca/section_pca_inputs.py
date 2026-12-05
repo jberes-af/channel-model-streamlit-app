@@ -4,11 +4,8 @@ from decimal import Decimal
 
 import streamlit as st
 
-from src.application.use_cases.pca import (
-    PcaAnalysisRequest
-)
 from src.gui.streamlit.screens.pca.pca_shared import (
-    PcaAssumptionsFormData, PCA_INPUTS_TEXT_NOTES_LOOKUP
+    PCA_INPUTS_TEXT_NOTES_LOOKUP,
 )
 from src.gui.streamlit.screens.pca.subsection_inputs_pca_availability import (
     render_pca_time_availability
@@ -25,12 +22,12 @@ from src.gui.streamlit.screens.pca.subsection_inputs_revenue_shares import (
 from src.gui.streamlit.screens.pca.subsection_inputs_rtm_reimbursement import (
     render_rtm_reimbursement_assumptions
 )
-from src.infrastructure.config.app_config import (
-    CPT_CODE_PRICES
+from src.interface_adapters.controllers.pca_analysis_inputs import (
+    PcaAnalysisInputs,
 )
 
 
-def render_inputs_section() -> PcaAssumptionsFormData:
+def render_inputs_section() -> PcaAnalysisInputs:
     st.subheader(":material/arrow_circle_left: Inputs")
     st.caption(PCA_INPUTS_TEXT_NOTES_LOOKUP["caption_1"])
 
@@ -65,25 +62,15 @@ def render_inputs_section() -> PcaAssumptionsFormData:
             render_rtm_reimbursement_assumptions()
         )
 
-
-
-    prices = {
-        code: CPT_CODE_PRICES[code]
-        for code in ("98979", "98980", "98981")
-    }
     st.caption(PCA_INPUTS_TEXT_NOTES_LOOKUP["caption_2"])
 
-    request = PcaAnalysisRequest(
+    return PcaAnalysisInputs(
         weekly_paid_hours=time_inputs.weekly_paid_hours,
         weeks_per_month=time_inputs.weeks_per_month,
         productive_time_fraction=time_inputs.productive_time_fraction,
         coordination_time_fraction=time_inputs.coordination_time_fraction,
-        minimum_sessions_per_patient_month=int(count_dist.minimum),
-        mode_sessions_per_patient_month=int(count_dist.mode),
-        maximum_sessions_per_patient_month=int(count_dist.maximum),
-        minimum_minutes_per_session=duration_dist.minimum,
-        mode_minutes_per_session=duration_dist.mode,
-        maximum_minutes_per_session=duration_dist.maximum,
+        session_count_distribution=count_dist,
+        session_duration_distribution=duration_dist,
         random_seed=random_seed,
         simulation_trials=simulation_trials,
         bundled_fee_per_patient_month=fee,
@@ -93,10 +80,4 @@ def render_inputs_section() -> PcaAssumptionsFormData:
         management_service_eligibility=management_eligibility,
         qualifying_live_interaction_eligibility=live_eligibility,
         collection_realization=collection,
-        management_code_prices=prices,
-    )
-    return PcaAssumptionsFormData(
-        request=request,
-        session_count_distribution=count_dist,
-        session_duration_distribution=duration_dist,
     )

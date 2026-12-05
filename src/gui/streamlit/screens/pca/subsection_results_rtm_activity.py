@@ -1,4 +1,4 @@
-# subsection_results_rtm_activity.py
+# src/gui/streamlit/screens/pca/subsection_results_rtm_activity.py
 
 import streamlit as st
 

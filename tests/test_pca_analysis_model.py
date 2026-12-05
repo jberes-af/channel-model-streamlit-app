@@ -15,6 +15,11 @@ from src.application.use_cases.pca.pca_analysis_use_case import (
     validate_request,
 )
 from src.infrastructure.config.app_config import CPT_CODE_PRICES
+from src.interface_adapters.controllers.pca_analysis_controller import PcaAnalysisController
+from src.interface_adapters.controllers.pca_analysis_inputs import (
+    DistributionInputs,
+    PcaAnalysisInputs,
+)
 
 
 def request(**changes) -> PcaAnalysisRequest:
@@ -40,6 +45,85 @@ def request(**changes) -> PcaAnalysisRequest:
         },
     )
     return replace(base, **changes)
+
+
+def test_controller_maps_inputs_preserves_decimals_and_snapshots_configured_prices():
+    configured_prices = {
+        code: CPT_CODE_PRICES[code] for code in ("98979", "98980", "98981")
+    }
+
+    class UseCase:
+        def __init__(self):
+            self.calls = 0
+
+        def execute(self, request):
+            self.calls += 1
+
+    use_case = UseCase()
+    controller = PcaAnalysisController(
+        use_case,
+        object(),
+        configured_prices,
+    )
+    inputs = PcaAnalysisInputs(
+        weekly_paid_hours=D("40.125"),
+        weeks_per_month=D("4.0"),
+        productive_time_fraction=D("0.9"),
+        coordination_time_fraction=D("0.1"),
+        session_count_distribution=DistributionInputs(D(1), D(3), D(5)),
+        session_duration_distribution=DistributionInputs(D("10.25"), D(15), D(30)),
+        random_seed=12,
+        simulation_trials=20,
+        bundled_fee_per_patient_month=D("50.00"),
+        practitioner_collection_share=D("0.50"),
+        ccc_collection_share=D("0.25"),
+        qualifying_management_time_share=D("0.5"),
+        management_service_eligibility=D(1),
+        qualifying_live_interaction_eligibility=D("0.85"),
+        collection_realization=D("0.95"),
+    )
+
+    prepared = controller.prepare_request(inputs)
+    configured_prices["98979"] = D("999.99")
+
+    assert prepared.weekly_paid_hours == D("40.125")
+    assert prepared.minimum_sessions_per_patient_month == 1
+    assert prepared.mode_sessions_per_patient_month == 3
+    assert prepared.minimum_minutes_per_session == D("10.25")
+    assert prepared.collection_realization == D("0.95")
+    assert prepared.management_code_prices["98979"] == CPT_CODE_PRICES["98979"]
+    assert use_case.calls == 0
+    with pytest.raises(TypeError):
+        prepared.management_code_prices["98979"] = D(0)
+
+    revised_prices = dict(CPT_CODE_PRICES)
+    revised_prices["98979"] += D("0.01")
+    revised_controller = PcaAnalysisController(UseCase(), object(), revised_prices)
+    assert revised_controller.prepare_request(inputs) != prepared
+
+
+def test_controller_rejects_fractional_session_count_instead_of_truncating():
+    class UseCase:
+        def execute(self, request):
+            raise AssertionError("Request preparation must not execute the use case")
+
+    controller = PcaAnalysisController(UseCase(), object(), CPT_CODE_PRICES)
+    inputs = PcaAnalysisInputs(
+        weekly_paid_hours=D(40), weeks_per_month=D(4),
+        productive_time_fraction=D("0.9"), coordination_time_fraction=D("0.1"),
+        session_count_distribution=DistributionInputs(D(1), D("2.5"), D(5)),
+        session_duration_distribution=DistributionInputs(D(10), D(15), D(20)),
+        random_seed=1, simulation_trials=1,
+        bundled_fee_per_patient_month=D(50),
+        practitioner_collection_share=D("0.5"), ccc_collection_share=D("0.25"),
+        qualifying_management_time_share=D("0.5"),
+        management_service_eligibility=D(1),
+        qualifying_live_interaction_eligibility=D("0.85"),
+        collection_realization=D(1),
+    )
+
+    with pytest.raises(ValueError, match="must be integers"):
+        controller.prepare_request(inputs)
 
 
 def test_fixed_example_produces_128_patients_384_sessions_and_6400_fee():

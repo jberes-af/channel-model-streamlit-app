@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/partnership/section_pca_inputs.py
+# src/gui/streamlit/screens/partnership/section_partner_assumptions.py
 
 from collections.abc import Mapping
 from dataclasses import dataclass

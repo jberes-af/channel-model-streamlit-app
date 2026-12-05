@@ -1,4 +1,4 @@
-# subsection_inputs_revenue_shares.py
+# src/gui/streamlit/screens/pca/subsection_inputs_revenue_shares.py
 
 from decimal import Decimal
 

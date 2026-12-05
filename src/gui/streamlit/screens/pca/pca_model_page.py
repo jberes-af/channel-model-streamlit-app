@@ -13,7 +13,6 @@ from src.gui.streamlit.screens.pca.section_pca_inputs import (
 )
 from src.gui.streamlit.screens.pca.pca_shared import (
     PCA_MODEL_PAGE_TEXT_NOTES_LOOKUP,
-    PcaAssumptionsFormData,
 )
 from src.gui.streamlit.screens.pca.section_pca_results import (
     render_results_section,
@@ -29,6 +28,9 @@ from src.gui.streamlit.state.session_view_model_holder import (
 )
 from src.interface_adapters.controllers.pca_analysis_controller import (
     PcaAnalysisController,
+)
+from src.interface_adapters.controllers.pca_analysis_inputs import (
+    PcaAnalysisInputs,
 )
 from src.interface_adapters.view_models.pca_analysis_view_model import (
     PcaAnalysisViewModel,
@@ -48,10 +50,10 @@ class PcaAnalysisModelPage:
         st.title("PCA Analysis Model")
         st.caption(PCA_MODEL_PAGE_TEXT_NOTES_LOOKUP["pca_model_page_caption_1"])
 
-        form_data: PcaAssumptionsFormData = render_inputs_section()
-        request: PcaAnalysisRequest = form_data.request
-
+        inputs: PcaAnalysisInputs = render_inputs_section()
+        request: PcaAnalysisRequest | None = None
         try:
+            request = self.controller.prepare_request(inputs)
             validate_request(request)
             errors = []
         except ValueError as exc:

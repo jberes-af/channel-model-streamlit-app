@@ -15,6 +15,7 @@ from src.gui.streamlit.screens.pca.pca_model_page import PcaAnalysisModelPage
 from src.gui.streamlit.state.session_view_model_holder import (
     SessionViewModelHolder
 )
+from src.infrastructure.config.app_config import CPT_CODE_PRICES
 from src.interface_adapters.presenters.channel_baseline_presenter import (
     ChannelBaselineViewModel,
 )
@@ -66,7 +67,13 @@ def build_streamlit_app(
     pca_holder = SessionViewModelHolder[PcaAnalysisViewModel](
         "pca_analysis_model_view_model"
     )
-    pca_dependencies = build_pca_analysis_dependencies(pca_holder)
+    pca_management_code_prices = {
+        code: CPT_CODE_PRICES[code] for code in ("98979", "98980", "98981")
+    }
+    pca_dependencies = build_pca_analysis_dependencies(
+        pca_holder,
+        pca_management_code_prices,
+    )
     pca_page = PcaAnalysisModelPage(pca_dependencies.controller, pca_holder)
 
     app = StreamlitApp(

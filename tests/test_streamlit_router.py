@@ -32,26 +32,33 @@ def test_router_registers_only_bound_render_methods_in_sidebar(monkeypatch):
     router.run_router("ccc", ccc, partnership, pca)
 
     assert len(page_defs) == 3
-    assert page_defs[0][0].__self__ is ccc
-    assert page_defs[0][0].__name__ == "render"
-    assert page_defs[0][1] == {
-        "title": "CCC Business Model",
-        "url_path": "ccc",
-        "default": True,
+    expected_pages = {
+        "CCC Business Model": (
+            ccc,
+            {"title": "CCC Business Model", "url_path": "ccc", "default": True},
+        ),
+        "Partnership Model": (
+            partnership,
+            {
+                "title": "Partnership Model",
+                "url_path": "partnership",
+                "default": False,
+            },
+        ),
+        "PCA Analysis Model": (
+            pca,
+            {
+                "title": "PCA Analysis Model",
+                "url_path": "pca-analysis",
+                "default": False,
+            },
+        ),
     }
-    assert page_defs[1][0].__self__ is partnership
-    assert page_defs[1][0].__name__ == "render"
-    assert page_defs[1][1] == {
-        "title": "Partnership Model",
-        "url_path": "partnership",
-        "default": False,
-    }
-    assert page_defs[2][0].__self__ is pca
-    assert page_defs[2][0].__name__ == "render"
-    assert page_defs[2][1] == {
-        "title": "PCA Analysis Model",
-        "url_path": "pca-analysis",
-        "default": False,
-    }
+    assert {kwargs["title"] for _, kwargs in page_defs} == set(expected_pages)
+    for render_method, kwargs in page_defs:
+        page_object, expected_kwargs = expected_pages[kwargs["title"]]
+        assert render_method.__self__ is page_object
+        assert render_method.__name__ == "render"
+        assert kwargs == expected_kwargs
     assert calls["navigation_kwargs"] == {"position": "sidebar"}
     assert calls["ran"] is True

@@ -1,4 +1,4 @@
-# subsection_results_collections_sharing.py
+# src/gui/streamlit/screens/pca/subsection_results_collections_sharing.py
 
 import streamlit as st
 

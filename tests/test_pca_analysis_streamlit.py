@@ -19,6 +19,15 @@ def test_run_button_simulates_and_economic_edits_mark_last_result_stale():
     assert not app.button(key="pca_run_model").disabled
     assert app.session_state.get("test_pca_analysis_view_model") is None
 
+    # Make the GUI assumptions match the deterministic 3 x 20 minute example.
+    app.number_input(key="pca_min_count_interactions").set_value(3).run()
+    app.number_input(key="pca_max_count_interactions").set_value(3).run()
+    app.number_input(key="pca_min_session_minutes").set_value(20.0).run()
+    app.number_input(key="pca_mode_session_minutes").set_value(20.0).run()
+    app.number_input(key="pca_max_session_minutes").set_value(20.0).run()
+    assert not app.exception
+    assert not app.button(key="pca_run_model").disabled
+
     app.button(key="pca_run_model").click().run()
     assert not app.exception
     first_result = app.session_state["test_pca_analysis_view_model"]
@@ -74,24 +83,24 @@ def test_preview_form_carries_triangular_parameters_as_active_request_inputs():
     app = AppTest.from_file(str(ROOT / "tests" / "streamlit_pca_preview_app.py")).run()
     assert not app.exception
     assert len(app.get("plotly_chart")) == 2
-    before = app.session_state["test_pca_preview_request"]
+    before = app.session_state["test_pca_preview_inputs"]
 
     app.number_input(key="pca_max_count_interactions").set_value(8).run()
-    count_request = app.session_state["test_pca_preview_request"]
+    count_request = app.session_state["test_pca_preview_inputs"]
     count_chart_before = _chart_spec(app, "pca_interactions_triangle_chart")
     app.number_input(key="pca_mode_count_interactions").set_value(5).run()
     count_chart_after = _chart_spec(app, "pca_interactions_triangle_chart")
     assert count_chart_before != count_chart_after
-    assert app.session_state["test_pca_preview_request"] != before
-    assert app.session_state["test_pca_preview_request"] != count_request
-    assert app.session_state["test_pca_preview_request"].mode_sessions_per_patient_month == 5
+    assert app.session_state["test_pca_preview_inputs"] != before
+    assert app.session_state["test_pca_preview_inputs"] != count_request
+    assert app.session_state["test_pca_preview_inputs"].session_count_distribution.mode == 5
 
     app.number_input(key="pca_max_session_minutes").set_value(40.0).run()
-    duration_request = app.session_state["test_pca_preview_request"]
+    duration_request = app.session_state["test_pca_preview_inputs"]
     duration_chart_before = _chart_spec(app, "pca_session_duration_triangle_chart")
     app.number_input(key="pca_mode_session_minutes").set_value(30.0).run()
     duration_chart_after = _chart_spec(app, "pca_session_duration_triangle_chart")
     assert duration_chart_before != duration_chart_after
-    assert app.session_state["test_pca_preview_request"] != duration_request
-    assert app.session_state["test_pca_preview_request"].mode_minutes_per_session == 30
+    assert app.session_state["test_pca_preview_inputs"] != duration_request
+    assert app.session_state["test_pca_preview_inputs"].session_duration_distribution.mode == 30
 

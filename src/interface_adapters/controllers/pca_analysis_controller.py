@@ -1,16 +1,64 @@
 # src/interface_adapters/controllers/pca_analysis_controller.py
 
-from src.application.use_cases.pca.pca_analysis_use_case import (
-    RunPcaAnalysisUseCase,
-)
-from src.application.use_cases.pca import PcaAnalysisRequest
+from decimal import Decimal
+from types import MappingProxyType
+from typing import Mapping
+
+from src.application.use_cases.pca.pca_analysis_dtos import PcaAnalysisRequest
+from src.application.use_cases.pca.pca_analysis_use_case import RunPcaAnalysisUseCase
+from src.interface_adapters.controllers.pca_analysis_inputs import PcaAnalysisInputs
 from src.interface_adapters.presenters.pca_analysis_presenter import PcaAnalysisPresenter
 
 
 class PcaAnalysisController:
-    def __init__(self, use_case: RunPcaAnalysisUseCase, presenter: PcaAnalysisPresenter) -> None:
+    def __init__(
+        self,
+        use_case: RunPcaAnalysisUseCase,
+        presenter: PcaAnalysisPresenter,
+        management_code_prices: Mapping[str, Decimal],
+    ) -> None:
         self._use_case = use_case
         self._presenter = presenter
+        self._management_code_prices = MappingProxyType(dict(management_code_prices))
+
+    def prepare_request(self, inputs: PcaAnalysisInputs) -> PcaAnalysisRequest:
+        count_distribution = inputs.session_count_distribution
+        count_values = (
+            count_distribution.minimum,
+            count_distribution.mode,
+            count_distribution.maximum,
+        )
+        if any(not value.is_finite() or value != value.to_integral_value()
+               for value in count_values):
+            raise ValueError("Session-count minimum, mode, and maximum must be integers.")
+
+        duration_distribution = inputs.session_duration_distribution
+        return PcaAnalysisRequest(
+            weekly_paid_hours=inputs.weekly_paid_hours,
+            weeks_per_month=inputs.weeks_per_month,
+            productive_time_fraction=inputs.productive_time_fraction,
+            coordination_time_fraction=inputs.coordination_time_fraction,
+            minimum_sessions_per_patient_month=int(count_distribution.minimum),
+            mode_sessions_per_patient_month=int(count_distribution.mode),
+            maximum_sessions_per_patient_month=int(count_distribution.maximum),
+            minimum_minutes_per_session=duration_distribution.minimum,
+            mode_minutes_per_session=duration_distribution.mode,
+            maximum_minutes_per_session=duration_distribution.maximum,
+            random_seed=inputs.random_seed,
+            simulation_trials=inputs.simulation_trials,
+            bundled_fee_per_patient_month=inputs.bundled_fee_per_patient_month,
+            practitioner_collection_share=inputs.practitioner_collection_share,
+            ccc_collection_share=inputs.ccc_collection_share,
+            qualifying_management_time_share=inputs.qualifying_management_time_share,
+            management_service_eligibility=inputs.management_service_eligibility,
+            qualifying_live_interaction_eligibility=(
+                inputs.qualifying_live_interaction_eligibility
+            ),
+            collection_realization=inputs.collection_realization,
+            management_code_prices=MappingProxyType(
+                dict(self._management_code_prices)
+            ),
+        )
 
     def calculate(self, request: PcaAnalysisRequest) -> None:
         self._presenter.present(self._use_case.execute(request))
