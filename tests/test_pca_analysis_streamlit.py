@@ -31,9 +31,24 @@ def test_run_button_simulates_and_economic_edits_mark_last_result_stale():
     app.button(key="pca_run_model").click().run()
     assert not app.exception
     first_result = app.session_state["test_pca_analysis_view_model"]
+    first_request = app.session_state["pca_analysis_model_last_successful_request"]
     assert first_result.response.valid_trial_count == 500
     assert first_result.response.summaries["admitted_patients"].mean == 128
     assert first_result.response.summaries["fixed_fee_receipts"].mean == 6400
+    chart_keys = {item.key for item in app.get("plotly_chart")}
+    assert "pca_patient_sessions_overview_scatter" in chart_keys
+    assert "pca_patient_session_duration_stacked_bar" in chart_keys
+    assert sum(
+        item.key == "pca_patient_session_detail_csv_download"
+        for item in app.get("download_button")
+    ) == 1
+
+    app.checkbox(key="pca_ccc_share_locked").check().run()
+    assert app.session_state["test_pca_analysis_view_model"] == first_result
+    assert app.session_state["pca_analysis_model_last_successful_request"] == first_request
+    assert not app.warning
+    app.checkbox(key="pca_ccc_share_locked").uncheck().run()
+    assert app.session_state["pca_analysis_model_last_successful_request"] == first_request
 
     app.number_input(key="pca_ccc_fee").set_value(55.0).run()
     assert not app.exception
@@ -82,7 +97,11 @@ def test_mode_seed_and_trial_changes_refresh_charts_and_make_page_result_stale()
 def test_preview_form_carries_triangular_parameters_as_active_request_inputs():
     app = AppTest.from_file(str(ROOT / "tests" / "streamlit_pca_preview_app.py")).run()
     assert not app.exception
-    assert len(app.get("plotly_chart")) == 2
+    assert {item.key for item in app.get("plotly_chart")} == {
+        "pca_interactions_triangle_chart",
+        "pca_session_duration_triangle_chart",
+        "pca_rtm_collections_share_donut",
+    }
     before = app.session_state["test_pca_preview_inputs"]
 
     app.number_input(key="pca_max_count_interactions").set_value(8).run()
@@ -103,4 +122,104 @@ def test_preview_form_carries_triangular_parameters_as_active_request_inputs():
     assert duration_chart_before != duration_chart_after
     assert app.session_state["test_pca_preview_inputs"] != duration_request
     assert app.session_state["test_pca_preview_inputs"].session_duration_distribution.mode == 30
+
+
+def _allocation_app():
+    return AppTest.from_file(
+        str(ROOT / "tests" / "streamlit_pca_allocation_app.py")
+    ).run()
+
+
+def _allocation_values(app):
+    return (
+        app.slider(key="pca_practitioner_share_pct").value,
+        app.slider(key="pca_ccc_share_pct").value,
+        app.session_state["test_pca_allocation_shares"][2] * 100,
+    )
+
+
+def _donut_values(app):
+    spec = _chart_spec(app, "pca_rtm_collections_share_donut")
+    return tuple(spec["data"][0]["values"])
+
+
+def test_allocation_defaults_live_reconciliation_and_percentage_return_contract():
+    app = _allocation_app()
+    assert not app.exception
+    assert _allocation_values(app) == (50, 25, 25)
+    assert _donut_values(app) == (50, 25, 25)
+    assert tuple(map(str, app.session_state["test_pca_allocation_shares"])) == (
+        "0.5", "0.25", "0.25"
+    )
+
+    app.slider(key="pca_practitioner_share_pct").set_value(60).run()
+    assert _allocation_values(app) == (60, 25, 15)
+    assert _donut_values(app) == (60, 25, 15)
+
+    app.slider(key="pca_practitioner_share_pct").set_value(90).run()
+    assert _allocation_values(app) == (90, 10, 0)
+    assert _donut_values(app) == (90, 10, 0)
+
+
+def test_locked_and_symmetric_reconciliation_and_lock_value_preservation():
+    app = _allocation_app()
+    app.checkbox(key="pca_ccc_share_locked").check().run()
+    assert app.slider(key="pca_ccc_share_pct").disabled
+    app.slider(key="pca_practitioner_share_pct").set_value(90).run()
+    assert _allocation_values(app) == (75, 25, 0)
+
+    app.checkbox(key="pca_ccc_share_locked").uncheck().run()
+    assert _allocation_values(app) == (75, 25, 0)
+    app.checkbox(key="pca_practitioner_share_locked").check().run()
+    app.checkbox(key="pca_ccc_share_locked").check().run()
+    assert app.slider(key="pca_practitioner_share_pct").disabled
+    assert app.slider(key="pca_ccc_share_pct").disabled
+    assert _allocation_values(app) == (75, 25, 0)
+    app.checkbox(key="pca_practitioner_share_locked").uncheck().run()
+    assert _allocation_values(app) == (75, 25, 0)
+
+    symmetric = _allocation_app()
+    symmetric.checkbox(key="pca_practitioner_share_locked").check().run()
+    symmetric.slider(key="pca_ccc_share_pct").set_value(90).run()
+    assert _allocation_values(symmetric) == (50, 50, 0)
+
+
+def test_allocation_handles_zero_and_full_share_endpoints():
+    app = _allocation_app()
+    app.slider(key="pca_practitioner_share_pct").set_value(0).run()
+    app.slider(key="pca_ccc_share_pct").set_value(0).run()
+    assert _allocation_values(app) == (0, 0, 100)
+    assert _donut_values(app) == (0, 0, 100)
+
+    app.slider(key="pca_practitioner_share_pct").set_value(100).run()
+    assert _allocation_values(app) == (100, 0, 0)
+    assert _donut_values(app) == (100, 0, 0)
+
+    app.slider(key="pca_ccc_share_pct").set_value(100).run()
+    assert _allocation_values(app) == (0, 100, 0)
+    assert _donut_values(app) == (0, 100, 0)
+
+
+def test_invalid_existing_allocation_state_is_recovered_before_widgets(monkeypatch):
+    from src.gui.streamlit.screens.pca import subsection_inputs_revenue_shares as shares
+
+    state = {
+        shares.PRACTITIONER_SHARE_KEY: 55,
+        shares.CCC_SHARE_KEY: 90,
+        shares.PRACTITIONER_LOCK_KEY: False,
+        shares.CCC_LOCK_KEY: True,
+    }
+    monkeypatch.setattr(shares.st, "session_state", state)
+    shares._initialize_allocation_state()
+    assert (state[shares.PRACTITIONER_SHARE_KEY], state[shares.CCC_SHARE_KEY]) == (
+        10, 90
+    )
+
+    state[shares.PRACTITIONER_SHARE_KEY] = 70
+    state[shares.CCC_SHARE_KEY] = 40
+    state[shares.PRACTITIONER_LOCK_KEY] = True
+    shares._initialize_allocation_state()
+    assert (state[shares.PRACTITIONER_SHARE_KEY], state[shares.CCC_SHARE_KEY]) == (
+        70, 30
+    )
 

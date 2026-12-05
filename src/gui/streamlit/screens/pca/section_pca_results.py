@@ -18,6 +18,9 @@ from src.gui.streamlit.screens.pca.subsection_results_collections_sharing import
 from src.gui.streamlit.screens.pca.subsection_results_ccc_fee_analysis import (
     render_ccc_fee_analysis
 )
+from src.gui.streamlit.screens.pca.section_pca_patient_sessions import (
+    render_patient_sessions_section,
+)
 from src.gui.streamlit.screens.pca.subsection_results_simulation_status import render_results_simulation_status
 
 from src.interface_adapters.view_models.pca_analysis_view_model import (
@@ -44,6 +47,10 @@ def render_results_section(
     )
 
     render_pca_results_pca_performance(
+        result=view_model.response,
+    )
+
+    render_patient_sessions_section(
         result=view_model.response,
     )
 

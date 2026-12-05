@@ -128,10 +128,3 @@ def render_ccc_fee_analysis(
             hide_index=True,
             width="stretch",
         )
-
-        if result.selected_trial_number is not None:
-            _render_fee_details(
-                selected_trial_number=result.selected_trial_number,
-                selected_trial_patients=result.selected_trial_patients,
-                selected_trial_detail_truncated=result.selected_trial_detail_truncated,
-            )

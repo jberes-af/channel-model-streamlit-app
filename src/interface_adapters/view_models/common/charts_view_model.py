@@ -70,6 +70,13 @@ class TriangularDistributionViewModel:
     y_axis_label: str = "Probability density"
 
 
+@dataclass(frozen=True)
+class CollectionShareDonutViewModel:
+    practitioner_percent: int
+    ccc_percent: int
+    alerta_family_percent: int
+
+
 """
 SCATTER CHART
 """
