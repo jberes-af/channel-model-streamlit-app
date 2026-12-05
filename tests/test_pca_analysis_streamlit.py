@@ -201,7 +201,7 @@ def test_allocation_handles_zero_and_full_share_endpoints():
 
 
 def test_invalid_existing_allocation_state_is_recovered_before_widgets(monkeypatch):
-    from src.gui.streamlit.screens.pca import subsection_inputs_revenue_shares as shares
+    from src.gui.streamlit.screens.pca.inputs import subsection_inputs_revenue_shares as shares
 
     state = {
         shares.PRACTITIONER_SHARE_KEY: 55,

@@ -5,23 +5,26 @@ import streamlit as st
 from src.gui.streamlit.screens.pca.pca_shared import (
     PCA_RESULTS_TEXT_NOTES_LOOKUP,
 )
-from src.gui.streamlit.screens.pca.subsection_results_pca_performance import (
+from src.gui.streamlit.screens.pca.results.subsection_results_pca_performance import (
     render_pca_results_pca_performance
 )
 
-from src.gui.streamlit.screens.pca.subsection_results_rtm_activity import (
+from src.gui.streamlit.screens.pca.results.subsection_results_rtm_activity import (
     render_patient_rtm_activity
 )
-from src.gui.streamlit.screens.pca.subsection_results_collections_sharing import (
+from src.gui.streamlit.screens.pca.results.subsection_results_collections_sharing import (
     render_rtm_collections_sharing
 )
-from src.gui.streamlit.screens.pca.subsection_results_ccc_fee_analysis import (
+from src.gui.streamlit.screens.pca.results.subsection_results_ccc_fee_analysis import (
     render_ccc_fee_analysis
+)
+from src.gui.streamlit.screens.pca.service_fee.section_pca_ccc_fee_funding import (
+    render_ccc_fee_funding_analysis,
 )
 from src.gui.streamlit.screens.pca.section_pca_patient_sessions import (
     render_patient_sessions_section,
 )
-from src.gui.streamlit.screens.pca.subsection_results_simulation_status import render_results_simulation_status
+from src.gui.streamlit.screens.pca.results.subsection_results_simulation_status import render_results_simulation_status
 
 from src.interface_adapters.view_models.pca_analysis_view_model import (
     PcaAnalysisViewModel,
@@ -57,3 +60,5 @@ def render_results_section(
     render_ccc_fee_analysis(
         result=view_model.response,
     )
+
+    render_ccc_fee_funding_analysis(view_model.ccc_fee_funding)

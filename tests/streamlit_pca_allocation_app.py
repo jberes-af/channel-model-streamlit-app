@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.subsection_inputs_revenue_shares import (
+from src.gui.streamlit.screens.pca.inputs.subsection_inputs_revenue_shares import (
     render_rtm_revenue_percent_allocations,
 )
 

@@ -97,30 +97,31 @@ def render_session_duration_detail(
                 "The patient table and CSV include all retained durations."
             )
 
-        chart_col, codes_col = st.columns([3.2, 1.4], gap="small")
-        with chart_col:
-            figure = PlotlySessionDurationStackedBarRenderer().render(
-                SessionDurationStackedBarChartViewModel(
-                    selected_trial_number=presentation.selected_trial_number,
-                    patients=page_rows,
-                )
+        figure = PlotlySessionDurationStackedBarRenderer().render(
+            SessionDurationStackedBarChartViewModel(
+                selected_trial_number=presentation.selected_trial_number,
+                patients=page_rows,
             )
-            st.plotly_chart(
-                figure,
-                width="stretch",
-                key="pca_patient_session_duration_stacked_bar",
-                config={"displayModeBar": False},
-            )
-        with codes_col:
-            st.dataframe(
-                [
-                    {
-                        "Simulated patient ID": row.patient.patient_id,
-                        "Modeled CPT codes / units": _code_units_label(row),
-                    }
-                    for row in page_rows
-                ],
-                hide_index=True,
-                width="stretch",
-                height=min(560, max(160, 38 * len(page_rows) + 38)),
-            )
+        )
+        st.plotly_chart(
+            figure,
+            width="stretch",
+            key="pca_patient_session_duration_stacked_bar",
+            config={"displayModeBar": False},
+        )
+        st.caption(
+            "Code assignment lookup is keyed by simulated patient ID; its rows "
+            "are not vertically aligned with the chart."
+        )
+        st.dataframe(
+            [
+                {
+                    "Simulated patient ID": row.patient.patient_id,
+                    "Modeled CPT codes / units": _code_units_label(row),
+                }
+                for row in page_rows
+            ],
+            hide_index=True,
+            width="stretch",
+            height=min(560, max(160, 38 * len(page_rows) + 38)),
+        )

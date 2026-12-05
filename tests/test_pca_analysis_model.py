@@ -140,6 +140,25 @@ def test_fixed_example_produces_128_patients_384_sessions_and_6400_fee():
     assert result.summaries["unused_minutes"].mean == 0
     assert result.summaries["fixed_fee_receipts"].mean == D(6400)
     assert result.selected_trial_patients[0].session_minutes == (D(20), D(20), D(20))
+    assert len(result.ccc_fee_funding_trials) == result.valid_trial_count
+    assert [trial.trial_number for trial in result.ccc_fee_funding_trials] == list(
+        range(1, 11)
+    )
+    assert result.ccc_fee_funding_trials[0].patient_count == 128
+    assert result.ccc_fee_funding_trials[0].expected_management_collections == (
+        D("45.9935") * D(128)
+    )
+    assert result.ccc_fee_funding_trials[0].practitioner_receipts == (
+        D("45.9935") * D(128) * D("0.5")
+    )
+    assert len(result.service_fee_trials) == result.valid_trial_count
+    assert result.service_fee_trials[0].trial_id == 1
+    assert result.service_fee_trials[0].patients_admitted == 128
+    assert result.service_fee_trials[0].paid_pca_hours == D(160)
+    assert result.service_fee_trials[0].expected_management_collections == (
+        D("45.9935") * D(128)
+    )
+    assert result.service_fee_trials[0].practitioner_share == D("0.5")
 
 
 def test_same_request_and_seed_reproduce_identical_results_without_global_rng_mutation():

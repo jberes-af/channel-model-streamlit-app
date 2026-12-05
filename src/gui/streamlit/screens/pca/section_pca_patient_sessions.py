@@ -3,13 +3,13 @@
 import streamlit as st
 
 from src.application.use_cases.pca.pca_analysis_dtos import PcaAnalysisResponse
-from src.gui.streamlit.screens.pca.subsection_results_patient_detail_table import (
+from src.gui.streamlit.screens.pca.results.subsection_results_patient_detail_table import (
     render_patient_detail_table,
 )
-from src.gui.streamlit.screens.pca.subsection_results_patient_overview import (
+from src.gui.streamlit.screens.pca.results.subsection_results_patient_overview import (
     render_patient_overview,
 )
-from src.gui.streamlit.screens.pca.subsection_results_session_durations import (
+from src.gui.streamlit.screens.pca.results.subsection_results_session_durations import (
     render_session_duration_detail,
 )
 from src.interface_adapters.presenters.pca_patient_sessions_presenter import (

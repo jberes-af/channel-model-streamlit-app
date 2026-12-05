@@ -4,6 +4,9 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Mapping
 
+from src.application.use_cases.pca.ccc_fee_funding_dtos import CccFeeFundingTrial
+from src.application.use_cases.pca.pca_service_fee_dtos import PcaServiceFeeTrialSource
+
 
 @dataclass(frozen=True)
 class PcaAnalysisRequest:
@@ -75,3 +78,5 @@ class PcaAnalysisResponse:
     selected_trial_number: int | None
     selected_trial_patients: tuple[PatientMonthDetail, ...]
     selected_trial_detail_truncated: bool
+    ccc_fee_funding_trials: tuple[CccFeeFundingTrial, ...]
+    service_fee_trials: tuple[PcaServiceFeeTrialSource, ...]

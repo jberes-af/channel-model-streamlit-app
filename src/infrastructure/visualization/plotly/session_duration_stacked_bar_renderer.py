@@ -27,12 +27,13 @@ class PlotlySessionDurationStackedBarRenderer:
         )
         figure = go.Figure()
 
-        # Zero-width rows keep patients with no stored durations visible without
-        # implying that a missing session had zero minutes.
+        # Keep zero-session patients on the categorical axis without adding a
+        # numeric bar coordinate that could affect the stacked duration range.
         if patient_labels:
-            figure.add_trace(go.Bar(
-                x=[0] * len(patients),
+            figure.add_trace(go.Scatter(
+                x=[None] * len(patients),
                 y=patient_labels,
+                mode="markers",
                 marker={"opacity": 0},
                 showlegend=False,
                 hoverinfo="skip",
@@ -77,8 +78,10 @@ class PlotlySessionDurationStackedBarRenderer:
 
         figure.update_layout(
             barmode="stack",
-            height=max(220, min(560, 110 + 24 * len(patients))),
-            margin={"l": 12, "r": 12, "t": 20, "b": 58},
+            # About 30 pixels per visible patient keeps 20-row pages legible.
+            height=max(220, min(760, 90 + 30 * len(patients))),
+            margin={"l": 88, "r": 12, "t": 20, "b": 58},
+            bargap=0.25,
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
             legend={
@@ -99,6 +102,7 @@ class PlotlySessionDurationStackedBarRenderer:
             zerolinecolor="#94A3B8",
         )
         figure.update_yaxes(
+            type="category",
             title="Simulated patient ID",
             categoryorder="array",
             categoryarray=patient_labels,

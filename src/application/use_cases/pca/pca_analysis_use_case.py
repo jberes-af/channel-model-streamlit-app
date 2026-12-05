@@ -14,6 +14,8 @@ from src.application.use_cases.pca.pca_analysis_dtos import (
     PatientMonthDetail,
     SimulationMetricSummary,
 )
+from src.application.use_cases.pca.ccc_fee_funding_dtos import CccFeeFundingTrial
+from src.application.use_cases.pca.pca_service_fee_dtos import PcaServiceFeeTrialSource
 from src.application.use_cases.rtm_platform.management_code_rules import (
     management_units_for_minutes,
 )
@@ -106,13 +108,15 @@ def _round_qualifying_minutes(total_minutes: Decimal, share: Decimal) -> int:
     return int((total_minutes * share).to_integral_value(rounding=ROUND_FLOOR))
 
 
-def _summarize(values: list[Decimal]) -> SimulationMetricSummary | None:
+def summarize_simulation_values(
+    values: list[Decimal],
+) -> SimulationMetricSummary | None:
     if not values:
         return None
     ordered = sorted(values)
     count = len(ordered)
-    p10_index = max(0, ceil(Decimal("0.10") * count) - 1)
-    p90_index = max(0, ceil(Decimal("0.90") * count) - 1)
+    p10_index = simulation_percentile_index(count, Decimal("0.10"))
+    p90_index = simulation_percentile_index(count, Decimal("0.90"))
     if count % 2:
         median_value = ordered[count // 2]
     else:
@@ -126,6 +130,13 @@ def _summarize(values: list[Decimal]) -> SimulationMetricSummary | None:
         maximum=ordered[-1],
         sample_count=count,
     )
+
+
+def simulation_percentile_index(count: int, percentile: Decimal) -> int:
+    """Return the model's existing nearest-rank empirical percentile index."""
+    if count <= 0 or not ZERO <= percentile <= ONE:
+        raise ValueError("A positive sample count and percentile in [0, 1] are required")
+    return max(0, ceil(percentile * count) - 1)
 
 
 def _simulate_trial(
@@ -296,6 +307,8 @@ class RunPcaAnalysisUseCase:
         selected_trial_number: int | None = None
         selected_trial_patients: tuple[PatientMonthDetail, ...] = ()
         selected_trial_detail_truncated = False
+        ccc_fee_funding_trials: list[CccFeeFundingTrial] = []
+        service_fee_trials: list[PcaServiceFeeTrialSource] = []
 
         if available_minutes == ZERO:
             zero_capacity_outcome = _TrialOutcome(
@@ -307,6 +320,12 @@ class RunPcaAnalysisUseCase:
                 if selected_trial_number is None:
                     selected_trial_number = trial_number
                 values = _trial_metrics(request, zero_capacity_outcome, paid_hours)
+                ccc_fee_funding_trials.append(_ccc_fee_funding_trial(
+                    trial_number, request, zero_capacity_outcome
+                ))
+                service_fee_trials.append(_pca_service_fee_trial(
+                    trial_number, paid_hours, request, zero_capacity_outcome
+                ))
                 for name, value in values.items():
                     if value is not None:
                         metrics.setdefault(name, []).append(value)
@@ -333,6 +352,12 @@ class RunPcaAnalysisUseCase:
                     selected_trial_patients = outcome.detail
                     selected_trial_detail_truncated = outcome.detail_truncated
                 values = _trial_metrics(request, outcome, paid_hours)
+                ccc_fee_funding_trials.append(_ccc_fee_funding_trial(
+                    trial_number, request, outcome
+                ))
+                service_fee_trials.append(_pca_service_fee_trial(
+                    trial_number, paid_hours, request, outcome
+                ))
                 for name, value in values.items():
                     if value is not None:
                         metrics.setdefault(name, []).append(value)
@@ -353,16 +378,16 @@ class RunPcaAnalysisUseCase:
                 simulation_status = "Complete"
 
         summaries = {name: summary for name, values in metrics.items()
-                     if (summary := _summarize(values)) is not None}
+                     if (summary := summarize_simulation_values(values)) is not None}
         code_summaries = {
             code: summary
             for code, values in code_unit_values.items()
-            if (summary := _summarize(values)) is not None
+            if (summary := summarize_simulation_values(values)) is not None
         }
         code_reference_summaries = {
             code: summary
             for code, values in code_reference_values.items()
-            if (summary := _summarize(values)) is not None
+            if (summary := summarize_simulation_values(values)) is not None
         }
         alerta_share = ONE - request.practitioner_collection_share - request.ccc_collection_share
         return PcaAnalysisResponse(
@@ -387,7 +412,39 @@ class RunPcaAnalysisUseCase:
             selected_trial_number=selected_trial_number,
             selected_trial_patients=selected_trial_patients,
             selected_trial_detail_truncated=selected_trial_detail_truncated,
+            ccc_fee_funding_trials=tuple(ccc_fee_funding_trials),
+            service_fee_trials=tuple(service_fee_trials),
         )
+
+
+def _ccc_fee_funding_trial(
+    trial_number: int,
+    request: PcaAnalysisRequest,
+    outcome: _TrialOutcome,
+) -> CccFeeFundingTrial:
+    return CccFeeFundingTrial(
+        trial_number=trial_number,
+        expected_management_collections=outcome.management_collections,
+        practitioner_receipts=(
+            outcome.management_collections * request.practitioner_collection_share
+        ),
+        patient_count=outcome.admitted_patients,
+    )
+
+
+def _pca_service_fee_trial(
+    trial_number: int,
+    paid_hours: Decimal,
+    request: PcaAnalysisRequest,
+    outcome: _TrialOutcome,
+) -> PcaServiceFeeTrialSource:
+    return PcaServiceFeeTrialSource(
+        trial_id=trial_number,
+        patients_admitted=outcome.admitted_patients,
+        paid_pca_hours=paid_hours,
+        expected_management_collections=outcome.management_collections,
+        practitioner_share=request.practitioner_collection_share,
+    )
 
 
 def _trial_metrics(

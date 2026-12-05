@@ -8,8 +8,8 @@ import io
 
 from src.application.use_cases.pca import RunPcaAnalysisUseCase
 from src.application.use_cases.pca.pca_analysis_dtos import PatientMonthDetail
-from src.gui.streamlit.screens.pca import subsection_results_patient_detail_table as table
-from src.gui.streamlit.screens.pca import subsection_results_session_durations as durations_gui
+from src.gui.streamlit.screens.pca.results import subsection_results_patient_detail_table as table, \
+    subsection_results_session_durations as durations_gui
 from src.infrastructure.visualization.plotly.patient_sessions_scatter_renderer import (
     PlotlyPatientSessionsScatterRenderer,
 )
@@ -21,8 +21,8 @@ from src.interface_adapters.presenters.pca_patient_sessions_presenter import (
     PcaPatientSessionsPresenter,
 )
 from src.interface_adapters.view_models.pca_patient_sessions_view_model import (
+    PatientSessionDetailViewModel,
     PatientOverviewScatterChartViewModel,
-    PcaPatientSessionsViewModel,
     SessionDurationStackedBarChartViewModel,
 )
 from test_pca_analysis_model import request
@@ -123,6 +123,52 @@ def test_scatter_and_stacked_bars_preserve_source_values_and_partial_duration_st
     ] == [3.375, 9.75, 0]
     assert "Session number" in segment_traces[0].hovertemplate
     assert "Duration detail" in segment_traces[0].hovertemplate
+
+
+def test_stacked_bar_layout_uses_one_categorical_patient_axis_for_twenty_rows():
+    patients = tuple(
+        PatientSessionDetailViewModel(
+            patient=PatientMonthDetail(
+                patient_id=200 + index,
+                session_count=index % 4,
+                session_minutes=tuple(
+                    D(f"{5 + session_index}.125")
+                    for session_index in range(index % 4)
+                ),
+                total_session_minutes=sum(
+                    (
+                        D(f"{5 + session_index}.125")
+                        for session_index in range(index % 4)
+                    ),
+                    D(0),
+                ),
+                qualifying_management_minutes=index,
+                code_units={"98979": D(index % 2), "98980": D(0)},
+                reference_reimbursement=D(index),
+                expected_management_collections=D(index) / D(2),
+            ),
+            modeled_code_units=(),
+            code_combination_label="No modeled code",
+        )
+        for index in range(20)
+    )
+    figure = PlotlySessionDurationStackedBarRenderer().render(
+        SessionDurationStackedBarChartViewModel(11, patients)
+    )
+    labels = [f"Patient {row.patient.patient_id}" for row in patients]
+    category_trace, *bar_traces = figure.data
+
+    assert category_trace.type == "scatter"
+    assert list(category_trace.x) == [None] * 20
+    assert list(category_trace.y) == labels
+    assert all(trace.type == "bar" for trace in bar_traces)
+    assert all(trace.orientation == "h" for trace in bar_traces)
+    assert all(list(trace.y) == labels for trace in bar_traces)
+    assert figure.layout.yaxis.type == "category"
+    assert list(figure.layout.yaxis.categoryarray) == labels
+    assert figure.layout.yaxis.autorange == "reversed"
+    assert figure.layout.height == 690
+    assert patients[0].patient.session_count == 0
 
 
 def test_table_csv_keeps_full_available_lists_and_numeric_values_unambiguously():

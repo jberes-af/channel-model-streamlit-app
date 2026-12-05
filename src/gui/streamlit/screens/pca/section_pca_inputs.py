@@ -7,19 +7,19 @@ import streamlit as st
 from src.gui.streamlit.screens.pca.pca_shared import (
     PCA_INPUTS_TEXT_NOTES_LOOKUP,
 )
-from src.gui.streamlit.screens.pca.subsection_inputs_pca_availability import (
+from src.gui.streamlit.screens.pca.inputs.subsection_inputs_pca_availability import (
     render_pca_time_availability
 )
-from src.gui.streamlit.screens.pca.subsection_inputs_pca_time_distributions import (
+from src.gui.streamlit.screens.pca.inputs.subsection_inputs_pca_time_distributions import (
     render_distributions
 )
-from src.gui.streamlit.screens.pca.subsection_inputs_simulation import (
+from src.gui.streamlit.screens.pca.inputs.subsection_inputs_simulation import (
     render_simulation_inputs
 )
-from src.gui.streamlit.screens.pca.subsection_inputs_revenue_shares import (
+from src.gui.streamlit.screens.pca.inputs.subsection_inputs_revenue_shares import (
     render_rtm_revenue_percent_allocations
 )
-from src.gui.streamlit.screens.pca.subsection_inputs_rtm_reimbursement import (
+from src.gui.streamlit.screens.pca.inputs.subsection_inputs_rtm_reimbursement import (
     render_rtm_reimbursement_assumptions
 )
 from src.interface_adapters.controllers.pca_analysis_inputs import (
