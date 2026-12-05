@@ -10,7 +10,9 @@ from src.gui.streamlit.screens.pca.pca_shared import (
     to_decimal_type,
     DistributionInputs
 )
-from src.gui.streamlit.screens.pca.utils_pca_format import _format_expander_pca_distribution
+from src.gui.streamlit.screens.pca.utils_pca_format import (
+    _format_expander_pca_distribution
+)
 from src.infrastructure.visualization.plotly.triangular_distribution_renderer import (
     PlotlyTriangularDistributionRenderer
 )
