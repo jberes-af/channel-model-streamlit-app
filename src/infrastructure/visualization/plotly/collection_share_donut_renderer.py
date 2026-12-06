@@ -13,8 +13,17 @@ class PlotlyCollectionShareDonutRenderer:
     _LABELS = ("Practitioner", "CCC", "Alerta Family")
     _COLORS = ("#2563EB", "#0F766E", "#C2410C")
 
-    def __init__(self, *, height: int = 235) -> None:
+    def __init__(
+            self,
+            *,
+            height: int = 300,
+            font_size_axis=16,
+            font_size_notes=18,
+
+    ) -> None:
         self._height = height
+        self._font_size_axis = font_size_axis
+        self._font_size_notes = font_size_notes
 
     def render(self, view_model: CollectionShareDonutViewModel) -> go.Figure:
         values = (
@@ -28,7 +37,7 @@ class PlotlyCollectionShareDonutRenderer:
         figure = go.Figure(go.Pie(
             labels=self._LABELS,
             values=values,
-            hole=0.55,
+            hole=0.40,
             sort=False,
             direction="clockwise",
             marker={
@@ -36,6 +45,9 @@ class PlotlyCollectionShareDonutRenderer:
                 "line": {"color": "rgba(255,255,255,0.85)", "width": 1},
             },
             texttemplate="%{value:.0f}%",
+
+            textfont={"size": self._font_size_notes, "color": "#FFFFFF"},
+
             textposition="inside",
             insidetextorientation="horizontal",
             hovertemplate="<b>%{label}</b><br>%{value:.0f}%<extra></extra>",
@@ -49,13 +61,24 @@ class PlotlyCollectionShareDonutRenderer:
             uniformtext={"minsize": 8, "mode": "hide"},
             showlegend=True,
             legend={
-                "orientation": "h",
+                "orientation": "v",
                 "x": 0.5,
                 "xanchor": "center",
                 "y": -0.08,
                 "yanchor": "top",
-                "font": {"size": 9},
+                "font": {"size": self._font_size_axis},
                 "traceorder": "normal",
             },
         )
+
+        figure.update_xaxes(
+            tickfont={"size": self._font_size_axis},
+            title_font={"size": self._font_size_axis},
+        )
+
+        figure.update_yaxes(
+            tickfont={"size": self._font_size_axis},
+            title_font={"size": self._font_size_axis},
+        )
+
         return figure

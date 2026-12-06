@@ -110,7 +110,7 @@ def render_rtm_revenue_percent_allocations() -> tuple[Decimal, Decimal, Decimal]
             expanded=False,
             key="rtm_allocation_expander",
     ):
-        allocation_col, chart_col = st.columns([1.15, 0.85], gap="small")
+        allocation_col, chart_col = st.columns([0.9, 1.1], gap="small")
 
         with allocation_col:
             # practitioner_slider_col, practitioner_lock_col = st.columns(
