@@ -29,6 +29,7 @@ def source(
         paid_pca_hours=D(hours),
         expected_management_collections=D(collections),
         practitioner_share=D(practitioner_share),
+        zero_workload_admitted_patients=0,
     )
 
 
@@ -143,6 +144,7 @@ def test_invalid_margin_and_nonfinite_trial_inputs_are_rejected():
         paid_pca_hours=D(1),
         expected_management_collections=D(100),
         practitioner_share=D("1.01"),
+        zero_workload_admitted_patients=0,
     )
     with pytest.raises(ValueError, match="Practitioner share"):
         AssessPcaServiceFeeUseCase().execute(request((invalid_share,)))
@@ -153,6 +155,7 @@ def test_invalid_margin_and_nonfinite_trial_inputs_are_rejected():
         paid_pca_hours=D("NaN"),
         expected_management_collections=invalid.expected_management_collections,
         practitioner_share=invalid.practitioner_share,
+        zero_workload_admitted_patients=0,
     )
     with pytest.raises(ValueError, match="Paid PCA hours"):
         AssessPcaServiceFeeUseCase().execute(request((invalid,)))

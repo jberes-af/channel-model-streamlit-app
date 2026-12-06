@@ -8,6 +8,9 @@ from src.application.use_cases.pca.pca_analysis_dtos import PcaAnalysisRequest
 from src.application.use_cases.pca.pca_analysis_use_case import RunPcaAnalysisUseCase
 from src.interface_adapters.controllers.pca_analysis_inputs import PcaAnalysisInputs
 from src.interface_adapters.presenters.pca_analysis_presenter import PcaAnalysisPresenter
+from src.interface_adapters.controllers.pca_wage_fee_comparison_controller import (
+    PcaWageFeeComparisonController,
+)
 
 
 class PcaAnalysisController:
@@ -16,10 +19,12 @@ class PcaAnalysisController:
         use_case: RunPcaAnalysisUseCase,
         presenter: PcaAnalysisPresenter,
         management_code_prices: Mapping[str, Decimal],
+        wage_fee_comparison_controller: PcaWageFeeComparisonController,
     ) -> None:
         self._use_case = use_case
         self._presenter = presenter
         self._management_code_prices = MappingProxyType(dict(management_code_prices))
+        self._wage_fee_comparison_controller = wage_fee_comparison_controller
 
     def prepare_request(self, inputs: PcaAnalysisInputs) -> PcaAnalysisRequest:
         count_distribution = inputs.session_count_distribution
@@ -47,6 +52,7 @@ class PcaAnalysisController:
             random_seed=inputs.random_seed,
             simulation_trials=inputs.simulation_trials,
             bundled_fee_per_patient_month=inputs.bundled_fee_per_patient_month,
+            pca_hourly_wage=inputs.pca_hourly_wage,
             practitioner_collection_share=inputs.practitioner_collection_share,
             ccc_collection_share=inputs.ccc_collection_share,
             qualifying_management_time_share=inputs.qualifying_management_time_share,
@@ -60,5 +66,14 @@ class PcaAnalysisController:
             ),
         )
 
-    def calculate(self, request: PcaAnalysisRequest) -> None:
-        self._presenter.present(self._use_case.execute(request))
+    def calculate(
+        self, request: PcaAnalysisRequest, source_simulation_id: int
+    ) -> None:
+        response = self._use_case.execute(request)
+        comparison = self._wage_fee_comparison_controller.compare(
+            source_simulation_id=source_simulation_id,
+            request=request,
+            response=response,
+        )
+        # The combined result is stored only after both computations succeed.
+        self._presenter.present(response, comparison)

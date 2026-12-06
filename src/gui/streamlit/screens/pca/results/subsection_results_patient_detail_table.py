@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/subsection_results_patient_detail_table.py
+# src/gui/streamlit/screens/pca/results/subsection_results_patient_detail_table.py
 
 import csv
 import io

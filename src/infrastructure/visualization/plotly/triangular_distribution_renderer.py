@@ -10,8 +10,19 @@ from src.interface_adapters.view_models.common.charts_view_model import (
 
 
 class PlotlyTriangularDistributionRenderer:
-    def __init__(self, *, height: int = 245) -> None:
+    def __init__(
+            self,
+            *,
+            height: int = 245,
+            font_size_axis=16,
+            font_size_notes=18,
+            font_size_title=22,
+
+    ) -> None:
         self._height = height
+        self._font_size_axis = font_size_axis
+        self._font_size_notes = font_size_notes
+        self._font_size_title = font_size_title
 
     def render(self, view_model: TriangularDistributionViewModel) -> go.Figure:
         minimum = float(view_model.minimum)
@@ -80,16 +91,33 @@ class PlotlyTriangularDistributionRenderer:
                     yshift=4 if y == 0 else 0,
                     yanchor="bottom" if y == 0 else "bottom",
                     xanchor=position.split()[-1],
-                    font={"size": 11, "color": "#334155"},
+                    font={"size": self._font_size_axis,
+                          "color": "#334155"},
                 )
-            figure.update_yaxes(rangemode="tozero", title=view_model.y_axis_label)
 
         figure.update_layout(
-            title={"text": view_model.title, "font": {"size": 14}},
+            title={
+                "text": view_model.title,
+                "font": {"size": self._font_size_title},
+            },
             height=self._height,
             margin={"l": 12, "r": 12, "t": 42, "b": 20},
             showlegend=False,
             hovermode="x",
         )
-        figure.update_xaxes(title=view_model.x_axis_label, showgrid=False)
+
+        figure.update_xaxes(
+            title_text=view_model.x_axis_label,
+            showgrid=False,
+            tickfont={"size": self._font_size_axis},
+            title_font={"size": self._font_size_axis},
+        )
+
+        figure.update_yaxes(
+            rangemode="tozero",
+            title=view_model.y_axis_label,
+            tickfont={"size": self._font_size_axis},
+            title_font={"size": self._font_size_axis},
+        )
+
         return figure

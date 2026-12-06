@@ -1,25 +1,17 @@
-# src/gui/streamlit/screens/pca/subsection_inputs_pca_availability.py
+# src/gui/streamlit/screens/pca/inputs/subsection_inputs_pca_availability.py
 
 from decimal import Decimal
-from types import MappingProxyType
-from typing import Mapping
 
 import streamlit as st
 
 from src.gui.streamlit.screens.pca.pca_shared import (
     to_decimal_type,
-    PcaTimeAvailabilityInputs
+    PcaTimeAvailabilityInputs,
+    PCA_INPUTS_TEXT_NOTES_LOOKUP,
 )
 from src.gui.streamlit.screens.pca.utils_pca_format import (
-    _format_expander_pca_availability
+    _format_expander_pca_availability,
 )
-
-_HELP_LOOKUP: Mapping[str, str] = MappingProxyType({
-    "paid_hours": "PCA compensation uses all paid hours, including coordination and other activities.",
-    "weeks": "A modeled-month time-budget convention, ot a multi-month projection. Use one convention consistently.",
-    "productivity": "The remaining allowance includes activities outside modeled productive work.",
-    "coordination": "Uses the same paid-time denominator as productivity. Coordination reduces patient-session capacity.",
-})
 
 
 def render_pca_time_availability() -> PcaTimeAvailabilityInputs:
@@ -45,7 +37,7 @@ def render_pca_time_availability() -> PcaTimeAvailabilityInputs:
                     value=4.0,
                     step=0.1,
                     key="pca_weeks_per_month",
-                    help=_HELP_LOOKUP["weeks"],
+                    help=PCA_INPUTS_TEXT_NOTES_LOOKUP["pca_availability_weeks"],
                 ))
 
         col3, col4 = st.columns(
@@ -61,7 +53,7 @@ def render_pca_time_availability() -> PcaTimeAvailabilityInputs:
                     value=40.0,
                     step=1.0,
                     key="pca_paid_hours",
-                    help=_HELP_LOOKUP["paid_hours"],
+                    help=PCA_INPUTS_TEXT_NOTES_LOOKUP["pca_availability_paid_hours"],
                 ))
 
         with col4:
@@ -70,9 +62,9 @@ def render_pca_time_availability() -> PcaTimeAvailabilityInputs:
                     "Productive Time as %-of-Paid-Time",
                     0,
                     100,
-                    90,
+                    95,
                     key="pca_productivity_pct",
-                    help=_HELP_LOOKUP["productivity"],
+                    help=PCA_INPUTS_TEXT_NOTES_LOOKUP["pca_availability_productivity"],
                 )) / Decimal(100)
 
             coordination = to_decimal_type(
@@ -80,9 +72,9 @@ def render_pca_time_availability() -> PcaTimeAvailabilityInputs:
                     "Coordination with Practitioner as %-of-Paid-Time",
                     0,
                     100,
-                    10,
+                    0,
                     key="pca_coordination_pct",
-                    help=_HELP_LOOKUP["coordination"],
+                    help=PCA_INPUTS_TEXT_NOTES_LOOKUP["pca_availability_coordination"],
                 )) / Decimal(100)
 
     return PcaTimeAvailabilityInputs(

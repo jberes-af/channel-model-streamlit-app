@@ -10,7 +10,17 @@ from src.interface_adapters.view_models.pca_ccc_fee_funding_view_model import (
 
 
 class PlotlyCccFeeFundingRenderer:
-    def render(self, view_model: CccFeeFundingChartViewModel) -> go.Figure:
+    def __init__(
+            self,
+            font_size_axis: int = 16,
+            font_size_notes: int = 18,
+    ) -> None:
+        self._font_size_axis = font_size_axis
+        self._font_size_notes = font_size_notes
+
+    def render(self,
+               view_model: CccFeeFundingChartViewModel,
+               ) -> go.Figure:
         allocations = [float(point.allocation_percent) for point in view_model.points]
         p10 = [float(point.p10_receipts_per_patient) for point in view_model.points]
         median = [
@@ -64,7 +74,7 @@ class PlotlyCccFeeFundingRenderer:
             line={"color": "#C2410C", "width": 2, "dash": "dash"},
             annotation_text=f"Configured CCC fee: ${fee:,.2f}",
             annotation_position="top left",
-            annotation_font={"color": "#9A3412", "size": 11},
+            annotation_font={"color": "#9A3412", "size": self._font_size_notes, },
         )
 
         intersection = view_model.median_line_intersection_percent
@@ -76,25 +86,25 @@ class PlotlyCccFeeFundingRenderer:
                     f"Median receipts reach fee at {float(intersection):.1f}%"
                 ),
                 annotation_position="top right",
-                annotation_font={"color": "#334155", "size": 10},
+                annotation_font={"color": "#334155", "size": self._font_size_notes},
             )
         elif allocations:
             figure.add_annotation(
                 x=0.99,
-                y=0.96,
+                y=0.70,
                 xref="paper",
                 yref="paper",
                 xanchor="right",
                 yanchor="top",
                 text="Median receipts do not reach the fee within 0–100%.",
                 showarrow=False,
-                font={"color": "#475569", "size": 10},
+                font={"color": "#475569", "size": self._font_size_notes},
             )
 
         figure.update_layout(
-            title="CCC fee funding from post-practitioner collections",
+            # title="CCC fee funding from post-practitioner collections",
             height=430,
-            margin={"l": 72, "r": 22, "t": 72, "b": 66},
+            margin={"l": 72, "r": 22, "t": 10, "b": 66},
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
             hovermode="x unified",
@@ -107,6 +117,8 @@ class PlotlyCccFeeFundingRenderer:
             dtick=10,
             gridcolor="#E2E8F0",
             zeroline=False,
+            tickfont=dict(size=self._font_size_axis),
+            title_font=dict(size=self._font_size_axis),
         )
         figure.update_yaxes(
             title="CCC receipts per active patient-month ($)",
@@ -115,5 +127,7 @@ class PlotlyCccFeeFundingRenderer:
             separatethousands=True,
             gridcolor="#E2E8F0",
             zerolinecolor="#94A3B8",
+            tickfont=dict(size=self._font_size_axis),
+            title_font=dict(size=self._font_size_axis),
         )
         return figure

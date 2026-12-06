@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/subsection_results_patient_overview.py
+# src/gui/streamlit/screens/pca/results/subsection_results_patient_overview.py
 
 import streamlit as st
 

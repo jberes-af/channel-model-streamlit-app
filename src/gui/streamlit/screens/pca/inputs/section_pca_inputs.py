@@ -1,4 +1,4 @@
-﻿# src/gui/streamlit/screens/pca/section_pca_inputs.py
+﻿# src/gui/streamlit/screens/pca/inputs/section_pca_inputs.py
 
 from decimal import Decimal
 
@@ -47,7 +47,8 @@ def render_inputs_section() -> PcaAnalysisInputs:
         random_seed: int
         simulation_trials: int
         fee: Decimal
-        random_seed, simulation_trials, fee = (
+        pca_hourly_wage: Decimal
+        random_seed, simulation_trials, fee, pca_hourly_wage = (
             render_simulation_inputs()
         )
 
@@ -74,6 +75,7 @@ def render_inputs_section() -> PcaAnalysisInputs:
         random_seed=random_seed,
         simulation_trials=simulation_trials,
         bundled_fee_per_patient_month=fee,
+        pca_hourly_wage=pca_hourly_wage,
         practitioner_collection_share=practitioner_share,
         ccc_collection_share=ccc_share,
         qualifying_management_time_share=qualifying_share,

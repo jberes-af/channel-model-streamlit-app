@@ -1,0 +1,53 @@
+# src/infrastructure/visualization/plotly/pca_wage_fee_comparison_renderer.py
+
+import plotly.graph_objects as go
+
+from src.interface_adapters.view_models.pca_wage_fee_view_model import (
+    PcaWageFeeComparisonViewModel,
+)
+
+
+def render_pca_wage_fee_comparison(
+    view_model: PcaWageFeeComparisonViewModel,
+) -> go.Figure:
+    labels = [item.label for item in view_model.chart_measures]
+    low = [float(item.p10) for item in view_model.chart_measures]
+    high = [float(item.p90) for item in view_model.chart_measures]
+    mean = [float(item.mean) for item in view_model.chart_measures]
+    fig = go.Figure()
+    for index, (label, lower, upper, average) in enumerate(
+        zip(labels, low, high, mean)
+    ):
+        fig.add_trace(go.Scatter(
+            x=[lower, upper],
+            y=[label, label],
+            mode="lines",
+            line={"color": "#7F8C9A", "width": 8},
+            hoverinfo="skip",
+            showlegend=False,
+        ))
+        fig.add_trace(go.Scatter(
+            x=[average],
+            y=[label],
+            mode="markers",
+            marker={"color": ("#D4861E" if index == 1 else "#2673A8"), "size": 11},
+            name=label,
+            customdata=[[lower, average, upper]],
+            hovertemplate=(
+                "%{y}<br>Mean: $%{customdata[1]:,.2f}"
+                "<br>Simulation P10: $%{customdata[0]:,.2f}"
+                "<br>Simulation P90: $%{customdata[2]:,.2f}<extra></extra>"
+            ),
+            showlegend=False,
+        ))
+    fig.update_layout(
+        title="Mean monthly amounts with simulation P10–P90 ranges",
+        xaxis_title="Dollars per admitted patient-month ($)",
+        yaxis={"autorange": "reversed"},
+        height=250,
+        margin={"l": 12, "r": 18, "t": 48, "b": 42},
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        showlegend=False,
+    )
+    return fig

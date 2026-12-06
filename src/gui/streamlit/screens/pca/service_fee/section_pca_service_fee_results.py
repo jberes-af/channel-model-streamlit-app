@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/section_pca_service_fee_results.py
+# src/gui/streamlit/screens/pca/service_fee/section_pca_service_fee_results.py
 
 from decimal import Decimal
 

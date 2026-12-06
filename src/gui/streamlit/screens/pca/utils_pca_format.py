@@ -1,6 +1,52 @@
 # src/gui/streamlit/screens/pca/utils_pca_format.py
+
+
 import streamlit as st
 
+from src.gui.streamlit.screens.pca.service_fee.pca_service_fee_state import (
+    PCA_SERVICE_FEE_ASSESS_BUTTON_KEY,
+)
+
+DARK_ORANGE: str = "#D4861E"
+WHITE: str = "#FFFFFF"
+
+
+# --- BUTTONS
+
+def format_button_pca_run_model():
+    st.html(
+        """
+        <style>
+        .st-key-pca_run_model button p {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        </style>
+        """
+    )
+
+
+def format_button_pca_assess_fee() -> None:
+    st.html(
+        f"""
+        <style>
+        .st-key-{PCA_SERVICE_FEE_ASSESS_BUTTON_KEY} button {{
+            background-color: {DARK_ORANGE};
+            color: {WHITE};
+            border-color: {DARK_ORANGE};
+        }}
+
+        .st-key-{PCA_SERVICE_FEE_ASSESS_BUTTON_KEY} button p {{
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: {WHITE};
+        }}
+        </style>
+        """
+    )
+
+
+# --- EXPANDERS
 
 def _format_expander_pca_availability() -> None:
     st.html(
@@ -163,6 +209,41 @@ def _format_expander_pca_results_ccc_fee() -> None:
             border-radius: 0.5rem;
         }
         .st-key-pca_results_ccc_fee_expander details summary p {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+        </style>
+        """
+    )
+
+
+def _format_expander_pca_wage_fee_section() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca_wage_fee_section_expander details {
+            border: 1px solid #D0D5DD;
+            border-radius: 0.5rem;
+        }
+        .st-key-pca_wage_fee_section_expander details summary p {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+        </style>
+        """
+    )
+
+
+
+def _format_expander_pca_ccc_fee_funding() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca_ccc_fee_funding_analysis_expander details {
+            border: 1px solid #D0D5DD;
+            border-radius: 0.5rem;
+        }
+        .st-key-pca_ccc_fee_funding_analysis_expander details summary p {
             font-size: 1.25rem;
             font-weight: 500;
         }

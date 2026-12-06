@@ -48,9 +48,9 @@ def render_patient_sessions_section(result: PcaAnalysisResponse) -> None:
     presentation = PcaPatientSessionsPresenter().present(result)
 
     with st.expander(
-        "Patient sessions and modeled CPT codes",
-        expanded=False,
-        key="pca_patient_sessions_expander",
+            "Patient sessions and modeled CPT codes",
+            expanded=False,
+            key="pca_patient_sessions_expander",
     ):
         if presentation.selected_trial_number is None:
             st.info("No valid reproducible trial is available for patient detail.")
@@ -95,6 +95,12 @@ def render_patient_sessions_section(result: PcaAnalysisResponse) -> None:
                     "values. Missing durations are not zero."
                 )
 
-        render_patient_overview(presentation)
-        render_session_duration_detail(presentation)
+        col1, col2 = st.columns(2)
+
+        with col1:
+            render_patient_overview(presentation)
+
+        with col2:
+            render_session_duration_detail(presentation)
+
         render_patient_detail_table(presentation)

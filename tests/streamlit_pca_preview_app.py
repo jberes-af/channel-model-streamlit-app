@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.section_pca_inputs import render_inputs_section
+from src.gui.streamlit.screens.pca.inputs.section_pca_inputs import render_inputs_section
 from src.interface_adapters.controllers.pca_analysis_inputs import PcaAnalysisInputs
 
 

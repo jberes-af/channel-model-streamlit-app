@@ -34,6 +34,7 @@ def request(**changes) -> PcaAnalysisRequest:
         maximum_minutes_per_session=D(20),
         random_seed=2026, simulation_trials=10,
         bundled_fee_per_patient_month=D(50),
+        pca_hourly_wage=D(30),
         practitioner_collection_share=D(".5"),
         ccc_collection_share=D(".25"),
         qualifying_management_time_share=D(".5"),
@@ -64,6 +65,7 @@ def test_controller_maps_inputs_preserves_decimals_and_snapshots_configured_pric
         use_case,
         object(),
         configured_prices,
+        object(),
     )
     inputs = PcaAnalysisInputs(
         weekly_paid_hours=D("40.125"),
@@ -75,6 +77,7 @@ def test_controller_maps_inputs_preserves_decimals_and_snapshots_configured_pric
         random_seed=12,
         simulation_trials=20,
         bundled_fee_per_patient_month=D("50.00"),
+        pca_hourly_wage=D("30.00"),
         practitioner_collection_share=D("0.50"),
         ccc_collection_share=D("0.25"),
         qualifying_management_time_share=D("0.5"),
@@ -98,7 +101,7 @@ def test_controller_maps_inputs_preserves_decimals_and_snapshots_configured_pric
 
     revised_prices = dict(CPT_CODE_PRICES)
     revised_prices["98979"] += D("0.01")
-    revised_controller = PcaAnalysisController(UseCase(), object(), revised_prices)
+    revised_controller = PcaAnalysisController(UseCase(), object(), revised_prices, object())
     assert revised_controller.prepare_request(inputs) != prepared
 
 
@@ -107,7 +110,7 @@ def test_controller_rejects_fractional_session_count_instead_of_truncating():
         def execute(self, request):
             raise AssertionError("Request preparation must not execute the use case")
 
-    controller = PcaAnalysisController(UseCase(), object(), CPT_CODE_PRICES)
+    controller = PcaAnalysisController(UseCase(), object(), CPT_CODE_PRICES, object())
     inputs = PcaAnalysisInputs(
         weekly_paid_hours=D(40), weeks_per_month=D(4),
         productive_time_fraction=D("0.9"), coordination_time_fraction=D("0.1"),
@@ -115,6 +118,7 @@ def test_controller_rejects_fractional_session_count_instead_of_truncating():
         session_duration_distribution=DistributionInputs(D(10), D(15), D(20)),
         random_seed=1, simulation_trials=1,
         bundled_fee_per_patient_month=D(50),
+        pca_hourly_wage=D(30),
         practitioner_collection_share=D("0.5"), ccc_collection_share=D("0.25"),
         qualifying_management_time_share=D("0.5"),
         management_service_eligibility=D(1),
@@ -159,6 +163,7 @@ def test_fixed_example_produces_128_patients_384_sessions_and_6400_fee():
         D("45.9935") * D(128)
     )
     assert result.service_fee_trials[0].practitioner_share == D("0.5")
+    assert result.service_fee_trials[0].zero_workload_admitted_patients == 0
 
 
 def test_same_request_and_seed_reproduce_identical_results_without_global_rng_mutation():
@@ -169,6 +174,13 @@ def test_same_request_and_seed_reproduce_identical_results_without_global_rng_mu
     second = model.execute(request(simulation_trials=20))
     assert first == second
     assert before == after
+
+
+def test_hourly_wage_does_not_change_simulated_workload_or_collections():
+    model = RunPcaAnalysisUseCase()
+    baseline = model.execute(request())
+    wage_changed = model.execute(request(pca_hourly_wage=D(45)))
+    assert wage_changed == baseline
 
 
 def test_mode_is_passed_to_count_and_duration_triangular_sampler():

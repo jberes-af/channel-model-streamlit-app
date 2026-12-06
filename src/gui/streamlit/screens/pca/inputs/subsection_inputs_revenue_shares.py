@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/subsection_inputs_revenue_shares.py
+# src/gui/streamlit/screens/pca/inputs/subsection_inputs_revenue_shares.py
 
 from decimal import Decimal
 
@@ -113,43 +113,49 @@ def render_rtm_revenue_percent_allocations() -> tuple[Decimal, Decimal, Decimal]
         allocation_col, chart_col = st.columns([1.15, 0.85], gap="small")
 
         with allocation_col:
-            practitioner_slider_col, practitioner_lock_col = st.columns(
-                [3, 1.5], gap="small"
+            # practitioner_slider_col, practitioner_lock_col = st.columns(
+            #    [3, 1.5], gap="small"
+            # )
+            # with practitioner_slider_col:
+            st.slider(
+                "Practitioner Share (%)",
+                min_value=0,
+                max_value=100,
+                key=PRACTITIONER_SHARE_KEY,
+                disabled=st.session_state[PRACTITIONER_LOCK_KEY],
+                on_change=_reconcile_practitioner_change,
+                help=PCA_INPUTS_TEXT_NOTES_LOOKUP["help_practitioner_rev_share"],
             )
-            with practitioner_slider_col:
-                st.slider(
-                    "Practitioner Share (%)",
-                    min_value=0,
-                    max_value=100,
-                    key=PRACTITIONER_SHARE_KEY,
-                    disabled=st.session_state[PRACTITIONER_LOCK_KEY],
-                    on_change=_reconcile_practitioner_change,
-                    help=PCA_INPUTS_TEXT_NOTES_LOOKUP["help_practitioner_rev_share"],
-                )
-            with practitioner_lock_col:
-                st.checkbox(
-                    "Lock practitioner share",
-                    key=PRACTITIONER_LOCK_KEY,
-                    help="Keep this allocation fixed while adjusting the other share.",
-                )
+            # with practitioner_lock_col:
+            st.checkbox(
+                "Lock practitioner share",
+                key=PRACTITIONER_LOCK_KEY,
+                help="Keep this allocation fixed while adjusting the other share.",
+            )
 
-            ccc_slider_col, ccc_lock_col = st.columns([3, 1.5], gap="small")
-            with ccc_slider_col:
-                st.slider(
-                    "CCC Share (%)",
-                    min_value=0,
-                    max_value=100,
-                    key=CCC_SHARE_KEY,
-                    disabled=st.session_state[CCC_LOCK_KEY],
-                    on_change=_reconcile_ccc_change,
-                    help=PCA_INPUTS_TEXT_NOTES_LOOKUP["help_ccc_rev_share"],
-                )
-            with ccc_lock_col:
-                st.checkbox(
-                    "Lock CCC share",
-                    key=CCC_LOCK_KEY,
-                    help="Keep this allocation fixed while adjusting the other share.",
-                )
+            st.write("")
+            st.write("")
+
+            # ccc_slider_col, ccc_lock_col = st.columns([3, 1.5], gap="small")
+            # with ccc_slider_col:
+            st.slider(
+                "CCC Share (%)",
+                min_value=0,
+                max_value=100,
+                key=CCC_SHARE_KEY,
+                disabled=st.session_state[CCC_LOCK_KEY],
+                on_change=_reconcile_ccc_change,
+                help=PCA_INPUTS_TEXT_NOTES_LOOKUP["help_ccc_rev_share"],
+            )
+            # with ccc_lock_col:
+            st.checkbox(
+                "Lock CCC share",
+                key=CCC_LOCK_KEY,
+                help="Keep this allocation fixed while adjusting the other share.",
+            )
+
+            st.write("")
+            st.write("")
 
             practitioner_percent = int(st.session_state[PRACTITIONER_SHARE_KEY])
             ccc_percent = int(st.session_state[CCC_SHARE_KEY])
@@ -159,23 +165,23 @@ def render_rtm_revenue_percent_allocations() -> tuple[Decimal, Decimal, Decimal]
                 f"{alerta_percent}%",
             )
 
-        with chart_col:
-            figure = PlotlyCollectionShareDonutRenderer().render(
-                CollectionShareDonutViewModel(
-                    practitioner_percent=practitioner_percent,
-                    ccc_percent=ccc_percent,
-                    alerta_family_percent=alerta_percent,
-                )
+    with chart_col:
+        figure = PlotlyCollectionShareDonutRenderer().render(
+            CollectionShareDonutViewModel(
+                practitioner_percent=practitioner_percent,
+                ccc_percent=ccc_percent,
+                alerta_family_percent=alerta_percent,
             )
-            st.plotly_chart(
-                figure,
-                width="stretch",
-                key=SHARE_DONUT_CHART_KEY,
-                config={"displayModeBar": False},
-            )
-
-        return (
-            Decimal(practitioner_percent) / Decimal(100),
-            Decimal(ccc_percent) / Decimal(100),
-            Decimal(alerta_percent) / Decimal(100),
         )
+        st.plotly_chart(
+            figure,
+            width="stretch",
+            key=SHARE_DONUT_CHART_KEY,
+            config={"displayModeBar": False},
+        )
+
+    return (
+        Decimal(practitioner_percent) / Decimal(100),
+        Decimal(ccc_percent) / Decimal(100),
+        Decimal(alerta_percent) / Decimal(100),
+    )

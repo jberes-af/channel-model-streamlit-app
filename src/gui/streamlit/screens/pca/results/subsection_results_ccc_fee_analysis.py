@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/subsection_results_ccc_fee_analysis.py
+# src/gui/streamlit/screens/pca/results/subsection_results_ccc_fee_analysis.py
 
 import streamlit as st
 

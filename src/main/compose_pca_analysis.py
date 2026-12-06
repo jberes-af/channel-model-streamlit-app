@@ -9,6 +9,9 @@ from src.interface_adapters.controllers.pca_analysis_controller import PcaAnalys
 from src.interface_adapters.ports.view_model_sink import ViewModelSink
 from src.interface_adapters.presenters.pca_analysis_presenter import PcaAnalysisPresenter
 from src.interface_adapters.view_models.pca_analysis_view_model import PcaAnalysisViewModel
+from src.main.compose_pca_wage_fee_comparison import (
+    build_pca_wage_fee_comparison_controller,
+)
 
 
 @dataclass(frozen=True)
@@ -24,5 +27,6 @@ def build_pca_analysis_dependencies(
         RunPcaAnalysisUseCase(),
         PcaAnalysisPresenter(output),
         management_code_prices,
+        build_pca_wage_fee_comparison_controller(),
     )
     return PcaAnalysisDependencies(controller=controller)

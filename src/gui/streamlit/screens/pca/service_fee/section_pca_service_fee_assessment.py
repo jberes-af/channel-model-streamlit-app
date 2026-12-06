@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/section_pca_service_fee_assessment.py
+# src/gui/streamlit/screens/pca/service_fee/section_pca_service_fee_assessment.py
 
 import streamlit as st
 
@@ -24,6 +24,9 @@ from src.gui.streamlit.screens.pca.service_fee.section_pca_service_fee_results i
 from src.gui.streamlit.state.session_view_model_holder import (
     SessionViewModelHolder,
 )
+from src.gui.streamlit.screens.pca.utils_pca_format import (
+    format_button_pca_assess_fee
+)
 from src.interface_adapters.controllers.pca_service_fee_controller import (
     PcaServiceFeeController,
 )
@@ -33,17 +36,17 @@ from src.interface_adapters.view_models.pca_service_fee_view_model import (
 
 
 def render_pca_service_fee_assessment(
-    controller: PcaServiceFeeController,
-    view_model_holder: SessionViewModelHolder[PcaServiceFeeViewModel],
-    source_response: PcaAnalysisResponse | None,
-    source_request: PcaAnalysisRequest | None,
-    current_request: PcaAnalysisRequest | None,
-    source_simulation_id: int,
+        controller: PcaServiceFeeController,
+        view_model_holder: SessionViewModelHolder[PcaServiceFeeViewModel],
+        source_response: PcaAnalysisResponse | None,
+        source_request: PcaAnalysisRequest | None,
+        current_request: PcaAnalysisRequest | None,
+        source_simulation_id: int,
 ) -> None:
     with st.expander(
-        "PCA service-fee assessment",
-        expanded=False,
-        key=PCA_SERVICE_FEE_SECTION_EXPANDER_KEY,
+            "PCA service-fee assessment",
+            expanded=False,
+            key=PCA_SERVICE_FEE_SECTION_EXPANDER_KEY,
     ):
         _render_pca_service_fee_assessment_contents(
             controller,
@@ -56,12 +59,12 @@ def render_pca_service_fee_assessment(
 
 
 def _render_pca_service_fee_assessment_contents(
-    controller: PcaServiceFeeController,
-    view_model_holder: SessionViewModelHolder[PcaServiceFeeViewModel],
-    source_response: PcaAnalysisResponse | None,
-    source_request: PcaAnalysisRequest | None,
-    current_request: PcaAnalysisRequest | None,
-    source_simulation_id: int,
+        controller: PcaServiceFeeController,
+        view_model_holder: SessionViewModelHolder[PcaServiceFeeViewModel],
+        source_response: PcaAnalysisResponse | None,
+        source_request: PcaAnalysisRequest | None,
+        current_request: PcaAnalysisRequest | None,
+        source_simulation_id: int,
 ) -> None:
     source_fee = (
         source_response.bundled_fee_per_patient_month
@@ -92,8 +95,10 @@ def _render_pca_service_fee_assessment_contents(
             f"{source_response.valid_trial_count} valid trials."
         )
 
+    format_button_pca_assess_fee()
+
     clicked = st.button(
-        "Assess fee",
+        "Assess Fee",
         type="primary",
         disabled=prepared_request is None or bool(errors),
         key=PCA_SERVICE_FEE_ASSESS_BUTTON_KEY,
@@ -112,17 +117,17 @@ def _render_pca_service_fee_assessment_contents(
     )
     saved_source_id = st.session_state.get(PCA_SERVICE_FEE_LAST_SOURCE_ID_KEY)
     workload_stale = (
-        source_request is None
-        or current_request is None
-        or current_request != source_request
+            source_request is None
+            or current_request is None
+            or current_request != source_request
     )
     assessment_stale = (
-        saved_request is not None
-        and (
-            prepared_request != saved_request
-            or saved_source_id != source_simulation_id
-            or workload_stale
-        )
+            saved_request is not None
+            and (
+                    prepared_request != saved_request
+                    or saved_source_id != source_simulation_id
+                    or workload_stale
+            )
     )
     if workload_stale and source_response is not None:
         st.warning(

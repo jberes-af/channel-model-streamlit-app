@@ -15,9 +15,9 @@ from src.gui.streamlit.screens.pca.results.subsection_results_rtm_activity impor
 from src.gui.streamlit.screens.pca.results.subsection_results_collections_sharing import (
     render_rtm_collections_sharing
 )
-from src.gui.streamlit.screens.pca.results.subsection_results_ccc_fee_analysis import (
-    render_ccc_fee_analysis
-)
+# from src.gui.streamlit.screens.pca.results.subsection_results_ccc_fee_analysis import (
+    # render_ccc_fee_analysis
+# )
 from src.gui.streamlit.screens.pca.service_fee.section_pca_ccc_fee_funding import (
     render_ccc_fee_funding_analysis,
 )
@@ -25,6 +25,9 @@ from src.gui.streamlit.screens.pca.section_pca_patient_sessions import (
     render_patient_sessions_section,
 )
 from src.gui.streamlit.screens.pca.results.subsection_results_simulation_status import render_results_simulation_status
+from src.gui.streamlit.screens.pca.results.subsection_results_pca_wages_fee import (
+    render_pca_wages_fee_section,
+)
 
 from src.interface_adapters.view_models.pca_analysis_view_model import (
     PcaAnalysisViewModel,
@@ -57,8 +60,14 @@ def render_results_section(
         result=view_model.response,
     )
 
-    render_ccc_fee_analysis(
-        result=view_model.response,
+    # render_ccc_fee_analysis(
+    # result=view_model.response,
+    # )
+
+    render_ccc_fee_funding_analysis(
+        view_model.ccc_fee_funding
     )
 
-    render_ccc_fee_funding_analysis(view_model.ccc_fee_funding)
+    render_pca_wages_fee_section(
+        view_model.wage_fee_comparison
+    )

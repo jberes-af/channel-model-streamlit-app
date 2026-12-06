@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/subsection_results_simulation_status.py
+# src/gui/streamlit/screens/pca/results/subsection_results_simulation_status.py
 
 import streamlit as st
 

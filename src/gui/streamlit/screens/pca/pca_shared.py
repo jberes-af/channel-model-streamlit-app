@@ -63,6 +63,16 @@ PCA_INPUTS_TEXT_NOTES_LOOKUP: Mapping[str, str] = MappingProxyType({
     "help_ccc_rev_share": "Provisional 25% assumption because no deliberate CCC-share default is configured elsewhere.",
     "aleta_error_rev_share": "Practitioner and CCC shares cannot exceed 100% combined.",
 
+    "pca_availability_paid_hours": "PCA compensation uses all paid hours, including "
+                                   "coordination and other activities.",
+    "pca_availability_weeks": "A modeled-month time-budget convention, ot a multi-month "
+                              "projection. Use one convention consistently.",
+    "pca_availability_productivity": "The remaining allowance includes activities outside "
+                                     "modeled productive work.",
+    "pca_availability_coordination": "Uses the same paid-time denominator as productivity. "
+                                     "Coordination reduces patient-session "
+                                     "capacity and is non-qualifying for RTM Management minutes.",
+
 })
 
 

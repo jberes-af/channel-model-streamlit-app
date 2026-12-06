@@ -23,6 +23,7 @@ class PcaAnalysisRequest:
     random_seed: int
     simulation_trials: int
     bundled_fee_per_patient_month: Decimal
+    pca_hourly_wage: Decimal
     practitioner_collection_share: Decimal
     ccc_collection_share: Decimal
     qualifying_management_time_share: Decimal

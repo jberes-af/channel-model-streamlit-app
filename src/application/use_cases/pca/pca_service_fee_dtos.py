@@ -23,6 +23,7 @@ class PcaServiceFeeTrialSource:
     paid_pca_hours: Decimal
     expected_management_collections: Decimal
     practitioner_share: Decimal
+    zero_workload_admitted_patients: int
 
 
 @dataclass(frozen=True)

@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/subsection_results_session_durations.py
+# src/gui/streamlit/screens/pca/results/subsection_results_session_durations.py
 
 import streamlit as st
 

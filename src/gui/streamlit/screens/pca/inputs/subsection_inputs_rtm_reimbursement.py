@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/subsection_inputs_rtm_reimbursement.py
+# src/gui/streamlit/screens/pca/inputs/subsection_inputs_rtm_reimbursement.py
 
 from collections.abc import Mapping
 from decimal import Decimal
@@ -37,18 +37,18 @@ def render_rtm_reimbursement_assumptions(
         with col13:
             qualifying_share = to_decimal_type(
                 st.slider(
-                    "Session time qualifying for management (%)",
+                    "Session Time Qualifying for Management (%)",
                     0,
                     100,
-                    50,
+                    95,
                     key="pca_qualifying_share_pct",
                     help=
-                    "Provisional 50% assumption. Fractional qualifying minutes are "
+                    "Provisional 95% assumption. Fractional qualifying minutes are "
                     "rounded down before monthly code selection.",
                 )) / Decimal(100)
             management_eligibility = to_decimal_type(
                 st.slider(
-                    "Management-service eligibility (%)",
+                    "Management-service Eligibility (%)",
                     0,
                     100,
                     100,
@@ -58,10 +58,10 @@ def render_rtm_reimbursement_assumptions(
                 )) / Decimal(100)
             live_eligibility = to_decimal_type(
                 st.slider(
-                    "Qualifying interaction eligibility (%)",
+                    "Qualifying Interaction Eligibility (%)",
                     0,
                     100,
-                    85,
+                    95,
                     key="pca_live_eligibility_pct",
                     help=
                     "Provisional assumption consistent with the existing Partnership Model.",

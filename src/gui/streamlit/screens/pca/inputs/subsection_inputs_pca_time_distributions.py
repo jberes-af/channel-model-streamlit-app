@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/subsection_inputs_pca_time_distributions.py
+# src/gui/streamlit/screens/pca/inputs/subsection_inputs_pca_time_distributions.py
 
 from collections.abc import Mapping
 from decimal import Decimal

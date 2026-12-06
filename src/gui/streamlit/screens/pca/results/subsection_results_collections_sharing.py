@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/subsection_results_collections_sharing.py
+# src/gui/streamlit/screens/pca/results/subsection_results_collections_sharing.py
 
 import streamlit as st
 
@@ -19,7 +19,7 @@ from src.gui.streamlit.screens.pca.utils_pca_format import (
 
 def _lookup_activity_metrics(
         rows: list[dict[str, str | int]],
-) -> tuple[str, str, str]:
+) -> tuple[str, str, str, str]:
     practitioner_mean: str = extract_metric_value(
         rows=rows,
         metric_name="Practitioner receipts",
@@ -40,30 +40,45 @@ def _lookup_activity_metrics(
         key_name="Measure",
     )
 
-    return practitioner_mean, ccc_mean, af_mean
+    net_total: str = extract_metric_value(
+        rows=rows,
+        metric_name="Expected RTM management collections",
+        metric_value_label="Mean",
+        # key_name="Measure",
+    )
+
+    return practitioner_mean, ccc_mean, af_mean, net_total
 
 
 def _render_collections_metrics(
         practitioner: str,
         ccc: str,
         af: str,
+        total_net_collected: str,
 ):
     cpt_cols = st.columns(4)
     cpt_cols[0].metric(
+        "Net Collected",
+        format_metric_value(
+            total_net_collected,
+            decimal_places=2,
+        ),
+    )
+    cpt_cols[1].metric(
         "Practitioner Share",
         format_metric_value(
             practitioner,
             decimal_places=2,
         ),
     )
-    cpt_cols[1].metric(
+    cpt_cols[2].metric(
         "CCC Share",
         format_metric_value(
             ccc,
             decimal_places=2,
         ),
     )
-    cpt_cols[2].metric(
+    cpt_cols[3].metric(
         "Alerta Family Share",
         format_metric_value(
             af,
@@ -81,7 +96,7 @@ def render_rtm_collections_sharing(
         money_fields=set(REIMBURSEMENT_METRICS),
     ))
 
-    metrics_results: tuple[str, str, str] = _lookup_activity_metrics(
+    metrics_results: tuple[str, str, str, str] = _lookup_activity_metrics(
         rows=rows,
     )
 
@@ -99,6 +114,7 @@ def render_rtm_collections_sharing(
             practitioner=metrics_results[0],
             ccc=metrics_results[1],
             af=metrics_results[2],
+            total_net_collected=metrics_results[3],
         )
 
         st.write("")

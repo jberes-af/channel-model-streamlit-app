@@ -1,0 +1,240 @@
+# src/gui/streamlit/screens/pca/results/subsection_results_pca_wages_fee.py
+
+from decimal import Decimal
+
+import streamlit as st
+
+from src.gui.streamlit.screens.pca.results.pca_wage_fee_csv import (
+    pca_wage_fee_csv
+)
+from src.gui.streamlit.screens.pca.utils_pca_format import (
+    _format_expander_pca_wage_fee_section,
+)
+from src.infrastructure.visualization.plotly.pca_wage_fee_comparison_renderer import (
+    render_pca_wage_fee_comparison, )
+from src.interface_adapters.view_models.pca_wage_fee_view_model import (
+    PcaWageFeeComparisonViewModel,
+)
+
+
+def _money(value: Decimal | None) -> str:
+    return "Unavailable" if value is None else f"${value:,.2f}"
+
+
+def _mean(view_model: PcaWageFeeComparisonViewModel,
+          metric: str) -> Decimal | None:
+    summary = view_model.response.summaries.get(metric)
+    return summary.mean if summary is not None else None
+
+
+def render_pca_wages_fee_section(
+        view_model: PcaWageFeeComparisonViewModel,
+) -> None:
+    response = view_model.response
+
+    _format_expander_pca_wage_fee_section()
+
+    with st.expander(
+            "PCA wages, CCC fee, and available collections",
+            expanded=False,
+            key="pca_wage_fee_section_expander"
+    ):
+
+        # st.subheader("PCA wages, CCC fee, and available collections")
+        st.caption(
+            f"Source simulation {response.source_simulation_id} · seed {response.random_seed} · "
+            f"{response.valid_trial_count} valid trials · "
+            f"{response.incomplete_trial_count} incomplete trials. "
+            "Patient denominator: patients admitted in each trial.")
+        if response.zero_patient_trial_count or response.zero_workload_admitted_patient_total:
+            st.caption(
+                f"Zero-patient trials: {response.zero_patient_trial_count}; "
+                f"zero-workload admitted patients across trials: "
+                f"{response.zero_workload_admitted_patient_total}. "
+                "Patient-based ratios are unavailable for zero-patient trials."
+            )
+        zero_hour_trials = response.undefined_denominator_counts.get(
+            "paid_hour", 0)
+        if zero_hour_trials:
+            st.caption(
+                f"Paid-hour ratios are unavailable in {zero_hour_trials} valid trial(s) with zero paid hours."
+            )
+        if response.valid_trial_count == 0:
+            st.info(
+                "No valid simulation trial is available for this comparison."
+            )
+
+        st.caption(
+            "Wage-only comparison. Amounts remaining after wages must cover CCC’s other service costs and profit."
+        )
+        cards = st.columns(3)
+        cards[0].metric(
+            "Mean PCA wage cost per patient-month",
+            _money(_mean(view_model, "wage_cost_per_patient")),
+        )
+        cards[1].metric(
+            "Proposed CCC fee per patient-month",
+            _money(response.proposed_fee),
+        )
+        difference = _mean(view_model, "fee_minus_wage_cost_per_patient")
+        cards[2].metric(
+            "Mean fee remaining after wages per patient-month",
+            _money(difference),
+        )
+
+        table_rows = []
+        for key, label in (
+                ("wage_expense", "PCA wage expense"),
+                ("proposed_fee_receipts", "CCC receipts at proposed fee"),
+                ("ccc_receipts_per_paid_hour",
+                 "CCC receipts per paid PCA hour"),
+                ("receipts_after_wages", "Receipts remaining after PCA wages"),
+        ):
+            summary = response.summaries.get(key)
+            table_rows.append({
+                "Monthly measure":
+                    label,
+                "Mean":
+                    _money(summary.mean if summary else None),
+                "Simulation P10":
+                    _money(summary.p10 if summary else None),
+                "Simulation P90":
+                    _money(summary.p90 if summary else None),
+            })
+        st.dataframe(table_rows, hide_index=True, width="stretch")
+
+        st.caption(
+            "One PCA-month; RTM management collections only. Other CCC and Alerta costs are outside this analysis."
+        )
+        pool = _mean(view_model, "pool_per_patient")
+        residual = _mean(view_model,
+                         "collections_remaining_after_fee_per_patient")
+        funding_cards = st.columns(3)
+        funding_cards[0].metric(
+            "Mean post-practitioner management collections per patient-month",
+            _money(pool),
+        )
+        funding_cards[1].metric(
+            "Proposed CCC fee per patient-month",
+            _money(response.proposed_fee),
+        )
+        residual_label = (
+            "Mean funding shortfall after CCC fee per patient-month"
+            if residual is not None and residual < 0 else
+            "Mean collections remaining after CCC fee per patient-month, before AF costs"
+        )
+        funding_cards[2].metric(
+            residual_label,
+            _money(
+                abs(residual)
+                if residual is not None and residual < 0 else residual),
+        )
+        if response.collection_fee_coverage_fraction is None:
+            st.caption(
+                "Fee coverage is unavailable because no valid trial had admitted patients."
+            )
+        else:
+            percent = response.collection_fee_coverage_fraction * Decimal(
+                100)
+            st.caption(
+                f"The full proposed fee was covered by the post-practitioner pool in "
+                f"{response.collection_fee_covered_trial_count} of "
+                f"{response.collection_fee_coverage_eligible_trial_count} positive-patient "
+                f"valid trials ({percent:.1f}%). Zero-pool trials are included."
+            )
+
+        chart = render_pca_wage_fee_comparison(view_model)
+        st.plotly_chart(
+            chart,
+            key="pca_wage_fee_comparison_chart",
+            width="stretch",
+            config={"displayModeBar": False},
+        )
+        st.caption(
+            "P10–P90 describes simulation outcomes under the entered assumptions."
+        )
+
+        with st.expander("Trial details",
+                         expanded=False,
+                         key="pca_wage_fee_details_expander"):
+            summary_rows = []
+            for key, label in (
+                    ("wage_expense", "PCA wage expense"),
+                    ("proposed_fee_receipts", "CCC receipts at proposed fee"),
+                    ("receipts_after_wages", "Receipts remaining after wages"),
+                    ("wage_cost_per_patient",
+                     "PCA wage cost per patient-month"),
+                    ("fee_minus_wage_cost_per_patient",
+                     "Fee less wage cost per patient-month"),
+                    ("post_practitioner_pool",
+                     "Post-practitioner management collections"),
+                    ("pool_per_patient",
+                     "Post-practitioner collections per patient-month"),
+                    ("collections_remaining_after_fee_per_patient",
+                     "Collections remaining after fee per patient-month"),
+            ):
+                summary = response.summaries.get(key)
+                if summary is not None:
+                    summary_rows.append({
+                        "Measure":
+                            label,
+                        "Median":
+                            _money(summary.median),
+                        "Minimum":
+                            _money(summary.minimum),
+                        "Maximum":
+                            _money(summary.maximum),
+                        "Eligible trials":
+                            summary.sample_count,
+                    })
+            if summary_rows:
+                st.dataframe(summary_rows,
+                             hide_index=True,
+                             width="stretch", )
+            rows = []
+            for trial in response.trial_comparisons:
+                rows.append({
+                    "Trial ID":
+                        trial.trial_id,
+                    "Patients admitted":
+                        trial.patients_admitted,
+                    "Zero-workload admitted patients":
+                        trial.zero_workload_admitted_patients,
+                    "Paid PCA hours":
+                        str(trial.paid_pca_hours),
+                    "Expected RTM management collections":
+                        _money(trial.expected_management_collections),
+                    "Practitioner share":
+                        f"{trial.practitioner_share:.1%}",
+                    "Assumed PCA hourly wage":
+                        _money(response.wage),
+                    "Proposed fee":
+                        _money(response.proposed_fee),
+                    "Wage expense":
+                        _money(trial.wage_expense),
+                    "Wage cost / patient":
+                        _money(trial.wage_cost_per_patient),
+                    "Fee receipts":
+                        _money(trial.proposed_fee_receipts),
+                    "Fee less wages / patient":
+                        _money(trial.fee_minus_wage_cost_per_patient),
+                    "Post-practitioner pool / patient":
+                        _money(trial.pool_per_patient),
+                    "Collections remaining / patient":
+                        _money(
+                            trial.collections_remaining_after_fee_per_patient),
+                    "Fee covered by pool":
+                        trial.fee_covered_by_post_practitioner_pool,
+                })
+            st.dataframe(
+                rows,
+                hide_index=True,
+                width="stretch",
+            )
+            st.download_button(
+                "Download trial comparison CSV",
+                data=pca_wage_fee_csv(response),
+                file_name="pca_wage_fee_comparison.csv",
+                mime="text/csv",
+                key="pca_wage_fee_csv_download",
+            )

@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/subsection_inputs_simulation.py
+# src/gui/streamlit/screens/pca/inputs/subsection_inputs_simulation.py
 
 from decimal import Decimal
 
@@ -12,7 +12,7 @@ from src.gui.streamlit.screens.pca.utils_pca_format import (
 )
 
 
-def render_simulation_inputs() -> tuple[int, int, Decimal]:
+def render_simulation_inputs() -> tuple[int, int, Decimal, Decimal]:
     _format_expander_pca_simulation()
 
     with st.expander(
@@ -25,7 +25,7 @@ def render_simulation_inputs() -> tuple[int, int, Decimal]:
         with col:
             random_seed = int(
                 st.number_input(
-                    "Random seed",
+                    "Random Seed",
                     min_value=0,
                     max_value=2_147_483_647,
                     value=2026,
@@ -36,7 +36,7 @@ def render_simulation_inputs() -> tuple[int, int, Decimal]:
                 ))
             simulation_trials = int(
                 st.number_input(
-                    "Simulation trials",
+                    "Simulation Trials",
                     min_value=1,
                     max_value=5000,
                     value=500,
@@ -45,16 +45,26 @@ def render_simulation_inputs() -> tuple[int, int, Decimal]:
                     help="Summaries are empirical simulation percentiles, "
                          "not confidence intervals.",
                 ))
-            fee = to_decimal_type(
-                st.number_input(
-                    "CCC proposed fee per active patient-month ($)",
-                    min_value=0.0,
-                    value=50.0,
-                    step=0.01,
-                    key="pca_ccc_fee",
-                    help=
-                    "Compared as an alternative to percentage-based CCC receipts; "
-                    "the two structures are not added together.",
-                ))
+            # fee_col, wage_col = st.columns(2)
+            # with fee_col:
+            fee = to_decimal_type(st.number_input(
+                "CCC Fee per Active Patient-Month ($)",
+                min_value=0.0,
+                value=50.0,
+                step=0.01,
+                key="pca_ccc_fee",
+                help=
+                "Compared as an alternative to percentage-based CCC receipts; "
+                "the two structures are not added together.",
+            ))
+            # with wage_col:
+            pca_hourly_wage = to_decimal_type(st.number_input(
+                "Assumed PCA hourly wage ($)",
+                min_value=0.0,
+                value=30.0,
+                step=0.50,
+                key="pca_hourly_wage",
+                help="User-entered planning assumption, not a verified market wage.",
+            ))
 
-            return random_seed, simulation_trials, fee
+            return random_seed, simulation_trials, fee, pca_hourly_wage

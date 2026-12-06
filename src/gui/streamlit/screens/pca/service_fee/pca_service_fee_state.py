@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/pca_service_fee_state.py
+# src/gui/streamlit/screens/pca/service_fee/pca_service_fee_state.py
 
 PCA_ANALYSIS_RUN_ID_KEY = "pca_analysis_model_successful_run_id"
 PCA_SERVICE_FEE_LAST_REQUEST_KEY = "pca_service_fee_last_successful_request"

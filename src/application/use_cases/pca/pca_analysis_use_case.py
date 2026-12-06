@@ -444,6 +444,7 @@ def _pca_service_fee_trial(
         paid_pca_hours=paid_hours,
         expected_management_collections=outcome.management_collections,
         practitioner_share=request.practitioner_collection_share,
+        zero_workload_admitted_patients=outcome.zero_workload_patients,
     )
 
 
@@ -519,6 +520,7 @@ def validate_request(request: PcaAnalysisRequest) -> None:
         "ccc_collection_share", "qualifying_management_time_share",
         "management_service_eligibility", "qualifying_live_interaction_eligibility",
         "collection_realization",
+        "pca_hourly_wage",
     )
     for name in decimal_fields:
         value = getattr(request, name)
@@ -528,6 +530,7 @@ def validate_request(request: PcaAnalysisRequest) -> None:
         "weekly_paid_hours", "minimum_minutes_per_session",
         "mode_minutes_per_session", "maximum_minutes_per_session",
         "bundled_fee_per_patient_month",
+        "pca_hourly_wage",
     ):
         if getattr(request, name) < ZERO:
             raise ValueError(f"{name.replace('_', ' ').capitalize()} must be nonnegative")
