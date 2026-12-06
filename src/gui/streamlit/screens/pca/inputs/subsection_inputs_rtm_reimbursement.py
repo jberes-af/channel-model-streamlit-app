@@ -22,13 +22,15 @@ _CAPTION_LOOKUP: Mapping[str, str] = MappingProxyType({
 
 
 def render_rtm_reimbursement_assumptions(
+        title: str,
+
 ) -> tuple[Decimal, Decimal, Decimal, Decimal]:
     # st.subheader("RTM management reimbursement assumptions")
 
     _format_expander_pca_rtm_reimbursement()
 
     with st.expander(
-            "04: RTM Reimbursement Assumptions",
+            label=title,
             expanded=False,
             key="rtm_reimbursement_expander",
     ):

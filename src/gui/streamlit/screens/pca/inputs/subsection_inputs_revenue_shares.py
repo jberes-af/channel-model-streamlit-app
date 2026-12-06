@@ -299,11 +299,11 @@ def _render_rtm_management_minutes_allocations(
     return practitioner_percent, ccc_percent, alerta_percent
 
 
-
 def render_rtm_revenue_percent_allocations(
-        include_device_service_scenario: bool,
+        title: str,
+        include_device_monitoring: bool,
 ) -> tuple[Decimal, Decimal, Decimal, Decimal, Decimal, Decimal]:
-    if include_device_service_scenario:
+    if include_device_monitoring:
         if not st.session_state.get(_DEVICE_ALLOCATION_ACTIVE_KEY, False):
             _restore_device_allocation_draft()
         st.session_state[_DEVICE_ALLOCATION_ACTIVE_KEY] = True
@@ -325,14 +325,14 @@ def render_rtm_revenue_percent_allocations(
         c_share_key=CCC_DEVICE_SHARE_KEY,
         c_lock_key=CCC_DEVICE_LOCK_KEY,
     )
-    if include_device_service_scenario:
+    if include_device_monitoring:
         _save_device_allocation_draft()
     elif not any(saved_key in st.session_state for _, saved_key in _DEVICE_DRAFT_STATE_KEYS):
         _save_device_allocation_draft()
 
     _format_expander_pca_revenue_sharing()
     with st.expander(
-            "03: RTM Collections Allocation",
+        label=title,
             expanded=False,
             key="rtm_allocation_expander",
     ):
@@ -356,7 +356,7 @@ def render_rtm_revenue_percent_allocations(
         st.write("")
 
         st.markdown("##### RTM Device-Service Collections")
-        if include_device_service_scenario:
+        if include_device_monitoring:
             allocations_rtm_device_monitoring: tuple[int, int, int] = (
                 _render_rtm_management_minutes_allocations(
                     p_share_key=PRACTITIONER_DEVICE_SHARE_KEY,

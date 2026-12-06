@@ -85,16 +85,16 @@ def _render_device_eligibility():
     return eligibility
 
 
-def render_device_service_assumptions() -> tuple[
-    bool, tuple[Decimal, Decimal, Decimal], Decimal
-]:
+def render_device_service_assumptions(
+        title: str,
+) -> tuple[bool, tuple[Decimal, Decimal, Decimal], Decimal]:
     weights = EXCLUDED_DEVICE_WEIGHTS
     eligibility = ZERO
 
     _format_expander_pca_device_service_scenario()
 
     with st.expander(
-            "RTM Device Monitoring",
+            label=title,
             expanded=False,
             key=PCA_DEVICE_SERVICE_SCENARIO_EXPANDER,
     ):

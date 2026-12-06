@@ -1,5 +1,5 @@
 # src/gui/streamlit/screens/pca/inputs/subsection_inputs_pca_availability.py
-
+from cProfile import label
 from decimal import Decimal
 
 import streamlit as st
@@ -14,13 +14,15 @@ from src.gui.streamlit.screens.pca.utils_pca_format import (
 )
 
 
-def render_pca_time_availability() -> PcaTimeAvailabilityInputs:
+def render_pca_time_availability(
+        title: str,
+) -> PcaTimeAvailabilityInputs:
     # st.markdown("**PCA Availability**")
 
     _format_expander_pca_availability()
 
     with st.expander(
-            "01: PCA Availability",
+        label=title,
             expanded=False,
             key="pca_time_availability_expander",
     ):

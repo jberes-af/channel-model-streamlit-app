@@ -40,13 +40,14 @@ _CAPTIONS_LOOKUP: Mapping[str, str] = MappingProxyType({
 
 
 def render_distributions(
+        title: str,
 ) -> tuple[DistributionInputs, DistributionInputs]:
     # st.markdown("**PCA Time Allocation**")
 
     _format_expander_pca_distribution()
 
     with st.expander(
-            "02: PCA Time Allocation",
+            label=title,
             expanded=False,
             key="pca_time_distribution_expander",
     ):
@@ -93,7 +94,6 @@ def _render_distribution(
         chart_key: str,
         integer_values: bool,
 ) -> DistributionInputs:
-
     title_slot = st.empty()
 
     # st.markdown(f"**{title}**")

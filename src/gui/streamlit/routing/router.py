@@ -50,13 +50,13 @@ def run_router(
         [
             st.Page(
                 pca_analysis_page.render,
-                title="PCA Analysis Model",
+                title=":material/headset_mic: PCA Analysis Model",
                 url_path="pca-analysis",
                 default=default_page_id == "pca",
             ),
             st.Page(
                 partnership_page.render,
-                title="Partnership Model",
+                title=":material/handshake: Partnership Model",
                 url_path="partnership",
                 default=default_page_id == "partnership",
             ),
@@ -65,6 +65,7 @@ def run_router(
                 title="CCC Business Model",
                 url_path="ccc",
                 default=default_page_id == "ccc",
+                visibility="hidden",
             ),
         ],
         position="sidebar",

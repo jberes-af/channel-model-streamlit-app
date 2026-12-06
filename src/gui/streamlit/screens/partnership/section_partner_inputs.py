@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/partnership/section_partner_assumptions.py
+# src/gui/streamlit/screens/partnership/section_partner_inputs.py
 
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -477,8 +477,8 @@ def _render_ccc_costs() -> CccCostInputs | None:
     return ccc_costs
 
 
-def render_assumptions_section() -> PartnershipAssumptionsFormData:
-    st.subheader(":material/arrow_circle_left: Model Assumptions")
+def render_partner_inputs_section() -> PartnershipAssumptionsFormData:
+    st.subheader(":material/arrow_circle_right: Model Assumptions")
 
     # st.markdown("### Model Assumptions")
 

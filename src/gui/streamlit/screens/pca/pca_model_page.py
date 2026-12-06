@@ -53,7 +53,7 @@ class PcaAnalysisModelPage:
         self.view_model_holder = view_model_holder
 
     def render(self) -> None:
-        st.title("PCA Analysis Model")
+        st.title(":material/headset_mic: PCA Analysis Model")
         st.caption(PCA_MODEL_PAGE_TEXT_NOTES_LOOKUP["pca_model_page_caption_1"])
 
         inputs: PcaAnalysisInputs = render_inputs_section()

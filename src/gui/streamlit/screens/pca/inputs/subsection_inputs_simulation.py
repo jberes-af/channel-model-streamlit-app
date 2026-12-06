@@ -12,11 +12,13 @@ from src.gui.streamlit.screens.pca.utils_pca_format import (
 )
 
 
-def render_simulation_inputs() -> tuple[int, int, Decimal, Decimal]:
+def render_simulation_inputs(
+        title: str,
+) -> tuple[int, int, Decimal, Decimal]:
     _format_expander_pca_simulation()
 
     with st.expander(
-            '05: Simulation Inputs',
+            label=title,
             expanded=False,
             key="simulation_inputs_expander",
     ):
@@ -48,23 +50,23 @@ def render_simulation_inputs() -> tuple[int, int, Decimal, Decimal]:
             # fee_col, wage_col = st.columns(2)
             # with fee_col:
             fee = to_decimal_type(st.number_input(
-                "CCC Fee per Active Patient-Month ($)",
+                "CCC Fee per Patient-Month ($)",
                 min_value=0.0,
                 value=50.0,
                 step=0.01,
                 key="pca_ccc_fee",
                 help=
-                "Compared as an alternative to percentage-based CCC receipts; "
+                "Proposed CCC fee per active patient-month. Compared as an alternative to percentage-based CCC receipts; "
                 "the two structures are not added together.",
             ))
             # with wage_col:
             pca_hourly_wage = to_decimal_type(st.number_input(
-                "Assumed PCA hourly wage ($)",
+                "PCA Hourly Wage ($)",
                 min_value=0.0,
                 value=30.0,
                 step=0.50,
                 key="pca_hourly_wage",
-                help="User-entered planning assumption, not a verified market wage.",
+                help="Assumed value; not a verified market wage.",
             ))
 
             return random_seed, simulation_trials, fee, pca_hourly_wage

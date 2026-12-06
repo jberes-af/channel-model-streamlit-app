@@ -31,21 +31,35 @@ from src.interface_adapters.controllers.pca_analysis_inputs import (
 
 
 def render_inputs_section() -> PcaAnalysisInputs:
-    st.subheader(":material/arrow_circle_left: Inputs")
+    st.subheader(":material/arrow_circle_right: Inputs")
     st.caption(PCA_INPUTS_TEXT_NOTES_LOOKUP["caption_1"])
 
     col1, col2 = st.columns(2, gap="medium")
     # col11, col12, col13, col14 = st.columns(4, gap="medium")
 
     with col1:
-        time_inputs = render_pca_time_availability()
+        # --- PCA AVAILABILITY
 
-        include_device, device_weights, device_eligibility = (
-            render_device_service_assumptions()
+        time_inputs = render_pca_time_availability(
+            title="01: PCA Availability",
+
         )
 
+        # --- DEVICE MONITORING
+
+        include_device, device_weights, device_eligibility = (
+            render_device_service_assumptions(
+                title="03: RTM Device Monitoring",
+            )
+        )
+
+        # --- COLLECTIONS ALLOCATIONS
+
         share_allocations: tuple[Decimal, ...] = (
-            render_rtm_revenue_percent_allocations(include_device)
+            render_rtm_revenue_percent_allocations(
+                title="05: RTM Collections Allocation",
+                include_device_monitoring=include_device,
+            )
         )
         practitioner_minutes_share: Decimal = share_allocations[0]
         ccc_minutes_share: Decimal = share_allocations[1]
@@ -54,23 +68,33 @@ def render_inputs_section() -> PcaAnalysisInputs:
         ccc_device_monitoring_share: Decimal = share_allocations[4]
         alerta_device_monitoring_share: Decimal = share_allocations[5]
 
-        random_seed: int
-        simulation_trials: int
-        fee: Decimal
-        pca_hourly_wage: Decimal
-        random_seed, simulation_trials, fee, pca_hourly_wage = (
-            render_simulation_inputs()
+    with col2:
+        # --- PCA TIME DISTRIBUTION
+
+        count_dist, duration_dist = render_distributions(
+            title="02: PCA Time Allocation",
         )
 
-    with col2:
-        count_dist, duration_dist = render_distributions()
+        # --- REIMBURSEMENT ASSUMPTIONS
 
         management_eligibility: Decimal
         live_eligibility: Decimal
         collection: Decimal
         qualifying_share: Decimal
         qualifying_share, management_eligibility, live_eligibility, collection = (
-            render_rtm_reimbursement_assumptions()
+            render_rtm_reimbursement_assumptions(
+                title="04: RTM Reimbursement Assumptions")
+        )
+
+        # --- SIMULATION
+
+        random_seed: int
+        simulation_trials: int
+        fee: Decimal
+        pca_hourly_wage: Decimal
+        random_seed, simulation_trials, fee, pca_hourly_wage = (
+            render_simulation_inputs(
+                title='06: Simulation Inputs')
         )
 
     st.caption(PCA_INPUTS_TEXT_NOTES_LOOKUP["caption_2"])

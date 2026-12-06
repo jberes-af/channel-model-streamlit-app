@@ -36,7 +36,7 @@ from src.interface_adapters.view_models.pca_analysis_view_model import (
 
 def render_results_section(
         view_model: PcaAnalysisViewModel | None) -> None:
-    st.subheader(":material/arrow_circle_right: Results")
+    st.subheader(":material/arrow_circle_left: Results")
 
     if view_model is None:
         st.info(PCA_RESULTS_TEXT_NOTES_LOOKUP["pca_results_info_1"])

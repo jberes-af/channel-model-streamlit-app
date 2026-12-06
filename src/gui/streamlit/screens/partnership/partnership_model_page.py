@@ -14,9 +14,9 @@ from src.application.use_cases.partnership.calculate_partnership_model_service i
 
 # --- GUI
 
-from src.gui.streamlit.screens.partnership.section_partner_assumptions import (
+from src.gui.streamlit.screens.partnership.section_partner_inputs import (
     PartnershipAssumptionsFormData,
-    render_assumptions_section,
+    render_partner_inputs_section,
 )
 from src.gui.streamlit.screens.partnership.results.section_partner_results import (
     render_results_section,
@@ -49,11 +49,11 @@ class PartnershipModelPage:
         self.view_model_holder = view_model_holder
 
     def render(self) -> None:
-        st.title("Partnership Model")
+        st.title(":material/handshake: Partnership Model")
         st.caption("AF–CCC RTM economic allocation scenario")
 
         assumptions: PartnershipAssumptionsFormData = (
-            render_assumptions_section()
+            render_partner_inputs_section()
         )
 
         request: PartnershipModelRequest | None
