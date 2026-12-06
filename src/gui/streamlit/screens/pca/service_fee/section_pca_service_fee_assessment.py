@@ -9,7 +9,7 @@ from src.application.use_cases.pca.pca_analysis_dtos import (
 from src.application.use_cases.pca.pca_service_fee_dtos import (
     PcaServiceFeeAssessmentRequest,
 )
-from src.gui.streamlit.screens.pca.service_fee.pca_service_fee_state import (
+from src.gui.streamlit.screens.pca.pca_state_keys import (
     PCA_SERVICE_FEE_ASSESS_BUTTON_KEY,
     PCA_SERVICE_FEE_LAST_REQUEST_KEY,
     PCA_SERVICE_FEE_LAST_SOURCE_ID_KEY,

@@ -46,10 +46,12 @@ def render_results_section(
 
     render_rtm_collections_sharing(
         result=view_model.response,
+        device_service=view_model.device_service,
     )
 
     render_patient_rtm_activity(
         result=view_model.response,
+        device_service=view_model.device_service,
     )
 
     render_pca_results_pca_performance(
@@ -65,7 +67,8 @@ def render_results_section(
     # )
 
     render_ccc_fee_funding_analysis(
-        view_model.ccc_fee_funding
+        view_model.ccc_fee_funding,
+        view_model.device_service,
     )
 
     render_pca_wages_fee_section(

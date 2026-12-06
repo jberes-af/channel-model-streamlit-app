@@ -29,6 +29,8 @@ class PcaWageFeeComparisonController:
         request: PcaAnalysisRequest,
         response: PcaAnalysisResponse,
     ) -> PcaWageFeeComparisonViewModel:
+        if response.device_service is None:
+            raise ValueError("Device-service results must be prepared before fee comparison.")
         comparison_request = PcaWageFeeComparisonRequest(
             source_simulation_id=source_simulation_id,
             random_seed=response.random_seed,
@@ -38,5 +40,6 @@ class PcaWageFeeComparisonController:
             pca_hourly_wage=request.pca_hourly_wage,
             proposed_ccc_fee_per_patient_month=request.bundled_fee_per_patient_month,
             trials=response.service_fee_trials,
+            device_trial_results=response.device_service.trials,
         )
         return self._presenter.present(self._use_case.execute(comparison_request))

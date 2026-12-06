@@ -70,9 +70,13 @@ def build_streamlit_app(
     pca_management_code_prices = {
         code: CPT_CODE_PRICES[code] for code in ("98979", "98980", "98981")
     }
+    pca_device_code_prices = {
+        code: CPT_CODE_PRICES[code] for code in ("98985", "98977")
+    }
     pca_dependencies = build_pca_analysis_dependencies(
         pca_holder,
         pca_management_code_prices,
+        pca_device_code_prices,
     )
     pca_page = PcaAnalysisModelPage(
         pca_dependencies.controller,

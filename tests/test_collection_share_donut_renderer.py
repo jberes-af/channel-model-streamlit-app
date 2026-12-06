@@ -29,7 +29,7 @@ def test_renderer_preserves_partner_order_and_exact_percentage_points(shares):
     ]
     assert list(figure.data[0].values) == list(shares)
     assert figure.data[0].sort is False
-    assert figure.data[0].hole == 0.55
+    assert figure.data[0].hole == 0.40
     assert figure.data[0].showlegend is True
     assert figure.data[0].hovertemplate == (
         "<b>%{label}</b><br>%{value:.0f}%<extra></extra>"

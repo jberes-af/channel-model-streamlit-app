@@ -111,7 +111,7 @@ class PlotlyCccFeeFundingRenderer:
             legend={"orientation": "h", "y": -0.2},
         )
         figure.update_xaxes(
-            title="CCC allocation of post-practitioner collections (%)",
+            title="CCC allocation of post-practitioner RTM management collections (%)",
             range=[0, 100],
             ticksuffix="%",
             dtick=10,

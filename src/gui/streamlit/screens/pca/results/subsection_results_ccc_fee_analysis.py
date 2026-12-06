@@ -20,14 +20,14 @@ def _render_first_part(
 ):
     st.write({
         "Practitioner share":
-            f"{result.practitioner_collection_share:.1%}",
+            f"{result.practitioner_minutes_collection_share:.1%}",
         "CCC share":
-            f"{result.ccc_collection_share:.1%}",
+            f"{result.ccc_minutes_collection_share:.1%}",
         "Alerta share (remainder)":
             f"{result.alerta_collection_share:.1%}",
         "Share total":
-            f"{result.practitioner_collection_share
-               + result.ccc_collection_share
+            f"{result.practitioner_minutes_collection_share
+               + result.ccc_minutes_collection_share
                + result.alerta_collection_share:.1%}",
         "CCC fee benchmark":
             f"${result.bundled_fee_per_patient_month:,.2f} "

@@ -9,20 +9,27 @@ from src.interface_adapters.view_models.pca_analysis_view_model import PcaAnalys
 from src.interface_adapters.view_models.pca_wage_fee_view_model import (
     PcaWageFeeComparisonViewModel,
 )
+from src.interface_adapters.presenters.pca_device_service_presenter import (
+    PcaDeviceServicePresenter,
+)
 
 
 class PcaAnalysisPresenter:
     def __init__(self, output: ViewModelSink[PcaAnalysisViewModel]) -> None:
         self._output = output
         self._ccc_fee_funding_presenter = PcaCccFeeFundingPresenter()
+        self._device_service_presenter = PcaDeviceServicePresenter()
 
     def present(
         self,
         response: PcaAnalysisResponse,
         wage_fee_comparison: PcaWageFeeComparisonViewModel,
     ) -> None:
+        if response.device_service is None:
+            raise ValueError("Device-service scenario results are missing.")
         self._output.set(PcaAnalysisViewModel(
             response=response,
             ccc_fee_funding=self._ccc_fee_funding_presenter.present(response),
             wage_fee_comparison=wage_fee_comparison,
+            device_service=self._device_service_presenter.present(response.device_service),
         ))

@@ -27,8 +27,15 @@ class PcaAnalysisInputs:
     simulation_trials: int
     bundled_fee_per_patient_month: Decimal
     pca_hourly_wage: Decimal
-    practitioner_collection_share: Decimal
-    ccc_collection_share: Decimal
+    practitioner_minutes_collection_share: Decimal
+    ccc_minutes_collection_share: Decimal
+
+    practitioner_device_collection_share: Decimal
+    ccc_device_collection_share: Decimal
+    include_device_service_scenario: bool
+    device_day_band_weights: tuple[Decimal, Decimal, Decimal]
+    device_service_eligibility: Decimal
+
     qualifying_management_time_share: Decimal
     management_service_eligibility: Decimal
     qualifying_live_interaction_eligibility: Decimal

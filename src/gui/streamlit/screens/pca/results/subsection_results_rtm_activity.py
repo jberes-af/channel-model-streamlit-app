@@ -15,6 +15,12 @@ from src.gui.streamlit.screens.pca.pca_shared import (
 from src.gui.streamlit.screens.pca.utils_pca_format import (
     _format_expander_pca_results_rtm_activity
 )
+from src.gui.streamlit.screens.pca.results.subsection_results_device_service import (
+    render_device_service_contributions,
+)
+from src.interface_adapters.view_models.pca_device_service_view_model import (
+    PcaDeviceServiceViewModel,
+)
 
 # ⚠️ NEED TO FIX THIS: NOT CLEAN ARCHITECTURE:
 from src.infrastructure.config.app_config import (
@@ -107,6 +113,7 @@ def _build_table(
 
 def render_patient_rtm_activity(
         result: PcaAnalysisResponse,
+        device_service: PcaDeviceServiceViewModel,
 ):
     code_rows: list[dict[str, str | int]] = _build_table(result)
 
@@ -137,11 +144,4 @@ def render_patient_rtm_activity(
         st.write("")
         st.write("")
 
-        st.markdown("**Detailed Results")
-
-        if code_rows:
-            st.dataframe(
-                code_rows,
-                hide_index=True,
-                width="stretch",
-            )
+        render_device_service_contributions(device_service)

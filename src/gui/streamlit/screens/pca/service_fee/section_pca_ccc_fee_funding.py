@@ -12,6 +12,9 @@ from src.infrastructure.visualization.plotly.ccc_fee_funding_renderer import (
 from src.interface_adapters.view_models.pca_ccc_fee_funding_view_model import (
     PcaCccFeeFundingViewModel,
 )
+from src.interface_adapters.view_models.pca_device_service_view_model import (
+    PcaDeviceServiceViewModel,
+)
 
 
 def _money(value) -> str:
@@ -157,7 +160,7 @@ def _render_section_chart(
 
     else:
 
-        st.markdown("**CCC Fee Funding**")
+        st.markdown("**Management-only CCC fee funding curve**")
 
         figure = PlotlyCccFeeFundingRenderer().render(vm_chart)
         st.plotly_chart(
@@ -167,7 +170,8 @@ def _render_section_chart(
             config={"displayModeBar": False},
         )
         st.caption(
-            "Fee is funded from post-practitioner collections.  "
+            "This chart varies CCC's allocation of management-only collections "
+            "after the management practitioner share; device allocations are separate. "
             "The shaded band shows P10–P90 simulation percentiles, not a "
             "confidence interval. The median line intersection with the "
             "fee is distinct from the median of trial-level required allocations."
@@ -184,16 +188,21 @@ def _render_section_chart(
 
 def render_ccc_fee_funding_analysis(
         view_model: PcaCccFeeFundingViewModel,
+        device_service: PcaDeviceServiceViewModel,
 ) -> None:
     result = view_model.analysis
 
     _format_expander_pca_ccc_fee_funding()
 
     with st.expander(
-            "CCC fee funding analysis",
+            "CCC fee funding analysis — management-only chart and combined pool",
             expanded=False,
             key="pca_ccc_fee_funding_analysis_expander",
     ):
+        _render_component_pool_comparison(
+            view_model.analysis,
+            device_service,
+        )
         col1, col2, col3 = st.columns(
             [1, 2, 1],
             gap="large",
@@ -210,3 +219,37 @@ def render_ccc_fee_funding_analysis(
 
         with col3:
             _render_section_basis(view_model.analysis)
+
+
+def _render_component_pool_comparison(result, device_service) -> None:
+    summaries = device_service.response.summaries
+    device_pool = summaries.get("device_post_practitioner_pool_per_patient")
+    combined_pool = summaries.get("combined_post_practitioner_pool_per_patient")
+    management_pool = result.available_pool_per_patient_summary
+    management_mean = management_pool.mean if management_pool is not None else None
+    device_mean = device_pool.mean if device_pool is not None else None
+    combined_mean = combined_pool.mean if combined_pool is not None else None
+    remainder = (
+        combined_mean - result.fee_per_patient_month
+        if combined_mean is not None else None
+    )
+    columns = st.columns(5)
+    columns[0].metric("Mean management pool / admitted patient", _money(management_mean) if management_mean is not None else "Unavailable")
+    columns[1].metric("Mean device pool / admitted patient", _money(device_mean) if device_mean is not None else "Unavailable")
+    columns[2].metric("Mean combined pool / admitted patient", _money(combined_mean) if combined_mean is not None else "Unavailable")
+    columns[3].metric("Configured fixed fee / patient", _money(result.fee_per_patient_month))
+    if remainder is None:
+        label, value = "Combined pool less fee", "Unavailable"
+    elif remainder < 0:
+        label, value = "Combined-pool funding shortfall / patient", _money(abs(remainder))
+    else:
+        label, value = "Combined pool remaining after fee / patient", _money(remainder)
+    columns[4].metric(label, value)
+    if not device_service.response.include_device_service_scenario:
+        st.caption("Device-service scenario excluded; combined pool equals management-only pool.")
+    else:
+        st.caption(
+            "Pools are shown after the component-specific practitioner share. "
+            "The $50 fixed fee is compared with the combined pool as an alternative "
+            "to CCC percentage allocations; percentage receipts are not deducted again."
+        )

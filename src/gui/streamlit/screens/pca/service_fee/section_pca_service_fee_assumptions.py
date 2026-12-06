@@ -7,7 +7,7 @@ import streamlit as st
 from src.interface_adapters.controllers.pca_service_fee_inputs import (
     PcaServiceFeeAssumptions,
 )
-from src.gui.streamlit.screens.pca.service_fee.pca_service_fee_state import (
+from src.gui.streamlit.screens.pca.pca_state_keys import (
     PCA_SERVICE_FEE_AF_CONTRIBUTION_ENABLED_KEY,
     PCA_SERVICE_FEE_AF_CONTRIBUTION_WIDGET_KEY,
     PCA_SERVICE_FEE_AF_COST_ENABLED_KEY,

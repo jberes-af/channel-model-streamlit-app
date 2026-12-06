@@ -18,7 +18,7 @@ class PcaWageFeeComparisonPresenter:
         for key, label in (
             ("wage_cost_per_patient", "Mean PCA wage cost"),
             ("proposed_fee_per_patient", "Proposed CCC fee"),
-            ("pool_per_patient", "Post-practitioner collections"),
+            ("combined_pool_per_patient", "Combined post-practitioner collections"),
         ):
             values = summary.get(key)
             if values is not None:

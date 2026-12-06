@@ -1,6 +1,8 @@
 # tests/test_pca_wage_fee_comparison.py
 
 from decimal import Decimal as D
+from csv import DictReader
+from io import StringIO
 
 import pytest
 
@@ -9,7 +11,15 @@ from src.application.use_cases.pca.compare_pca_wage_and_fee_use_case import (
 )
 from src.application.use_cases.pca.pca_service_fee_dtos import PcaServiceFeeTrialSource
 from src.application.use_cases.pca.pca_wage_fee_dtos import PcaWageFeeComparisonRequest
+from src.application.use_cases.pca.pca_device_service_dtos import (
+    PcaDeviceServiceRequest,
+    PcaManagementTrialSummary,
+)
+from src.application.use_cases.pca.model_pca_device_service_scenario import (
+    ModelPcaDeviceServiceScenario,
+)
 from src.interface_adapters.controllers.pca_analysis_controller import PcaAnalysisController
+from src.gui.streamlit.screens.pca.results.pca_wage_fee_csv import pca_wage_fee_csv
 
 
 def trial(
@@ -41,7 +51,32 @@ def request(*trials: PcaServiceFeeTrialSource, incomplete: int = 0, fee: str = "
         pca_hourly_wage=D(30),
         proposed_ccc_fee_per_patient_month=D(fee),
         trials=tuple(trials),
+        device_trial_results=tuple(_device_trial(item) for item in trials),
     )
+
+
+def _device_trial(source):
+    management = PcaManagementTrialSummary(
+        trial_id=source.trial_id,
+        patients_admitted=source.patients_admitted,
+        code_units={code: D(0) for code in ("98979", "98980", "98981")},
+        code_reference_amounts={code: D(0) for code in ("98979", "98980", "98981")},
+        reference_amount=D(0),
+        expected_collections=source.expected_management_collections,
+    )
+    return ModelPcaDeviceServiceScenario().execute(PcaDeviceServiceRequest(
+        include_device_service_scenario=False,
+        device_day_band_weights=(D(0), D(0), D(0)),
+        device_service_eligibility=D(0),
+        collection_realization=D(1),
+        practitioner_device_collection_share=D(0),
+        ccc_device_collection_share=D(0),
+        practitioner_management_collection_share=source.practitioner_share,
+        ccc_management_collection_share=D(0),
+        management_collection_factor=D(1),
+        code_prices={"98985": D(0), "98977": D(0)},
+        management_trials=(management,),
+    )).trials[0]
 
 
 def test_fixed_example_and_dollar_precision():
@@ -68,8 +103,27 @@ def test_trial_patient_ratios_and_post_practitioner_shortfall_are_individual():
     assert first.pool_per_patient == D("13.99")
     assert first.collections_remaining_after_fee_per_patient == D("-36.01")
     assert first.fee_covered_by_post_practitioner_pool is False
+    assert first.device_expected_collections == 0
+    assert first.combined_expected_collections == (
+        first.expected_management_collections + first.device_expected_collections
+    )
+    assert first.combined_practitioner_receipts == (
+        first.management_practitioner_receipts + first.device_practitioner_receipts
+    )
     assert result.summaries["pool_per_patient"].sample_count == 2
     assert result.zero_patient_trial_count == 0
+
+
+def test_trial_csv_keeps_management_device_and_combined_receipts_distinct():
+    response = ComparePcaWageAndFeeUseCase().execute(
+        request(trial(1, patients=10, collections="1000"))
+    )
+    row = next(DictReader(StringIO(pca_wage_fee_csv(response))))
+    assert D(row["expected_management_collections"]) == D(1000)
+    assert D(row["device_expected_collections"]) == 0
+    assert D(row["combined_expected_collections"]) == D(1000)
+    assert D(row["combined_practitioner_receipts"]) == D(500)
+    assert D(row["combined_ccc_receipts"]) == D(0)
 
 
 def test_zero_denominators_and_incomplete_trials_are_reported():
@@ -122,7 +176,7 @@ def test_failed_comparison_does_not_publish_a_new_simulation_response():
             return simulated_response
 
     class Comparison:
-        def compare(self, **_kwargs):
+        def calculate(self, *_args):
             raise ValueError("comparison rejected")
 
     class Presenter:
@@ -134,8 +188,12 @@ def test_failed_comparison_does_not_publish_a_new_simulation_response():
 
     simulation = Simulation()
     presenter = Presenter()
+    class DeviceController:
+        def calculate(self, *_args):
+            raise ValueError("comparison rejected")
+
     controller = PcaAnalysisController(
-        simulation, presenter, {}, Comparison()
+        simulation, presenter, {}, {}, DeviceController(), Comparison()
     )
     with pytest.raises(ValueError, match="comparison rejected"):
         controller.calculate(object(), 5)

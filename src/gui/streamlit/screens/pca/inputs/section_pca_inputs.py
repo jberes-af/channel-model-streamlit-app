@@ -19,6 +19,9 @@ from src.gui.streamlit.screens.pca.inputs.subsection_inputs_simulation import (
 from src.gui.streamlit.screens.pca.inputs.subsection_inputs_revenue_shares import (
     render_rtm_revenue_percent_allocations
 )
+from src.gui.streamlit.screens.pca.inputs.subsection_inputs_device_service import (
+    render_device_service_assumptions,
+)
 from src.gui.streamlit.screens.pca.inputs.subsection_inputs_rtm_reimbursement import (
     render_rtm_reimbursement_assumptions
 )
@@ -37,12 +40,19 @@ def render_inputs_section() -> PcaAnalysisInputs:
     with col1:
         time_inputs = render_pca_time_availability()
 
-        practitioner_share: Decimal
-        ccc_share: Decimal
-        alerta_share: Decimal
-        practitioner_share, ccc_share, alerta_share = (
-            render_rtm_revenue_percent_allocations()
+        include_device, device_weights, device_eligibility = (
+            render_device_service_assumptions()
         )
+
+        share_allocations: tuple[Decimal, ...] = (
+            render_rtm_revenue_percent_allocations(include_device)
+        )
+        practitioner_minutes_share: Decimal = share_allocations[0]
+        ccc_minutes_share: Decimal = share_allocations[1]
+        alerta_minutes_share: Decimal = share_allocations[2]
+        practitioner_device_monitoring_share: Decimal = share_allocations[3]
+        ccc_device_monitoring_share: Decimal = share_allocations[4]
+        alerta_device_monitoring_share: Decimal = share_allocations[5]
 
         random_seed: int
         simulation_trials: int
@@ -76,8 +86,15 @@ def render_inputs_section() -> PcaAnalysisInputs:
         simulation_trials=simulation_trials,
         bundled_fee_per_patient_month=fee,
         pca_hourly_wage=pca_hourly_wage,
-        practitioner_collection_share=practitioner_share,
-        ccc_collection_share=ccc_share,
+        practitioner_minutes_collection_share=practitioner_minutes_share,
+        ccc_minutes_collection_share=ccc_minutes_share,
+
+        practitioner_device_collection_share=practitioner_device_monitoring_share,
+        ccc_device_collection_share=ccc_device_monitoring_share,
+        include_device_service_scenario=include_device,
+        device_day_band_weights=device_weights,
+        device_service_eligibility=device_eligibility,
+
         qualifying_management_time_share=qualifying_share,
         management_service_eligibility=management_eligibility,
         qualifying_live_interaction_eligibility=live_eligibility,

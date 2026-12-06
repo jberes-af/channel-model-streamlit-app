@@ -1,10 +1,10 @@
 # src/gui/streamlit/screens/pca/utils_pca_format.py
 
-
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.service_fee.pca_service_fee_state import (
+from src.gui.streamlit.screens.pca.pca_state_keys import (
     PCA_SERVICE_FEE_ASSESS_BUTTON_KEY,
+    PCA_DEVICE_SERVICE_SCENARIO_EXPANDER,
 )
 
 DARK_ORANGE: str = "#D4861E"
@@ -234,7 +234,6 @@ def _format_expander_pca_wage_fee_section() -> None:
     )
 
 
-
 def _format_expander_pca_ccc_fee_funding() -> None:
     st.html(
         """
@@ -247,6 +246,24 @@ def _format_expander_pca_ccc_fee_funding() -> None:
             font-size: 1.25rem;
             font-weight: 500;
         }
+        </style>
+        """
+    )
+
+
+
+def _format_expander_pca_device_service_scenario() -> None:
+    st.html(
+        f"""
+        <style>
+        .st-key-{PCA_DEVICE_SERVICE_SCENARIO_EXPANDER} details {{
+            border: 1px solid #D0D5DD;
+            border-radius: 0.5rem;
+        }}
+        .st-key-{PCA_DEVICE_SERVICE_SCENARIO_EXPANDER} details summary p {{
+            font-size: 1.25rem;
+            font-weight: 500;
+        }}
         </style>
         """
     )

@@ -7,7 +7,7 @@ from src.gui.streamlit.state.session_view_model_holder import SessionViewModelHo
 from src.gui.streamlit.screens.pca.service_fee.section_pca_service_fee_assessment import (
     render_pca_service_fee_assessment,
 )
-from src.gui.streamlit.screens.pca.service_fee.pca_service_fee_state import (
+from src.gui.streamlit.screens.pca.pca_state_keys import (
     PCA_ANALYSIS_RUN_ID_KEY,
 )
 from src.gui.streamlit.screens.session_state_keys import PCA_ANALYSIS_LAST_REQUEST_KEY
@@ -20,7 +20,11 @@ from src.main.compose_pca_service_fee_assessment import (
 )
 
 holder = SessionViewModelHolder[PcaAnalysisViewModel]("test_pca_analysis_view_model")
-dependencies = build_pca_analysis_dependencies(holder, CPT_CODE_PRICES)
+dependencies = build_pca_analysis_dependencies(
+    holder,
+    {code: CPT_CODE_PRICES[code] for code in ("98979", "98980", "98981")},
+    {code: CPT_CODE_PRICES[code] for code in ("98985", "98977")},
+)
 
 
 class DraftTrackingController:

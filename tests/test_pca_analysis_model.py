@@ -41,9 +41,15 @@ def request(**changes) -> PcaAnalysisRequest:
         management_service_eligibility=D(1),
         qualifying_live_interaction_eligibility=D(".85"),
         collection_realization=D(1),
+        include_device_service_scenario=True,
+        device_day_band_weights=(D("0.07"), D("0.43"), D("0.50")),
+        device_service_eligibility=D(1),
+        practitioner_device_collection_share=D("0.5"),
+        ccc_device_collection_share=D("0.25"),
         management_code_prices={
             code: CPT_CODE_PRICES[code] for code in ("98979", "98980", "98981")
         },
+        device_code_prices={code: CPT_CODE_PRICES[code] for code in ("98985", "98977")},
     )
     return replace(base, **changes)
 
@@ -52,6 +58,7 @@ def test_controller_maps_inputs_preserves_decimals_and_snapshots_configured_pric
     configured_prices = {
         code: CPT_CODE_PRICES[code] for code in ("98979", "98980", "98981")
     }
+    device_prices = {code: CPT_CODE_PRICES[code] for code in ("98985", "98977")}
 
     class UseCase:
         def __init__(self):
@@ -65,6 +72,8 @@ def test_controller_maps_inputs_preserves_decimals_and_snapshots_configured_pric
         use_case,
         object(),
         configured_prices,
+        device_prices,
+        object(),
         object(),
     )
     inputs = PcaAnalysisInputs(
@@ -78,12 +87,17 @@ def test_controller_maps_inputs_preserves_decimals_and_snapshots_configured_pric
         simulation_trials=20,
         bundled_fee_per_patient_month=D("50.00"),
         pca_hourly_wage=D("30.00"),
-        practitioner_collection_share=D("0.50"),
-        ccc_collection_share=D("0.25"),
+        practitioner_minutes_collection_share=D("0.50"),
+        ccc_minutes_collection_share=D("0.25"),
         qualifying_management_time_share=D("0.5"),
         management_service_eligibility=D(1),
         qualifying_live_interaction_eligibility=D("0.85"),
         collection_realization=D("0.95"),
+        practitioner_device_collection_share=D("0.50"),
+        ccc_device_collection_share=D("0.25"),
+        include_device_service_scenario=True,
+        device_day_band_weights=(D("0.07"), D("0.43"), D("0.50")),
+        device_service_eligibility=D(1),
     )
 
     prepared = controller.prepare_request(inputs)
@@ -95,13 +109,16 @@ def test_controller_maps_inputs_preserves_decimals_and_snapshots_configured_pric
     assert prepared.minimum_minutes_per_session == D("10.25")
     assert prepared.collection_realization == D("0.95")
     assert prepared.management_code_prices["98979"] == CPT_CODE_PRICES["98979"]
+    assert prepared.device_code_prices["98985"] == CPT_CODE_PRICES["98985"]
     assert use_case.calls == 0
     with pytest.raises(TypeError):
         prepared.management_code_prices["98979"] = D(0)
 
     revised_prices = dict(CPT_CODE_PRICES)
     revised_prices["98979"] += D("0.01")
-    revised_controller = PcaAnalysisController(UseCase(), object(), revised_prices, object())
+    revised_controller = PcaAnalysisController(
+        UseCase(), object(), revised_prices, device_prices, object(), object()
+    )
     assert revised_controller.prepare_request(inputs) != prepared
 
 
@@ -110,7 +127,11 @@ def test_controller_rejects_fractional_session_count_instead_of_truncating():
         def execute(self, request):
             raise AssertionError("Request preparation must not execute the use case")
 
-    controller = PcaAnalysisController(UseCase(), object(), CPT_CODE_PRICES, object())
+    controller = PcaAnalysisController(
+        UseCase(), object(), CPT_CODE_PRICES,
+        {code: CPT_CODE_PRICES[code] for code in ("98985", "98977")},
+        object(), object(),
+    )
     inputs = PcaAnalysisInputs(
         weekly_paid_hours=D(40), weeks_per_month=D(4),
         productive_time_fraction=D("0.9"), coordination_time_fraction=D("0.1"),
@@ -119,11 +140,16 @@ def test_controller_rejects_fractional_session_count_instead_of_truncating():
         random_seed=1, simulation_trials=1,
         bundled_fee_per_patient_month=D(50),
         pca_hourly_wage=D(30),
-        practitioner_collection_share=D("0.5"), ccc_collection_share=D("0.25"),
+        practitioner_minutes_collection_share=D("0.5"), ccc_minutes_collection_share=D("0.25"),
         qualifying_management_time_share=D("0.5"),
         management_service_eligibility=D(1),
         qualifying_live_interaction_eligibility=D("0.85"),
         collection_realization=D(1),
+        practitioner_device_collection_share=D(0),
+        ccc_device_collection_share=D(0),
+        include_device_service_scenario=False,
+        device_day_band_weights=(D("0.07"), D("0.43"), D("0.50")),
+        device_service_eligibility=D(1),
     )
 
     with pytest.raises(ValueError, match="must be integers"):
@@ -164,6 +190,61 @@ def test_fixed_example_produces_128_patients_384_sessions_and_6400_fee():
     )
     assert result.service_fee_trials[0].practitioner_share == D("0.5")
     assert result.service_fee_trials[0].zero_workload_admitted_patients == 0
+
+
+def test_management_only_request_with_three_zero_device_weights_runs():
+    model = RunPcaAnalysisUseCase()
+    included = model.execute(request(simulation_trials=2))
+    result = model.execute(request(
+        include_device_service_scenario=False,
+        device_day_band_weights=(D(0), D(0), D(0)),
+        device_service_eligibility=D(0),
+        practitioner_device_collection_share=D(0),
+        ccc_device_collection_share=D(0),
+        device_code_prices={},
+        simulation_trials=2,
+    ))
+    assert result.valid_trial_count == 2
+    assert result.summaries["admitted_patients"].mean == D(128)
+    assert result.summaries["total_sessions"].mean == D(384)
+    assert result.code_unit_summaries == included.code_unit_summaries
+    assert result.selected_trial_patients == included.selected_trial_patients
+
+
+@pytest.mark.parametrize(
+    "weights",
+    [
+        (D("-0.1"), D("0.6"), D("0.5")),
+        (D("NaN"), D("0.5"), D("0.5")),
+        (D("0.1"), D("0.5"), D("0.5")),
+    ],
+)
+def test_main_application_validator_rejects_invalid_included_device_weights(weights):
+    with pytest.raises(ValueError):
+        RunPcaAnalysisUseCase().execute(
+            request(device_day_band_weights=weights)
+        )
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"device_day_band_weights": (D("0.1"), D("0.4"), D("0.5"))},
+        {"device_service_eligibility": D("0.5")},
+        {"ccc_device_collection_share": D("0.1")},
+    ],
+)
+def test_management_only_request_rejects_nonzero_device_fields(changes):
+    request_changes = dict(
+        include_device_service_scenario=False,
+        device_day_band_weights=(D(0), D(0), D(0)),
+        device_service_eligibility=D(0),
+        practitioner_device_collection_share=D(0),
+        ccc_device_collection_share=D(0),
+    )
+    request_changes.update(changes)
+    with pytest.raises(ValueError, match="Excluded device-service scenario"):
+        RunPcaAnalysisUseCase().execute(request(**request_changes))
 
 
 def test_same_request_and_seed_reproduce_identical_results_without_global_rng_mutation():

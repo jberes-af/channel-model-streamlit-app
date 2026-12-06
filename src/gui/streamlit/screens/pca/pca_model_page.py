@@ -20,7 +20,7 @@ from src.gui.streamlit.screens.pca.section_pca_results import (
 from src.gui.streamlit.screens.pca.section_pca_references import (
     render_sources_section,
 )
-from src.gui.streamlit.screens.pca.service_fee.pca_service_fee_state import (
+from src.gui.streamlit.screens.pca.pca_state_keys import (
     PCA_ANALYSIS_RUN_ID_KEY,
 )
 from src.gui.streamlit.screens.session_state_keys import (

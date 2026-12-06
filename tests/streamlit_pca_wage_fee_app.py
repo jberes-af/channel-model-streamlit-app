@@ -10,7 +10,11 @@ from src.main.compose_pca_analysis import build_pca_analysis_dependencies
 
 
 holder = SessionViewModelHolder[PcaAnalysisViewModel]("test_pca_wage_fee_view_model")
-dependencies = build_pca_analysis_dependencies(holder, CPT_CODE_PRICES)
+dependencies = build_pca_analysis_dependencies(
+    holder,
+    {code: CPT_CODE_PRICES[code] for code in ("98979", "98980", "98981")},
+    {code: CPT_CODE_PRICES[code] for code in ("98985", "98977")},
+)
 
 
 class CountedController:

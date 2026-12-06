@@ -1,6 +1,7 @@
-# src/gui/streamlit/screens/pca/service_fee/pca_service_fee_state.py
+# src/gui/streamlit/screens/pca/service_fee/pca_state_keys.py
 
 PCA_ANALYSIS_RUN_ID_KEY = "pca_analysis_model_successful_run_id"
+
 PCA_SERVICE_FEE_LAST_REQUEST_KEY = "pca_service_fee_last_successful_request"
 PCA_SERVICE_FEE_LAST_SOURCE_ID_KEY = "pca_service_fee_last_source_simulation_id"
 
@@ -25,3 +26,12 @@ PCA_SERVICE_FEE_CSV_BUTTON_KEY = "pca_service_fee_csv_download"
 PCA_SERVICE_FEE_TABLE_EXPANDER_KEY = "pca_service_fee_trial_table_expander"
 PCA_SERVICE_FEE_HISTOGRAM_KEY = "pca_service_fee_cost_histogram"
 PCA_SERVICE_FEE_COMPARISON_CHART_KEY = "pca_service_fee_comparison_chart"
+
+
+
+PCA_DEVICE_SERVICE_SCENARIO_EXPANDER = "pca_device_service_scenario_expander"
+
+DEVICE_SCENARIO_INCLUDED_KEY = "pca_include_device_service_scenario"
+DEVICE_0_1_WEIGHT_KEY = "pca_device_day_0_1_weight_pct"
+DEVICE_2_15_WEIGHT_KEY = "pca_device_day_2_15_weight_pct"
+DEVICE_ELIGIBILITY_KEY = "pca_device_service_eligibility_pct"

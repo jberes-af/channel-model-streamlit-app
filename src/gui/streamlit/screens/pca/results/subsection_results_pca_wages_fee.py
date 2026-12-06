@@ -104,17 +104,28 @@ def render_pca_wages_fee_section(
         st.dataframe(table_rows, hide_index=True, width="stretch")
 
         st.caption(
-            "One PCA-month; RTM management collections only. Other CCC and Alerta costs are outside this analysis."
+            "One PCA-month; RTM management and modeled device-service collections. "
+            "Other CCC and Alerta costs are outside this analysis."
         )
-        pool = _mean(view_model, "pool_per_patient")
+        management_pool = _mean(view_model, "management_pool_per_patient")
+        device_pool = _mean(view_model, "device_pool_per_patient")
+        combined_pool = _mean(view_model, "combined_pool_per_patient")
         residual = _mean(view_model,
                          "collections_remaining_after_fee_per_patient")
-        funding_cards = st.columns(3)
+        funding_cards = st.columns(5)
         funding_cards[0].metric(
-            "Mean post-practitioner management collections per patient-month",
-            _money(pool),
+            "Mean management post-practitioner pool per admitted patient-month",
+            _money(management_pool),
         )
         funding_cards[1].metric(
+            "Mean device post-practitioner pool per admitted patient-month",
+            _money(device_pool),
+        )
+        funding_cards[2].metric(
+            "Mean combined post-practitioner pool per admitted patient-month",
+            _money(combined_pool),
+        )
+        funding_cards[3].metric(
             "Proposed CCC fee per patient-month",
             _money(response.proposed_fee),
         )
@@ -123,7 +134,7 @@ def render_pca_wages_fee_section(
             if residual is not None and residual < 0 else
             "Mean collections remaining after CCC fee per patient-month, before AF costs"
         )
-        funding_cards[2].metric(
+        funding_cards[4].metric(
             residual_label,
             _money(
                 abs(residual)
@@ -166,10 +177,16 @@ def render_pca_wages_fee_section(
                      "PCA wage cost per patient-month"),
                     ("fee_minus_wage_cost_per_patient",
                      "Fee less wage cost per patient-month"),
-                    ("post_practitioner_pool",
-                     "Post-practitioner management collections"),
-                    ("pool_per_patient",
-                     "Post-practitioner collections per patient-month"),
+                    ("management_pool_per_patient",
+                     "Management pool per admitted patient-month"),
+                    ("device_post_practitioner_pool",
+                     "Device post-practitioner pool"),
+                    ("device_pool_per_patient",
+                     "Device pool per admitted patient-month"),
+                    ("combined_post_practitioner_pool",
+                     "Combined post-practitioner pool"),
+                    ("combined_pool_per_patient",
+                     "Combined pool per admitted patient-month"),
                     ("collections_remaining_after_fee_per_patient",
                      "Collections remaining after fee per patient-month"),
             ):
@@ -220,6 +237,12 @@ def render_pca_wages_fee_section(
                         _money(trial.fee_minus_wage_cost_per_patient),
                     "Post-practitioner pool / patient":
                         _money(trial.pool_per_patient),
+                    "Management pool / patient":
+                        _money(trial.management_pool_per_patient),
+                    "Device pool / patient":
+                        _money(trial.device_pool_per_patient),
+                    "Combined pool / patient":
+                        _money(trial.combined_pool_per_patient),
                     "Collections remaining / patient":
                         _money(
                             trial.collections_remaining_after_fee_per_patient),

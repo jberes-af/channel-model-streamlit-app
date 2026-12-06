@@ -6,6 +6,10 @@ from typing import Mapping
 
 from src.application.use_cases.pca.ccc_fee_funding_dtos import CccFeeFundingTrial
 from src.application.use_cases.pca.pca_service_fee_dtos import PcaServiceFeeTrialSource
+from src.application.use_cases.pca.pca_device_service_dtos import (
+    PcaDeviceServiceResponse,
+    PcaManagementTrialSummary,
+)
 
 
 @dataclass(frozen=True)
@@ -31,6 +35,12 @@ class PcaAnalysisRequest:
     qualifying_live_interaction_eligibility: Decimal
     collection_realization: Decimal
     management_code_prices: Mapping[str, Decimal]
+    include_device_service_scenario: bool
+    device_day_band_weights: tuple[Decimal, Decimal, Decimal]
+    device_service_eligibility: Decimal
+    practitioner_device_collection_share: Decimal
+    ccc_device_collection_share: Decimal
+    device_code_prices: Mapping[str, Decimal]
 
 
 @dataclass(frozen=True)
@@ -81,3 +91,5 @@ class PcaAnalysisResponse:
     selected_trial_detail_truncated: bool
     ccc_fee_funding_trials: tuple[CccFeeFundingTrial, ...]
     service_fee_trials: tuple[PcaServiceFeeTrialSource, ...]
+    management_trial_summaries: tuple[PcaManagementTrialSummary, ...]
+    device_service: PcaDeviceServiceResponse | None = None

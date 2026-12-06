@@ -16,6 +16,9 @@ from src.application.use_cases.pca.pca_analysis_dtos import (
 )
 from src.application.use_cases.pca.ccc_fee_funding_dtos import CccFeeFundingTrial
 from src.application.use_cases.pca.pca_service_fee_dtos import PcaServiceFeeTrialSource
+from src.application.use_cases.pca.pca_device_service_dtos import (
+    PcaManagementTrialSummary,
+)
 from src.application.use_cases.rtm_platform.management_code_rules import (
     management_units_for_minutes,
 )
@@ -309,6 +312,7 @@ class RunPcaAnalysisUseCase:
         selected_trial_detail_truncated = False
         ccc_fee_funding_trials: list[CccFeeFundingTrial] = []
         service_fee_trials: list[PcaServiceFeeTrialSource] = []
+        management_trial_summaries: list[PcaManagementTrialSummary] = []
 
         if available_minutes == ZERO:
             zero_capacity_outcome = _TrialOutcome(
@@ -326,6 +330,9 @@ class RunPcaAnalysisUseCase:
                 service_fee_trials.append(_pca_service_fee_trial(
                     trial_number, paid_hours, request, zero_capacity_outcome
                 ))
+                management_trial_summaries.append(
+                    _management_trial_summary(trial_number, zero_capacity_outcome)
+                )
                 for name, value in values.items():
                     if value is not None:
                         metrics.setdefault(name, []).append(value)
@@ -358,6 +365,9 @@ class RunPcaAnalysisUseCase:
                 service_fee_trials.append(_pca_service_fee_trial(
                     trial_number, paid_hours, request, outcome
                 ))
+                management_trial_summaries.append(
+                    _management_trial_summary(trial_number, outcome)
+                )
                 for name, value in values.items():
                     if value is not None:
                         metrics.setdefault(name, []).append(value)
@@ -414,6 +424,7 @@ class RunPcaAnalysisUseCase:
             selected_trial_detail_truncated=selected_trial_detail_truncated,
             ccc_fee_funding_trials=tuple(ccc_fee_funding_trials),
             service_fee_trials=tuple(service_fee_trials),
+            management_trial_summaries=tuple(management_trial_summaries),
         )
 
 
@@ -445,6 +456,23 @@ def _pca_service_fee_trial(
         expected_management_collections=outcome.management_collections,
         practitioner_share=request.practitioner_collection_share,
         zero_workload_admitted_patients=outcome.zero_workload_patients,
+    )
+
+
+def _management_trial_summary(
+    trial_number: int,
+    outcome: _TrialOutcome,
+) -> PcaManagementTrialSummary:
+    return PcaManagementTrialSummary(
+        trial_id=trial_number,
+        patients_admitted=outcome.admitted_patients,
+        code_units={code: outcome.code_units.get(code, ZERO) for code in MANAGEMENT_CODES},
+        code_reference_amounts={
+            code: outcome.code_reference_amounts.get(code, ZERO)
+            for code in MANAGEMENT_CODES
+        },
+        reference_amount=outcome.reference_reimbursement,
+        expected_collections=outcome.management_collections,
     )
 
 
@@ -550,7 +578,6 @@ def validate_request(request: PcaAnalysisRequest) -> None:
         raise ValueError("Coordination time cannot exceed productive working time")
     if request.practitioner_collection_share + request.ccc_collection_share > ONE:
         raise ValueError("Practitioner and CCC collection shares cannot exceed 100% combined")
-
     count_fields = (
         "minimum_sessions_per_patient_month", "mode_sessions_per_patient_month",
         "maximum_sessions_per_patient_month", "random_seed", "simulation_trials",
@@ -586,5 +613,72 @@ def validate_request(request: PcaAnalysisRequest) -> None:
 
     for code in MANAGEMENT_CODES:
         price = request.management_code_prices.get(code)
+        if not isinstance(price, Decimal) or not price.is_finite() or price < ZERO:
+            raise ValueError(f"A finite nonnegative reference price is required for {code}")
+    _validate_device_scenario_request(request)
+
+
+def _validate_device_scenario_request(request: PcaAnalysisRequest) -> None:
+    """Validate device-only fields after common PCA and management validation."""
+    if not isinstance(request.include_device_service_scenario, bool):
+        raise ValueError("Device-service scenario inclusion must be an explicit boolean")
+    if not isinstance(request.device_day_band_weights, tuple) or len(
+        request.device_day_band_weights
+    ) != 3:
+        raise ValueError("Exactly three device-day weights are required")
+
+    weights = request.device_day_band_weights
+    if not request.include_device_service_scenario:
+        if any(
+            not isinstance(weight, Decimal)
+            or not weight.is_finite()
+            or weight != ZERO
+            for weight in weights
+        ):
+            raise ValueError(
+                "Excluded device-service scenario requires three zero device-day weights"
+            )
+        if any(
+            not isinstance(value, Decimal)
+            or not value.is_finite()
+            or value != ZERO
+            for value in (
+                request.device_service_eligibility,
+                request.practitioner_device_collection_share,
+                request.ccc_device_collection_share,
+            )
+        ):
+            raise ValueError(
+                "Excluded device-service scenario requires zero eligibility and allocation shares"
+            )
+        return
+
+    for weight in weights:
+        if not isinstance(weight, Decimal) or not weight.is_finite() or weight < ZERO:
+            raise ValueError("Device-day weights must be finite and nonnegative")
+    if sum(weights, ZERO) != ONE:
+        raise ValueError("Device-day weights must sum to 1")
+
+    for name, value in (
+        ("device_service_eligibility", request.device_service_eligibility),
+        (
+            "practitioner_device_collection_share",
+            request.practitioner_device_collection_share,
+        ),
+        ("ccc_device_collection_share", request.ccc_device_collection_share),
+    ):
+        if not isinstance(value, Decimal) or not value.is_finite() or not ZERO <= value <= ONE:
+            raise ValueError(f"{name.replace('_', ' ').capitalize()} must be between 0 and 1")
+    if (
+        request.practitioner_device_collection_share
+        + request.ccc_device_collection_share
+        > ONE
+    ):
+        raise ValueError(
+            "Practitioner and CCC device shares cannot exceed 100% combined"
+        )
+
+    for code in ("98985", "98977"):
+        price = request.device_code_prices.get(code)
         if not isinstance(price, Decimal) or not price.is_finite() or price < ZERO:
             raise ValueError(f"A finite nonnegative reference price is required for {code}")

@@ -62,10 +62,13 @@ class PlotlyCollectionShareDonutRenderer:
             showlegend=True,
             legend={
                 "orientation": "v",
-                "x": 0.5,
-                "xanchor": "center",
-                "y": -0.08,
-                "yanchor": "top",
+                "x": 0.0,
+                # "x": 0.5,
+                "xanchor": "auto",  # ['auto', 'top', 'middle', 'bottom']
+                # "y": -0.08,
+                # "yanchor": "top",
+                "y": 0.5,
+                "yanchor": "middle",  # ['auto', 'top', 'middle', 'bottom']
                 "font": {"size": self._font_size_axis},
                 "traceorder": "normal",
             },

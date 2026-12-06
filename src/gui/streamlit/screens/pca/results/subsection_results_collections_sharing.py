@@ -15,6 +15,12 @@ from src.gui.streamlit.screens.pca.pca_shared import (
 from src.gui.streamlit.screens.pca.utils_pca_format import (
     _format_expander_pca_results_collections_share
 )
+from src.gui.streamlit.screens.pca.results.subsection_results_collection_splits import (
+    render_component_collection_splits,
+)
+from src.interface_adapters.view_models.pca_device_service_view_model import (
+    PcaDeviceServiceViewModel,
+)
 
 
 def _lookup_activity_metrics(
@@ -58,28 +64,28 @@ def _render_collections_metrics(
 ):
     cpt_cols = st.columns(4)
     cpt_cols[0].metric(
-        "Net Collected",
+        "Net Management Collections",
         format_metric_value(
             total_net_collected,
             decimal_places=2,
         ),
     )
     cpt_cols[1].metric(
-        "Practitioner Share",
+        "Management Practitioner Share",
         format_metric_value(
             practitioner,
             decimal_places=2,
         ),
     )
     cpt_cols[2].metric(
-        "CCC Share",
+        "Management CCC Share",
         format_metric_value(
             ccc,
             decimal_places=2,
         ),
     )
     cpt_cols[3].metric(
-        "Alerta Family Share",
+        "Management Alerta Share",
         format_metric_value(
             af,
             decimal_places=2,
@@ -89,6 +95,7 @@ def _render_collections_metrics(
 
 def render_rtm_collections_sharing(
         result: PcaAnalysisResponse,
+        device_service: PcaDeviceServiceViewModel,
 ):
     rows: list[dict[str, str | int]] = (metric_summaries_to_tables_rows(
         summaries=dict(result.summaries),
@@ -120,8 +127,5 @@ def render_rtm_collections_sharing(
         st.write("")
         st.write("")
 
-        st.dataframe(
-            rows,
-            hide_index=True,
-            width="stretch",
-        )
+        st.markdown("**Management and device-service component receipts**")
+        render_component_collection_splits(result, device_service)
