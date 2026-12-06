@@ -44,7 +44,7 @@ def render_pca_service_fee_assessment(
         source_simulation_id: int,
 ) -> None:
     with st.expander(
-            "PCA service-fee assessment",
+            "PCA Service Fee Assessment",
             expanded=False,
             key=PCA_SERVICE_FEE_SECTION_EXPANDER_KEY,
     ):

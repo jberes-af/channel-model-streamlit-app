@@ -24,19 +24,22 @@ def _mean_money(response, key: str) -> str:
 
 
 def _render_collection_totals(response) -> None:
-    columns = st.columns(3)
+    columns = st.columns(4)
 
     columns[0].metric(
-        "Combined RTM collections",
+        "Total Net RTM Collections",
         _mean_money(response, "combined_expected_collections"),
+        border=True
     )
     columns[1].metric(
-        "Management collections",
+        "Management Time Activity",
         _mean_money(response, "management_expected_collections"),
+        border=True
     )
     columns[2].metric(
-        "Device-service collections",
+        "Device Monitoring",
         _mean_money(response, "device_expected_collections"),
+        border=True
     )
 
 
@@ -46,27 +49,25 @@ def _render_party_receipts(
         component: str,
         heading: str,
 ) -> None:
-    st.markdown(f"**{heading}**")
-    columns = st.columns(3)
+    # st.markdown(f"**{heading}**")
+    columns = st.columns(4)
 
     parties = (
-        ("practitioner", "Practitioner receipts"),
-        ("ccc", "CCC receipts"),
-        ("alerta", "Alerta Family receipts"),
+        ("practitioner", "Practitioner Share"),
+        ("ccc", "CCC Share"),
+        ("alerta", "Alerta Family Share"),
     )
 
-    for column, (party_key, label) in zip(
-            columns,
-            parties,
-            strict=True,
-    ):
-        column.metric(
+    for index, (party_key, label) in enumerate(parties):
+        columns[index].metric(
             label,
             _mean_money(
                 response,
-                f"{component}_{party_key}_receipts",
-            ),
+                f"{component}_{party_key}_receipts"),
+        border=True
         )
+
+    # columns[3] is available for a future metric.
 
 
 def render_rtm_collections_sharing(
@@ -86,25 +87,35 @@ def render_rtm_collections_sharing(
             expanded=False,
             key="pca_results_collections_sharing_expander",
     ):
+        st.markdown("##### RTM Collections by Type (Total: Management Time + Device Monitoring)")
         _render_collection_totals(response)
+        st.write("")
 
+        st.markdown("###### RTM Management Time Activity Collections")
         _render_party_receipts(
             response,
             component="management",
             heading="Management-minute receipts",
         )
+        st.write("")
+
+        st.markdown("###### RTM Device Monitoring Collections")
         _render_party_receipts(
             response,
             component="device",
             heading="Device-service receipts",
         )
+        st.write("")
+
+        st.markdown("###### RTM Collections by Recipient")
         _render_party_receipts(
             response,
             component="combined",
             heading="Combined receipts",
         )
+        st.write("")
 
-        st.markdown("**Collection details**")
+        st.markdown("##### Collection Details")
         st.dataframe(
             component_rows,
             hide_index=True,

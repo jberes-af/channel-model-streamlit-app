@@ -41,7 +41,7 @@ def render_session_duration_detail(
     presentation: PcaPatientSessionsViewModel,
 ) -> None:
     with st.expander(
-        "Session duration detail",
+        "Session Duration Detail",
         expanded=False,
         key="pca_session_duration_detail_expander",
     ):

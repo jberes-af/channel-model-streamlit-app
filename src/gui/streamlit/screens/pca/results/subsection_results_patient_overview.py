@@ -15,7 +15,7 @@ def render_patient_overview(
     presentation: PcaPatientSessionsViewModel,
 ) -> None:
     with st.expander(
-        "Patient overview",
+        "Patient Overview",
         expanded=False,
         key="pca_patient_overview_expander",
     ):

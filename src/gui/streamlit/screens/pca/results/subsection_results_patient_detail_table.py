@@ -62,7 +62,7 @@ def render_patient_detail_table(
     presentation: PcaPatientSessionsViewModel,
 ) -> None:
     with st.expander(
-        "Patient detail table",
+        "Patient Detail Table",
         expanded=False,
         key="pca_patient_detail_table_expander",
     ):

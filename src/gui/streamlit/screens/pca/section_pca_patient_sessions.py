@@ -43,12 +43,54 @@ def _set_expander_style() -> None:
     )
 
 
+def _render_records_summary(
+        represented_patients,
+        represented_session_counts,
+        stored_duration_values,
+        partial_duration_patients,
+        presentation,
+):
+    trial_metrics = st.columns(4)
+    trial_metrics[0].metric(
+        "Patient records represented",
+        represented_patients,
+        border=True,
+    )
+    trial_metrics[1].metric(
+        "Sessions in represented patient records",
+        represented_session_counts,
+        border=True,
+    )
+    trial_metrics[2].metric(
+        "Stored individual duration values",
+        stored_duration_values,
+        border=True,
+    )
+    st.caption(
+        f"These views describe reproducible trial "
+        f"{presentation.selected_trial_number}. The selected trial is "
+        "the first valid trial in the seeded sequence and is not assumed "
+        "to be statistically representative. Overall means and simulation "
+        "percentiles elsewhere summarize all valid trials."
+    )
+    if presentation.detail_truncated or partial_duration_patients:
+        st.warning(
+            "Selected-trial detail is bounded or has partial duration "
+            "lists. Counts above describe available records only; patient "
+            "rows or individual duration values may have been omitted. "
+            f"The response retains at most {presentation.patient_detail_limit} "
+            "patient rows and "
+            f"{presentation.session_duration_detail_limit} session-duration "
+            "values. Missing durations are not zero."
+        )
+
+
 def render_patient_sessions_section(result: PcaAnalysisResponse) -> None:
     _set_expander_style()
     presentation = PcaPatientSessionsPresenter().present(result)
 
     with st.expander(
-            "Patient sessions and modeled CPT codes",
+            "Patient Sessions and CPT Codes",
             expanded=False,
             key="pca_patient_sessions_expander",
     ):
@@ -67,33 +109,14 @@ def render_patient_sessions_section(result: PcaAnalysisResponse) -> None:
                 not row.session_duration_detail_complete
                 for row in presentation.patients
             )
-            trial_metrics = st.columns(3)
-            trial_metrics[0].metric("Patient records represented", represented_patients)
-            trial_metrics[1].metric(
-                "Sessions in represented patient records",
+
+            _render_records_summary(
+                represented_patients,
                 represented_session_counts,
-            )
-            trial_metrics[2].metric(
-                "Stored individual duration values",
                 stored_duration_values,
+                partial_duration_patients,
+                presentation,
             )
-            st.caption(
-                f"These views describe reproducible trial "
-                f"{presentation.selected_trial_number}. The selected trial is "
-                "the first valid trial in the seeded sequence and is not assumed "
-                "to be statistically representative. Overall means and simulation "
-                "percentiles elsewhere summarize all valid trials."
-            )
-            if presentation.detail_truncated or partial_duration_patients:
-                st.warning(
-                    "Selected-trial detail is bounded or has partial duration "
-                    "lists. Counts above describe available records only; patient "
-                    "rows or individual duration values may have been omitted. "
-                    f"The response retains at most {presentation.patient_detail_limit} "
-                    "patient rows and "
-                    f"{presentation.session_duration_detail_limit} session-duration "
-                    "values. Missing durations are not zero."
-                )
 
         col1, col2 = st.columns(2)
 

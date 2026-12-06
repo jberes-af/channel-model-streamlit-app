@@ -91,6 +91,7 @@ def _render_activity_metrics(
             decimal_places=2,
         ),
         help=CPT_CODE_DEFINITIONS["98979"],
+        border=True,
     )
     cpt_cols[1].metric(
         "CPT 98980",
@@ -99,6 +100,7 @@ def _render_activity_metrics(
             decimal_places=2,
         ),
         help=CPT_CODE_DEFINITIONS["98980"],
+        border=True,
     )
     cpt_cols[2].metric(
         "CPT 98981",
@@ -107,6 +109,7 @@ def _render_activity_metrics(
             decimal_places=2,
         ),
         help=CPT_CODE_DEFINITIONS["98981"],
+        border=True,
     )
 
     device_cols = st.columns(4)
@@ -117,6 +120,7 @@ def _render_activity_metrics(
             decimal_places=2,
         ),
         help=CPT_CODE_DEFINITIONS["98985"],
+        border=True,
     )
     device_cols[1].metric(
         "CPT 98977",
@@ -125,6 +129,7 @@ def _render_activity_metrics(
             decimal_places=2,
         ),
         help=CPT_CODE_DEFINITIONS["98977"],
+        border=True,
     )
 
 
@@ -154,8 +159,8 @@ def _build_table(
 
 
 def render_patient_rtm_activity(
-    result: PcaAnalysisResponse,
-    device_service: PcaDeviceServiceViewModel,
+        result: PcaAnalysisResponse,
+        device_service: PcaDeviceServiceViewModel,
 ) -> None:
     code_rows = _build_table(result)
     device_rows = extract_device_monitoring_rows(device_service)
@@ -167,23 +172,15 @@ def render_patient_rtm_activity(
     _format_expander_pca_results_rtm_activity()
 
     with st.expander(
-        "RTM CPT Code Contributions",
-        expanded=False,
-        key="pca_results_patient_rtm_expander",
+            "RTM CPT Code Contributions",
+            expanded=False,
+            key="pca_results_patient_rtm_expander",
     ):
-        st.caption(PCA_RESULTS_TEXT_NOTES_LOOKUP["pca_results_caption_2"])
 
-        if device_service.response.include_device_service_scenario:
-            weights = device_service.response.device_day_band_weights
-            st.caption(
-                "Device-day planning weights: "
-                f"0–1 days {weights[0]:.0%}; "
-                f"2–15 days {weights[1]:.0%}; "
-                f"16–30 days {weights[2]:.0%}. "
-                "These are not patient-level evidence."
-            )
-        else:
+        if not device_service.response.include_device_service_scenario:
             st.caption("Device-service scenario excluded.")
+        else:
+            weights = device_service.response.device_day_band_weights
 
         _render_activity_metrics(
             code_98979=minutes_metrics[0],
@@ -193,62 +190,27 @@ def render_patient_rtm_activity(
             code_98985=device_metrics[1],
         )
 
+        st.write("")
+
+        if device_service.response.include_device_service_scenario:
+            st.caption(
+                "Device-day planning weights: "
+                f"0–1 days {weights[0]:.0%}; "
+                f"2–15 days {weights[1]:.0%}; "
+                f"16–30 days {weights[2]:.0%}. "
+                "These are not patient-level evidence."
+            )
+
+        st.caption(PCA_RESULTS_TEXT_NOTES_LOOKUP["pca_results_caption_2"])
+
+        st.write("")
+        st.write("")
+        st.markdown("##### Contribution Details")
+
         render_device_service_contributions(device_rows, total_rows)
 
         if device_service.response.include_device_service_scenario:
             st.caption(
                 "This planning scenario does not establish eligibility "
                 "for either device-service code."
-            )
-
-def render_patient_rtm_activity2(
-        result: PcaAnalysisResponse,
-        device_service: PcaDeviceServiceViewModel,
-):
-    code_rows: list[dict[str, str | int]] = _build_table(result)
-
-    device_rows: list[dict[str, str | int]] = extract_device_monitoring_rows(device_service)
-
-    total_rows = extract_total_rows(device_service.response)
-
-    metrics_results_minutes: tuple[str, str, str] = _lookup_activity_metrics_minutes(
-        rows=code_rows,
-    )
-    metrics_results_device: tuple[str, str] = _lookup_activity_metrics_device(
-        rows=device_rows,
-    )
-
-    # --- RENDER DATA
-
-    _format_expander_pca_results_rtm_activity()
-    with st.expander(
-            "RTM CPT Code Contributions",
-            expanded=False,
-            key="pca_results_patient_rtm_expander",
-    ):
-        st.caption(PCA_RESULTS_TEXT_NOTES_LOOKUP["pca_results_caption_2"])
-
-        st.write("")
-
-        _render_activity_metrics(
-            code_98979=metrics_results_minutes[0],
-            code_98980=metrics_results_minutes[1],
-            code_98981=metrics_results_minutes[2],
-
-            code_98977=metrics_results_device[0],
-            code_98985=metrics_results_device[1],
-        )
-
-        st.write("")
-        st.write("")
-
-        render_device_service_contributions(
-            device_rows,
-            total_rows,
-        )
-
-        if device_service.response.include_device_service_scenario:
-            st.caption(
-                "This is a planning scenario, not a determination that a product, "
-                "data pattern, therapeutic purpose, or workflow qualifies for either code."
             )

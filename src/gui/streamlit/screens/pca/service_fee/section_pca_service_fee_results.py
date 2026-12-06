@@ -52,7 +52,7 @@ def render_pca_service_fee_results(
     view_model: PcaServiceFeeViewModel | None,
 ) -> None:
     with st.expander(
-        "PCA service-fee assessment results",
+        "PCA Service Fee Assessment Results",
         expanded=False,
         key=PCA_SERVICE_FEE_RESULTS_EXPANDER_KEY,
     ):

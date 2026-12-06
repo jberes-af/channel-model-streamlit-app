@@ -38,6 +38,7 @@ def _render_pca_capacity_inputs_and_outputs(
             metric_qualifying_patient_count,
             decimal_places=1,
         ),
+        border=True,
     )
     qualifying_cols[1].metric(
         "Qualifying Management Minutes",
@@ -45,6 +46,7 @@ def _render_pca_capacity_inputs_and_outputs(
             metric_qualifying_minutes,
             decimal_places=1,
         ),
+        border=True,
     )
 
     patient_session_cols = st.columns(4)
@@ -54,6 +56,7 @@ def _render_pca_capacity_inputs_and_outputs(
             metric_sessions,
             decimal_places=1,
         ),
+        border=True,
     )
     patient_session_cols[1].metric(
         "Sessions per Patient",
@@ -61,6 +64,7 @@ def _render_pca_capacity_inputs_and_outputs(
             metric_sessions_per_patient,
             decimal_places=1,
         ),
+        border=True,
     )
     patient_session_cols[2].metric(
         "Minutes per Session",
@@ -68,6 +72,7 @@ def _render_pca_capacity_inputs_and_outputs(
             metric_minutes_per_session,
             decimal_places=1,
         ),
+        border=True,
     )
 
     paid_cols = st.columns(4)
@@ -77,6 +82,7 @@ def _render_pca_capacity_inputs_and_outputs(
             result.paid_hours,
             decimal_places=1,
         ),
+        border=True,
     )
     paid_cols[1].metric(
         "Paid Minutes",
@@ -84,6 +90,7 @@ def _render_pca_capacity_inputs_and_outputs(
             result.paid_minutes,
             decimal_places=0,
         ),
+        border=True,
     )
 
     productivity_cols = st.columns(4)
@@ -93,6 +100,7 @@ def _render_pca_capacity_inputs_and_outputs(
             metric_pca_capacity_utilization,
             decimal_places=1,
         ),
+        border=True,
     )
     productivity_cols[1].metric(
         "Productive Minutes",
@@ -100,6 +108,7 @@ def _render_pca_capacity_inputs_and_outputs(
             result.productive_minutes,
             decimal_places=0,
         ),
+        border=True,
     )
     productivity_cols[2].metric(
         "Available Patient-Session Minutes",
@@ -107,6 +116,7 @@ def _render_pca_capacity_inputs_and_outputs(
             result.available_patient_minutes,
             decimal_places=0,
         ),
+        border=True,
     )
 
 

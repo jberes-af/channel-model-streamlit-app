@@ -65,8 +65,7 @@ def _render_day_period_weight():
 
 
 def _render_device_eligibility():
-
-    left,  right = st.columns([2, 1], gap="large")
+    left, right = st.columns([2, 1], gap="large")
 
     with left:
         eligibility_pct = st.slider(
@@ -95,15 +94,16 @@ def render_device_service_assumptions() -> tuple[
     _format_expander_pca_device_service_scenario()
 
     with st.expander(
-            "RTM Device Service Scenario",
+            "RTM Device Monitoring",
             expanded=False,
             key=PCA_DEVICE_SERVICE_SCENARIO_EXPANDER,
     ):
         include = st.checkbox(
-            "Include RTM device-service scenario",
+            "Include RTM Device Monitoring in Model",
             value=False,
             key=DEVICE_SCENARIO_INCLUDED_KEY,
-            help="Off excludes device units, collections, and device allocations.",
+            help=("Unchecked excludes device units, collections, and device allocations from model"
+                  " and includes services only for management time activity"),
         )
 
         if include:
