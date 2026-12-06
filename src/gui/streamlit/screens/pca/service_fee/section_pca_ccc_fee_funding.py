@@ -249,7 +249,7 @@ def _render_component_pool_comparison(result, device_service) -> None:
     columns[3].metric(
         label,
         value,
-        help,
+        help=help,
         border=True
     )
 
