@@ -89,6 +89,17 @@ def _render_pca_capacity_inputs_and_outputs(
         border=True,
     )
 
+    x = float(metric_minutes_per_session) * float(metric_sessions_per_patient)
+
+    patient_session_cols[3].metric(
+        "Minutes per Patient",
+        format_metric_value(
+            x,
+            decimal_places=1,
+        ),
+        border=True,
+    )
+
     st.write("")
     st.markdown("###### PCA Paid Time")
 

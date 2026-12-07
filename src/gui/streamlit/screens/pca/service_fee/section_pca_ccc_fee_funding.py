@@ -6,6 +6,7 @@ from src.gui.streamlit.screens.pca.utils_pca_format import (
     _format_expander_pca_ccc_fee_funding,
     format_metric_card_pink,
     format_metric_card_white,
+    format_metric_card_green,
 )
 
 from src.infrastructure.visualization.plotly.ccc_fee_funding_renderer import (
@@ -218,7 +219,15 @@ def _render_difference(
         if remainder < 0:
             format_metric_card_pink()
             with st.container(key="pca-pink-metrics"):
-
+                st.metric(
+                    label,
+                    value,
+                    help=help,
+                    border=True
+                )
+        elif remainder < 0:
+            format_metric_card_white()
+            with st.container(key="pca-white-metrics"):
                 st.metric(
                     label,
                     value,
@@ -226,9 +235,8 @@ def _render_difference(
                     border=True
                 )
         else:
-            format_metric_card_white()
-            with st.container(key="pca-white-metrics"):
-
+            format_metric_card_green()
+            with st.container(key="pca-green-metrics"):
                 st.metric(
                     label,
                     value,
