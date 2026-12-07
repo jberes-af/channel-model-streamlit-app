@@ -33,11 +33,17 @@ def _render_required_allocation(result) -> None:
     summary = result.required_allocation_summary
 
     if positive_trials == 0:
-        st.metric("Median required CCC allocation", "Unavailable")
+        st.metric(
+            "Median required CCC allocation",
+                  "Unavailable",
+                  )
         return
 
     if summary is None:
-        st.metric("Median required CCC allocation", "Unavailable")
+        st.metric(
+            "Median required CCC allocation",
+                  "Unavailable",
+                  )
         return
 
     st.metric(
@@ -262,7 +268,7 @@ def _render_component_pool_comparison(result, device_service) -> None:
 
     columns = st.columns(4)
     columns[0].metric(
-        "Combined",
+        "Net Post-practitioner",
         _money(combined_mean) if combined_mean is not None else "Unavailable",
         border=True,
         help="Mean combined pool per admitted patient. Post-practitioner "
@@ -317,7 +323,7 @@ def render_ccc_fee_funding_analysis(
         )
         col1, col2, col3 = st.columns(
             [1, 2, 1],
-            gap="large",
+            # gap="large",
         )
 
         with col1:

@@ -16,9 +16,9 @@ class PcaWageFeeComparisonPresenter:
         summary = response.summaries
         measures = []
         for key, label in (
-            ("wage_cost_per_patient", "Mean PCA wage cost"),
-            ("proposed_fee_per_patient", "Proposed CCC fee"),
-            ("combined_pool_per_patient", "Combined post-practitioner collections"),
+            ("wage_cost_per_patient", "PCA Wage"),
+            ("proposed_fee_per_patient", "CCC Fee"),
+            ("combined_pool_per_patient", "Net Post-practitioner"),
         ):
             values = summary.get(key)
             if values is not None:

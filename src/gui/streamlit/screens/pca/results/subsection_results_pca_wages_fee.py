@@ -10,8 +10,15 @@ from src.gui.streamlit.screens.pca.results.pca_wage_fee_csv import (
 from src.gui.streamlit.screens.pca.utils_pca_format import (
     _format_expander_pca_wage_fee_section,
 )
+from src.gui.streamlit.screens.pca.utils_pca_format import (
+    format_metric_card_pink_pca_wages_fee,
+    format_metric_card_white_pca_wages_fee,
+    format_metric_card_green_pca_wages_fee,
+    format_metric_card_peach_pca_wages_fee,
+)
 from src.infrastructure.visualization.plotly.pca_wage_fee_comparison_renderer import (
-    render_pca_wage_fee_comparison, )
+    render_pca_wage_fee_comparison,
+)
 from src.interface_adapters.view_models.pca_wage_fee_view_model import (
     PcaWageFeeComparisonViewModel,
 )
@@ -142,6 +149,59 @@ def _render_table_trial_details(response):
         )
 
 
+def _render_difference(
+        col,
+        remainder,
+):
+    if remainder is None:
+        help, value, label = (
+            "Combined pool less fee",
+            "Unavailable",
+            "Combined Less Fee",
+        )
+    elif remainder < 0:
+        help, value, label = (
+            "Combined-pool funding shortfall / patient",
+            _money(abs(remainder)),
+            "Combined Funding Shortfall",
+        )
+    else:
+        help, value, label = (
+            "Combined pool remaining after fee / patient",
+            _money(remainder),
+            "Combined After Fee",
+        )
+
+    with col:
+        if remainder < 0:
+            format_metric_card_pink_pca_wages_fee()
+            with st.container(key="pca-pink-metrics_pca_wages_fee"):
+                st.metric(
+                    label,
+                    value,
+                    help=help,
+                    border=True
+                )
+        elif remainder < 0:
+            format_metric_card_white_pca_wages_fee()
+            with st.container(key="pca-white-metrics_pca_wages_fee"):
+                st.metric(
+                    label,
+                    value,
+                    help=help,
+                    border=True
+                )
+        else:
+            format_metric_card_green_pca_wages_fee()
+            with st.container(key="pca-green-metrics_pca_wages_fee"):
+                st.metric(
+                    label,
+                    value,
+                    help=help,
+                    border=True
+                )
+
+
 def _render_pca_wage_summary(
         view_model,
 ):
@@ -165,12 +225,16 @@ def _render_pca_wage_summary(
     )
 
     difference = _mean(view_model, "fee_minus_wage_cost_per_patient")
-    cards[2].metric(
-        "Fee Remaining After Wages",
-        _money(difference),
-        border=True,
-        help="Mean fee remaining after wages per patient-month.",
-    )
+
+    with cards[2]:
+        format_metric_card_peach_pca_wages_fee()
+        with st.container(key="pca-peach-metrics_pca_wages_fee"):
+            st.metric(
+                "Net After Wages",
+                _money(difference),
+                border=True,
+                help="Mean fee remaining after wages per patient-month.",
+            )
 
     table_rows = []
     for key, label in (
@@ -235,22 +299,10 @@ def _render_post_practitioner_amounts_available(
         help="Mean device post-practitioner pool per admitted patient-month",
 
     )
-    # funding_cards[3].metric(
-    # "Proposed CCC fee per patient-month",
-    # _money(response.proposed_fee),
-    # )
-    residual_label = (
-        "Mean funding shortfall after CCC fee per patient-month"
-        if residual is not None and residual < 0 else
-        "Mean collections remaining after CCC fee per patient-month, before AF costs"
-    )
-    funding_cards[3].metric(
-        "Shortfall After CCC Fee",
-        _money(
-            abs(residual)
-            if residual is not None and residual < 0 else residual),
-        border=True,
-        help=residual_label,
+
+    _render_difference(
+        col=funding_cards[3],
+        remainder=residual,
     )
 
     if response.collection_fee_coverage_fraction is None:
@@ -313,7 +365,7 @@ def render_pca_wages_fee_section(
 
         chart = render_pca_wage_fee_comparison(view_model)
 
-        col11, col12 = st.columns([1, 2])
+        col11, col12 = st.columns([1, 1.5])
 
         with col11:
             _render_chart_pca_wage_fee_comparison(chart)

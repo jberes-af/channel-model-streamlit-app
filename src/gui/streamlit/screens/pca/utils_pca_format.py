@@ -73,7 +73,6 @@ def format_metric_card_peach() -> None:
     )
 
 
-
 def format_metric_card_peach2() -> None:
     st.html(
         """
@@ -85,6 +84,8 @@ def format_metric_card_peach2() -> None:
         </style>
         """
     )
+
+
 def format_metric_card_peach3() -> None:
     st.html(
         """
@@ -96,6 +97,7 @@ def format_metric_card_peach3() -> None:
         </style>
         """
     )
+
 
 def format_metric_card_lavender() -> None:
     st.html(
@@ -120,6 +122,7 @@ def format_metric_card_gray() -> None:
         """
     )
 
+
 def format_metric_card_pink() -> None:
     st.html(
         """
@@ -143,6 +146,54 @@ def format_metric_card_green() -> None:
         """
     )
 
+
+def format_metric_card_green_pca_wages_fee() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-green-metrics_pca_wages_fee [data-testid="stMetric"] {
+            background-color: #EAF6EE;
+        }
+        </style>
+        """
+    )
+
+
+def format_metric_card_pink_pca_wages_fee() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-pink-metrics_pca_wages_fee [data-testid="stMetric"] {
+            background-color: #FCEEF1;
+        }
+        </style>
+        """
+    )
+
+
+def format_metric_card_white_pca_wages_fee() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-white-metrics_pca_wages_fee [data-testid="stMetric"] {
+            background-color: #FFFFFF;
+        }
+        </style>
+        """
+    )
+
+
+def format_metric_card_peach_pca_wages_fee() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-peach-metrics_pca_wages_fee [data-testid="stMetric"] {
+            background-color: #FFF1E8;
+            border: 1px solid #F0D3BF;
+        }
+        </style>
+        """
+    )
 
 # --- EXPANDERS
 

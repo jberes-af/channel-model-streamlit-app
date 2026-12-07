@@ -16,7 +16,7 @@ class PlotlyTriangularDistributionRenderer:
             height: int = 245,
             font_size_axis=16,
             font_size_notes=18,
-            font_size_title=22,
+            font_size_title=20,
 
     ) -> None:
         self._height = height

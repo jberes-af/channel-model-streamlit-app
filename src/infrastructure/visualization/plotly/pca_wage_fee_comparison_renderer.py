@@ -6,9 +6,13 @@ from src.interface_adapters.view_models.pca_wage_fee_view_model import (
     PcaWageFeeComparisonViewModel,
 )
 
+FONT_SIZE_AXIS = 18
+FONT_SIZE_NOTES = 18
+FONT_SIZE_TITLE = 20
+
 
 def render_pca_wage_fee_comparison(
-    view_model: PcaWageFeeComparisonViewModel,
+        view_model: PcaWageFeeComparisonViewModel,
 ) -> go.Figure:
     labels = [item.label for item in view_model.chart_measures]
     low = [float(item.p10) for item in view_model.chart_measures]
@@ -16,7 +20,7 @@ def render_pca_wage_fee_comparison(
     mean = [float(item.mean) for item in view_model.chart_measures]
     fig = go.Figure()
     for index, (label, lower, upper, average) in enumerate(
-        zip(labels, low, high, mean)
+            zip(labels, low, high, mean)
     ):
         fig.add_trace(go.Scatter(
             x=[lower, upper],
@@ -41,8 +45,13 @@ def render_pca_wage_fee_comparison(
             showlegend=False,
         ))
     fig.update_layout(
-        title="Mean monthly amounts with simulation P10–P90 ranges",
-        xaxis_title="Dollars per admitted patient-month ($)",
+
+        title={
+            "text": "Selected Values ($ per patient-month)",
+            "font": {"size": FONT_SIZE_TITLE},
+        },
+
+        xaxis_title="Amount per Patient-Month ($)",
         yaxis={"autorange": "reversed"},
         height=250,
         margin={"l": 12, "r": 18, "t": 48, "b": 42},
@@ -50,4 +59,15 @@ def render_pca_wage_fee_comparison(
         plot_bgcolor="rgba(0,0,0,0)",
         showlegend=False,
     )
+
+    fig.update_xaxes(
+        tickfont={"size": FONT_SIZE_AXIS},
+        title_font={"size": FONT_SIZE_AXIS},
+    )
+
+    fig.update_yaxes(
+        tickfont={"size": FONT_SIZE_AXIS},
+        title_font={"size": FONT_SIZE_AXIS},
+    )
+
     return fig

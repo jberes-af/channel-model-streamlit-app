@@ -1,5 +1,7 @@
 # src/gui/streamlit/screens/pca/results/subsection_results_ccc_fee_analysis.py
 
+# ❌ this module is not used Dec 5, 2026; jberes
+
 import streamlit as st
 
 from src.application.use_cases.pca.pca_analysis_dtos import (
@@ -45,7 +47,7 @@ def _render_fee_details(
         selected_trial_detail_truncated,
 ):
     with st.expander(
-            f"Patient detail: reproducible trial {selected_trial_number}"
+            f"Patient Detail: Reproducible Trial {selected_trial_number}"
     ):
         st.caption(
             "The selected trial is the first valid trial in the seeded "
