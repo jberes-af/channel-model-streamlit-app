@@ -14,7 +14,7 @@ from src.application.use_cases.partnership.partnership_model_dtos import (
     PartnershipCodePrice,
     WeightedBand,
 )
-from src.gui.streamlit.screens.shared import (
+from src.gui.streamlit.screens.screens_shared import (
     CODE_SOURCE,
     CODE_STATUS,
     decimal_from_widget,

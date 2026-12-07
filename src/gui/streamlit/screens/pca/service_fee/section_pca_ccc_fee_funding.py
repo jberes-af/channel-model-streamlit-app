@@ -3,7 +3,9 @@
 import streamlit as st
 
 from src.gui.streamlit.screens.pca.utils_pca_format import (
-    _format_expander_pca_ccc_fee_funding
+    _format_expander_pca_ccc_fee_funding,
+    format_metric_card_pink,
+    format_metric_card_white,
 )
 
 from src.infrastructure.visualization.plotly.ccc_fee_funding_renderer import (
@@ -188,44 +190,10 @@ def _render_section_chart(
     )
 
 
-def _render_component_pool_comparison(result, device_service) -> None:
-    summaries = device_service.response.summaries
-    device_pool = summaries.get("device_post_practitioner_pool_per_patient")
-    combined_pool = summaries.get("combined_post_practitioner_pool_per_patient")
-    management_pool = result.available_pool_per_patient_summary
-    management_mean = management_pool.mean if management_pool is not None else None
-    device_mean = device_pool.mean if device_pool is not None else None
-    combined_mean = combined_pool.mean if combined_pool is not None else None
-    remainder = (
-        combined_mean - result.fee_per_patient_month
-        if combined_mean is not None else None
-    )
-
-    st.markdown("##### Available Amounts per Admitted Patient (average values)")
-
-    columns = st.columns(4)
-    columns[0].metric(
-        "Combined",
-        _money(combined_mean) if combined_mean is not None else "Unavailable",
-        border=True,
-        help="Mean combined pool per admitted patient",
-
-    )
-    columns[1].metric(
-        "Management Time Activity",
-        _money(management_mean) if management_mean is not None else "Unavailable",
-        border=True,
-        help="Mean management pool per admitted patient",
-    )
-
-    columns[2].metric(
-        "Device Monitoring",
-        _money(device_mean) if device_mean is not None else "Unavailable",
-        border=True,
-        help="Mean device pool per admitted patient",
-
-    )
-
+def _render_difference(
+        col,
+        remainder,
+):
     # columns[3].metric("Configured fixed fee / patient", _money(result.fee_per_patient_month))
     if remainder is None:
         help, value, label = (
@@ -246,11 +214,69 @@ def _render_component_pool_comparison(result, device_service) -> None:
             "Combined After Fee",
         )
 
-    columns[3].metric(
-        label,
-        value,
-        help=help,
-        border=True
+    with col:
+        if remainder < 0:
+            format_metric_card_pink()
+            with st.container(key="pca-pink-metrics"):
+
+                st.metric(
+                    label,
+                    value,
+                    help=help,
+                    border=True
+                )
+        else:
+            format_metric_card_white()
+            with st.container(key="pca-white-metrics"):
+
+                st.metric(
+                    label,
+                    value,
+                    help=help,
+                    border=True
+                )
+
+
+def _render_component_pool_comparison(result, device_service) -> None:
+    summaries = device_service.response.summaries
+    device_pool = summaries.get("device_post_practitioner_pool_per_patient")
+    combined_pool = summaries.get("combined_post_practitioner_pool_per_patient")
+    management_pool = result.available_pool_per_patient_summary
+    management_mean = management_pool.mean if management_pool is not None else None
+    device_mean = device_pool.mean if device_pool is not None else None
+    combined_mean = combined_pool.mean if combined_pool is not None else None
+    remainder = (
+        combined_mean - result.fee_per_patient_month
+        if combined_mean is not None else None
+    )
+
+    st.markdown("##### Available Amounts per Admitted Patient (average values)")
+
+    columns = st.columns(4)
+    columns[0].metric(
+        "Combined",
+        _money(combined_mean) if combined_mean is not None else "Unavailable",
+        border=True,
+        help="Mean combined pool per admitted patient. Post-practitioner "
+             "collections divided by number of patients with qualifying activity.",
+    )
+    columns[1].metric(
+        "Management Time Activity",
+        _money(management_mean) if management_mean is not None else "Unavailable",
+        border=True,
+        help="Mean management pool per admitted patient.",
+    )
+
+    columns[2].metric(
+        "Device Monitoring",
+        _money(device_mean) if device_mean is not None else "Unavailable",
+        border=True,
+        help="Mean device pool per admitted patient."
+    )
+
+    _render_difference(
+        col=columns[3],
+        remainder=remainder,
     )
 
     if not device_service.response.include_device_service_scenario:

@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from src.gui.streamlit.screens.shared import (
+from src.gui.streamlit.screens.screens_shared import (
     CODE_SOURCE,
     CODE_STATUS
 )

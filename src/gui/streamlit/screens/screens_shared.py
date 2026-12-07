@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/shared.py
+# src/gui/streamlit/screens/screens_shared.py
 
 from decimal import Decimal
 from typing import Sequence

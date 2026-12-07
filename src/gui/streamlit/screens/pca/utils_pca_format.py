@@ -46,6 +46,104 @@ def format_button_pca_assess_fee() -> None:
     )
 
 
+# --- METRIC CARD
+
+def format_metric_card_white() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-white-metrics [data-testid="stMetric"] {
+            background-color: #FFFFFF;
+        }
+        </style>
+        """
+    )
+
+
+def format_metric_card_peach() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-peach-metrics [data-testid="stMetric"] {
+            background-color: #FFF1E8;
+            border: 1px solid #F0D3BF;
+        }
+        </style>
+        """
+    )
+
+
+
+def format_metric_card_peach2() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-peach-metrics-pca-performance [data-testid="stMetric"] {
+            background-color: #FFF1E8;
+            border: 1px solid #F0D3BF;
+        }
+        </style>
+        """
+    )
+def format_metric_card_peach3() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-peach-metrics-pca-sessions-per-patient [data-testid="stMetric"] {
+            background-color: #FFF1E8;
+            border: 1px solid #F0D3BF;
+        }
+        </style>
+        """
+    )
+
+def format_metric_card_lavender() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-lavender-metrics [data-testid="stMetric"] {
+            background-color: #F2EEFA;
+        }
+        </style>
+        """
+    )
+
+
+def format_metric_card_gray() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-gray-metrics [data-testid="stMetric"] {
+            background-color: #F2F4F7;
+        }
+        </style>
+        """
+    )
+
+def format_metric_card_pink() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-pink-metrics [data-testid="stMetric"] {
+            background-color: #FCEEF1;
+        }
+        </style>
+        """
+    )
+
+
+def format_metric_card_green() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-green-metrics [data-testid="stMetric"] {
+            background-color: #EAF6EE;
+        }
+        </style>
+        """
+    )
+
+
 # --- EXPANDERS
 
 def _format_expander_pca_availability() -> None:
@@ -251,14 +349,14 @@ def _format_expander_pca_ccc_fee_funding() -> None:
     )
 
 
-
-def _format_expander_pca_device_service_scenario() -> None:
+def _format_expander_pca_device_monitoring_included() -> None:
     st.html(
         f"""
         <style>
         .st-key-{PCA_DEVICE_SERVICE_SCENARIO_EXPANDER} details {{
             border: 1px solid #D0D5DD;
             border-radius: 0.5rem;
+            background-color: #FFF8DB;
         }}
         .st-key-{PCA_DEVICE_SERVICE_SCENARIO_EXPANDER} details summary p {{
             font-size: 1.25rem;

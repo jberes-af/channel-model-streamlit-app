@@ -90,7 +90,7 @@ def render_patient_sessions_section(result: PcaAnalysisResponse) -> None:
     presentation = PcaPatientSessionsPresenter().present(result)
 
     with st.expander(
-            "Patient Sessions and CPT Codes",
+            "Patient Sessions & CPT Codes",
             expanded=False,
             key="pca_patient_sessions_expander",
     ):

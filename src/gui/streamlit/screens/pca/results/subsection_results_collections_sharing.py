@@ -10,6 +10,8 @@ from src.gui.streamlit.screens.pca.results.subsection_results_collection_splits 
 )
 from src.gui.streamlit.screens.pca.utils_pca_format import (
     _format_expander_pca_results_collections_share,
+    format_metric_card_peach,
+    format_metric_card_white,
 )
 from src.interface_adapters.view_models.pca_device_service_view_model import (
     PcaDeviceServiceViewModel,
@@ -23,24 +25,44 @@ def _mean_money(response, key: str) -> str:
     return f"${summary.mean:,.2f}"
 
 
+def format_green_metric_card() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-total-net-collections [data-testid="stMetric"] {
+            background-color: #EAF6EE;
+        }
+        </style>
+        """
+    )
+
+
 def _render_collection_totals(response) -> None:
+
     columns = st.columns(4)
 
-    columns[0].metric(
-        "Total Net RTM Collections",
-        _mean_money(response, "combined_expected_collections"),
-        border=True
-    )
-    columns[1].metric(
-        "Management Time Activity",
-        _mean_money(response, "management_expected_collections"),
-        border=True
-    )
-    columns[2].metric(
-        "Device Monitoring",
-        _mean_money(response, "device_expected_collections"),
-        border=True
-    )
+    with columns[0]:
+        format_metric_card_peach()
+        with st.container(key="pca-peach-metrics"):
+            st.metric(
+                "Total Net RTM Collections",
+                _mean_money(response, "combined_expected_collections"),
+                border=True,
+            )
+
+    with columns[1]:
+        st.metric(
+            "Management Time Activity",
+            _mean_money(response, "management_expected_collections"),
+            border=True,
+        )
+
+    with columns[2]:
+        st.metric(
+            "Device Monitoring",
+            _mean_money(response, "device_expected_collections"),
+            border=True,
+        )
 
 
 def _render_party_receipts(
@@ -64,7 +86,7 @@ def _render_party_receipts(
             _mean_money(
                 response,
                 f"{component}_{party_key}_receipts"),
-        border=True
+            border=True
         )
 
     # columns[3] is available for a future metric.
@@ -91,6 +113,14 @@ def render_rtm_collections_sharing(
         _render_collection_totals(response)
         st.write("")
 
+        st.markdown("###### RTM Collections by Recipient")
+        _render_party_receipts(
+            response,
+            component="combined",
+            heading="Combined receipts",
+        )
+        st.write("")
+
         st.markdown("###### RTM Management Time Activity Collections")
         _render_party_receipts(
             response,
@@ -104,14 +134,6 @@ def render_rtm_collections_sharing(
             response,
             component="device",
             heading="Device-service receipts",
-        )
-        st.write("")
-
-        st.markdown("###### RTM Collections by Recipient")
-        _render_party_receipts(
-            response,
-            component="combined",
-            heading="Combined receipts",
         )
         st.write("")
 

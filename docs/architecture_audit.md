@@ -1,5 +1,61 @@
 # Architecture audit: model reuse and Python path headers
 
+## Colors
+
+For light, subtle card backgrounds:
+
+- **Pastel blue:** `#EAF2FB` For matching thin borders, use `#C9D9EE` for blue 
+
+- **Pastel pink:** `#FCEEF1`For matching thin borders, use  `#EBCBD2` for pink.
+
+`#EAF6EE` is a subtle pastel green, and `#C8E6D0` gives it a matching light border.
+
+Here are some subtle pastel backgrounds that work well for highlighting UI cards or sections:
+
+| Color | Background | Matching light border |
+|---|---|---|
+| Lavender | `#F2EEFA` | `#D9CEED` |
+| Peach | `#FFF1E8` | `#F0D3BF` |
+| Butter yellow | `#FFF8DB` | `#EBDD9F` |
+| Mint | `#EAF6F0` | `#C9E4D5` |
+| Sky blue | `#EAF2FB` | `#C9D9EE` |
+| Rose | `#FCEEF1` | `#EBCBD2` |
+| Pale teal | `#E8F4F3` | `#C5DFDC` |
+| Cool gray | `#F2F4F7` | `#D8DEE6` |
+
+For a calm business dashboard, I’d use **blue** for primary results, **green** for favorable outcomes, **amber** for attention or assumptions, and **gray** for supporting information. Use the same dark text color across these light backgrounds for readability.
+
+
+`st.metric` has a built-in `border` option, but no `key` parameter to target an individual metric directly. Wrap the metrics in a keyed `st.container`, then use its generated CSS class to scope the style. The selector targets Streamlit’s metric element, so it depends on its current `data-testid` attribute. 
+
+```python
+
+import streamlit as st
+st.html(
+    """
+    <style>
+    .st-key-pca-green-metrics [data-testid="stMetric"] {
+        background-color: #EAF6EE;
+        border: 1px solid #C8E6D0;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+    }
+    </style>
+    """
+)
+
+with st.container(key="pca-green-metrics"):
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.metric("Patients", "219.2")
+
+    with col2:
+        st.metric("CCC monthly receipts", "$4,589")
+```
+
+`#EAF6EE` is a subtle pastel green, and `#C8E6D0` gives it a matching light border. This applies the style to every `st.metric` inside that container.
+
 ## Verdict
 
 **Mostly compliant after targeted wiring corrections.** The active CCC and

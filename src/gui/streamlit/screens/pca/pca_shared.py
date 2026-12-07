@@ -42,8 +42,8 @@ FEE_METRICS: Mapping[str, str] = MappingProxyType({
     "fixed_fee_receipts_per_paid_hour": "Fixed-fee receipts per paid PCA hour",
 })
 PCA_MODEL_PAGE_TEXT_NOTES_LOOKUP: Mapping[str, str] = MappingProxyType({
-    "pca_model_page_caption_1": "CCC economics for PCA services supporting RTM",
-    "pca_model_page_warning_1": "Showing the last successful PCA result; draft assumptions have changed.",
+    "pca_model_page_caption_1": "Economic Model PCA Services Supporting RTM",
+    "pca_model_page_warning_1": "Showing the last successful PCA result; model inputs have changed.",
 })
 PCA_RESULTS_TEXT_NOTES_LOOKUP: Mapping[str, str] = MappingProxyType({
     "pca_results_caption_1": "Each admitted patient-month is complete. Simulation stops at the first candidate that does not fit; it does not redraw for a smaller workload. Used minutes never exceed the available time budget.",

@@ -155,7 +155,7 @@ def _render_pca_wage_summary(
         "PCA Wage Cost per Patient-Month",
         _money(_mean(view_model, "wage_cost_per_patient")),
         border=True,
-        help="Mean value",
+        help="Mean value. Total wages paid divided by the number of patients with qualifying activity.",
     )
 
     cards[1].metric(
@@ -169,7 +169,7 @@ def _render_pca_wage_summary(
         "Fee Remaining After Wages",
         _money(difference),
         border=True,
-        help="Mean fee remaining after wages per patient-month",
+        help="Mean fee remaining after wages per patient-month.",
     )
 
     table_rows = []

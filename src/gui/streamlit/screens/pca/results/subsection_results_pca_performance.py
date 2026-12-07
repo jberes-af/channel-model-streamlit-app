@@ -17,6 +17,8 @@ from src.gui.streamlit.screens.pca.pca_shared import (
 from src.gui.streamlit.screens.pca.utils_pca_format import (
     _format_expander_pca_results_pca_workload,
     _format_expander_pca_results_pca_workload2,
+    format_metric_card_peach2,
+    format_metric_card_peach3,
 )
 
 
@@ -31,15 +33,22 @@ def _render_pca_capacity_inputs_and_outputs(
 ):
     st.caption(PCA_RESULTS_TEXT_NOTES_LOOKUP["pca_results_caption_3"])
 
+    st.markdown("###### Patients & Sessions")
+
     qualifying_cols = st.columns(4)
-    qualifying_cols[0].metric(
-        "Patients with Qualifying Activity",
-        format_metric_value(
-            metric_qualifying_patient_count,
-            decimal_places=1,
-        ),
-        border=True,
-    )
+
+    with qualifying_cols[0]:
+        format_metric_card_peach2()
+        with st.container(key="pca-peach-metrics-pca-performance"):
+            st.metric(
+                "Patients with Qualifying Activity",
+                format_metric_value(
+                    metric_qualifying_patient_count,
+                    decimal_places=1,
+                ),
+                border=True,
+            )
+
     qualifying_cols[1].metric(
         "Qualifying Management Minutes",
         format_metric_value(
@@ -58,14 +67,19 @@ def _render_pca_capacity_inputs_and_outputs(
         ),
         border=True,
     )
-    patient_session_cols[1].metric(
-        "Sessions per Patient",
-        format_metric_value(
-            metric_sessions_per_patient,
-            decimal_places=1,
-        ),
-        border=True,
-    )
+
+    with patient_session_cols[1]:
+        format_metric_card_peach3()
+        with st.container(key="pca-peach-metrics-pca-sessions-per-patient"):
+            st.metric(
+                "Sessions per Patient",
+                format_metric_value(
+                    metric_sessions_per_patient,
+                    decimal_places=1,
+                ),
+                border=True,
+            )
+
     patient_session_cols[2].metric(
         "Minutes per Session",
         format_metric_value(
@@ -74,6 +88,9 @@ def _render_pca_capacity_inputs_and_outputs(
         ),
         border=True,
     )
+
+    st.write("")
+    st.markdown("###### PCA Paid Time")
 
     paid_cols = st.columns(4)
     paid_cols[0].metric(
@@ -92,6 +109,9 @@ def _render_pca_capacity_inputs_and_outputs(
         ),
         border=True,
     )
+
+    st.write("")
+    st.markdown("###### PCA Capacity Utilization")
 
     productivity_cols = st.columns(4)
     productivity_cols[0].metric(

@@ -83,6 +83,8 @@ def _render_activity_metrics(
         code_98977: str,
         code_98985: str,
 ):
+    st.markdown("###### RTM Management Time")
+
     cpt_cols = st.columns(4)
     cpt_cols[0].metric(
         "CPT 98979",
@@ -112,6 +114,9 @@ def _render_activity_metrics(
         border=True,
     )
 
+    st.write("")
+
+    st.markdown("###### RTM Device Monitoring")
     device_cols = st.columns(4)
     device_cols[0].metric(
         "CPT 98985",
