@@ -355,7 +355,7 @@ def render_rtm_revenue_percent_allocations(
         st.divider()
         st.write("")
 
-        st.markdown("##### RTM Device-Service Collections")
+        st.markdown("##### RTM Device Monitoring Collections")
         if include_device_monitoring:
             allocations_rtm_device_monitoring: tuple[int, int, int] = (
                 _render_rtm_management_minutes_allocations(
