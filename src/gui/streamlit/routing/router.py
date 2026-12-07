@@ -59,6 +59,7 @@ def run_router(
                 title=":material/handshake: Partnership Model",
                 url_path="partnership",
                 default=default_page_id == "partnership",
+                visibility="hidden",
             ),
             st.Page(
                 ccc_page.render,
