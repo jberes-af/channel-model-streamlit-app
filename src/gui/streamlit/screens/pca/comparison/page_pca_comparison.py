@@ -3,8 +3,12 @@
 import streamlit as st
 from decimal import Decimal
 
-from src.application.use_cases.pca.pca_analysis_dtos import PcaAnalysisRequest
-from src.application.use_cases.pca.pca_analysis_use_case import validate_request
+from src.application.use_cases.pca.pca_analysis_dtos import (
+    PcaAnalysisRequest
+)
+from src.application.use_cases.pca.pca_analysis_use_case import (
+    validate_request
+)
 from src.gui.streamlit.screens.pca.comparison.input_section_parameters_pca_comparison import (
     DRAFT_COUNT_KEY,
     DRAFT_DURATION_KEY,

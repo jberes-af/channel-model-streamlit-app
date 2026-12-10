@@ -8,47 +8,77 @@ from src.interface_adapters.view_models.pca_scenario_dashboard_view_model import
 
 
 def render_pca_scenario_funding_ranges(
-    view_model: PcaScenarioFundingRangeChartViewModel,
+        view_model: PcaScenarioFundingRangeChartViewModel,
 ) -> go.Figure:
     figure = go.Figure()
     labels = [point.label for point in view_model.points]
     for index, point in enumerate(view_model.points):
         p10, median, p90 = float(point.p10), float(point.median), float(point.p90)
-        customdata = [[
-            p10,
-            median,
-            p90,
-            float(point.difference_from_reference)
-            if point.difference_from_reference is not None else None,
-            point.detail_label,
-        ]]
-        figure.add_trace(go.Scatter(
-            x=[p10, p90], y=[point.label, point.label], mode="lines",
-            line={"color": "#7C91A6", "width": 8},
-            name="Simulation P10–P90",
-            legendgroup="range",
-            showlegend=index == 0,
-            hoverinfo="skip",
-        ))
-        figure.add_trace(go.Scatter(
-            x=[median], y=[point.label], mode="markers",
-            marker={"color": "#C05A13", "size": 11},
-            name="Median CCC funding",
-            legendgroup="median",
-            showlegend=index == 0,
-            customdata=customdata,
-            hovertemplate=_hover_template(point.difference_from_reference is not None),
-        ))
+        customdata = [
+            [
+                p10,
+                median,
+                p90,
+                float(point.difference_from_reference)
+                if point.difference_from_reference is not None else None,
+                point.detail_label,
+            ]
+        ]
+        figure.add_trace(
+            go.Scatter(
+                x=[p10, p90],
+                y=[point.label, point.label],
+                mode="lines",
+                line={
+                    "color": "#7C91A6",
+                    "width": 8
+                },
+                name="Simulation P10–P90",
+                legendgroup="range",
+                showlegend=index == 0,
+                hoverinfo="skip",
+            ))
+        figure.add_trace(
+            go.Scatter(
+                x=[median],
+                y=[point.label],
+                mode="markers",
+                marker={"color": "#C05A13",
+                        "size": 11
+                        },
+                name="Median CCC funding",
+                legendgroup="median",
+                showlegend=index == 0,
+                customdata=customdata,
+                hovertemplate=_hover_template(
+                    point.difference_from_reference is not None
+                ),
+            ))
 
     fee = float(view_model.fee_per_patient_month)
     figure.add_shape(
-        type="line", x0=fee, x1=fee, y0=0, y1=1, yref="paper",
-        line={"color": "#334155", "width": 2, "dash": "dash"},
+        type="line",
+        x0=fee,
+        x1=fee,
+        y0=0,
+        y1=1,
+        yref="paper",
+        line={"color": "#334155",
+              "width": 2,
+              "dash": "dash",
+              },
     )
     figure.add_annotation(
-        x=fee, y=1, yref="paper", text=f"Submitted fee ${fee:,.2f}",
-        showarrow=False, xanchor="right", yanchor="bottom",
-        font={"size": 10, "color": "#334155"},
+        x=fee,
+        y=1,
+        yref="paper",
+        text=f"Submitted fee ${fee:,.2f}",
+        showarrow=False,
+        xanchor="right",
+        yanchor="bottom",
+        font={"size": 10,
+              "color": "#334155"
+              },
     )
     all_values = [
         value for point in view_model.points
@@ -64,12 +94,21 @@ def render_pca_scenario_funding_ranges(
         x_max += x_padding
 
     figure.update_layout(
-        title={"text": "Shortlist: CCC funding per patient-month", "font": {"size": 15}},
+        title={"text": "Shortlist: CCC funding per patient-month",
+               "font": {"size": 15}
+               },
         height=max(250, 92 + 54 * len(labels)),
-        margin={"l": 18, "r": 20, "t": 62, "b": 78},
+        margin={"l": 18,
+                "r": 20,
+                "t": 62,
+                "b": 78},
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        legend={"orientation": "h", "y": -0.22, "x": 0.5, "xanchor": "center"},
+        legend={"orientation": "h",
+                "y": -0.22,
+                "x": 0.5,
+                "xanchor": "center",
+                },
         yaxis={"autorange": "reversed"},
     )
     figure.update_xaxes(
@@ -88,6 +127,8 @@ def _hover_template(include_difference: bool) -> str:
         "%{customdata[4]}<br>Median CCC funding: $%{customdata[1]:,.2f}<br>"
         "Simulation P10–P90: $%{customdata[0]:,.2f}–$%{customdata[2]:,.2f}"
     )
+
     if include_difference:
         template += "<br>Median difference from reference: %{customdata[3]:+$,.2f}"
+
     return template + "<extra></extra>"
