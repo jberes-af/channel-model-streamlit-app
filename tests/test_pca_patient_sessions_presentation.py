@@ -8,7 +8,7 @@ import io
 
 from src.application.use_cases.pca import RunPcaAnalysisUseCase
 from src.application.use_cases.pca.pca_analysis_dtos import PatientMonthDetail
-from src.gui.streamlit.screens.pca.results import subsection_results_patient_detail_table as table, \
+from src.gui.streamlit.screens.pca.model.results import subsection_results_patient_detail_table as table, \
     subsection_results_session_durations as durations_gui
 from src.infrastructure.visualization.plotly.patient_sessions_scatter_renderer import (
     PlotlyPatientSessionsScatterRenderer,

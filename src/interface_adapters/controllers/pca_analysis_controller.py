@@ -7,7 +7,9 @@ from typing import Mapping
 
 from src.application.use_cases.pca.pca_analysis_dtos import PcaAnalysisRequest
 from src.application.use_cases.pca.pca_analysis_use_case import RunPcaAnalysisUseCase
+from src.application.use_cases.pca.pca_analysis_use_case import validate_request
 from src.interface_adapters.controllers.pca_analysis_inputs import PcaAnalysisInputs
+from src.interface_adapters.controllers.pca_analysis_inputs import PCA_DEFAULT_INPUTS
 from src.interface_adapters.presenters.pca_analysis_presenter import PcaAnalysisPresenter
 from src.interface_adapters.controllers.pca_wage_fee_comparison_controller import (
     PcaWageFeeComparisonController,
@@ -81,6 +83,12 @@ class PcaAnalysisController:
             ccc_device_collection_share=inputs.ccc_device_collection_share,
             device_code_prices=MappingProxyType(dict(self._device_code_prices)),
         )
+
+    def prepare_default_request(self) -> PcaAnalysisRequest:
+        """Build and validate the same request represented by GUI defaults."""
+        request = self.prepare_request(PCA_DEFAULT_INPUTS)
+        validate_request(request)
+        return request
 
     def calculate(
         self, request: PcaAnalysisRequest, source_simulation_id: int

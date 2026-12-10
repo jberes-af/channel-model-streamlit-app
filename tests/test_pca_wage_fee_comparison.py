@@ -19,7 +19,7 @@ from src.application.use_cases.pca.model_pca_device_service_scenario import (
     ModelPcaDeviceServiceScenario,
 )
 from src.interface_adapters.controllers.pca_analysis_controller import PcaAnalysisController
-from src.gui.streamlit.screens.pca.results.pca_wage_fee_csv import pca_wage_fee_csv
+from src.gui.streamlit.screens.pca.model.results.pca_wage_fee_csv import pca_wage_fee_csv
 
 
 def trial(

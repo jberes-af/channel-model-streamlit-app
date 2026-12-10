@@ -11,11 +11,14 @@ from src.gui.streamlit.screens.ccc_model.ccc_business_model_page import (
 from src.gui.streamlit.screens.partnership.partnership_model_page import (
     PartnershipModelPage
 )
-from src.gui.streamlit.screens.pca.pca_model_page import PcaAnalysisModelPage
+from src.gui.streamlit.screens.pca.model.pca_model_page import PcaAnalysisModelPage
+from src.gui.streamlit.screens.pca.comparison.pca_scenario_comparison_page import (
+    PcaScenarioComparisonPage,
+)
 from src.gui.streamlit.state.session_view_model_holder import (
     SessionViewModelHolder
 )
-from src.infrastructure.config.app_config import CPT_CODE_PRICES
+from src.infrastructure.config.app_config import CPT_CODE_PRICES, load_app_config
 from src.interface_adapters.presenters.channel_baseline_presenter import (
     ChannelBaselineViewModel,
 )
@@ -30,6 +33,9 @@ from src.main.compose_partnership_model import (
     build_partnership_model_dependencies
 )
 from src.main.compose_pca_analysis import build_pca_analysis_dependencies
+from src.main.compose_pca_scenario_comparison import (
+    build_pca_scenario_comparison_dependencies,
+)
 
 APP_NAME = "Economic Model"
 DEFAULT_ROUTE_ID = "pca"  # "ccc"  "partnership"  "pca"
@@ -78,9 +84,13 @@ def build_streamlit_app(
         pca_management_code_prices,
         pca_device_code_prices,
     )
-    pca_page = PcaAnalysisModelPage(
+    scenario_dependencies = build_pca_scenario_comparison_dependencies(
+        load_app_config().pca_scenario_comparison
+    )
+    pca_page = PcaAnalysisModelPage(pca_dependencies.controller, pca_holder)
+    scenario_page = PcaScenarioComparisonPage(
         pca_dependencies.controller,
-        pca_holder,
+        scenario_dependencies.controller,
     )
 
     app = StreamlitApp(
@@ -88,6 +98,7 @@ def build_streamlit_app(
         ccc_page=ccc_page,
         partnership_page=partnership_page,
         pca_analysis_page=pca_page,
+        pca_scenario_comparison_page=scenario_page,
         default_page_id=DEFAULT_ROUTE_ID,
         path_file_favicon=project_root / FILE_NAME_FAVICON,
     )

@@ -6,12 +6,13 @@ from types import MappingProxyType
 
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.pca_shared import (
+from src.gui.streamlit.screens.pca.shared.pca_shared import (
     to_decimal_type
 )
-from src.gui.streamlit.screens.pca.utils_pca_format import (
+from src.gui.streamlit.screens.pca.shared.utils_pca_format import (
     _format_expander_pca_rtm_reimbursement
 )
+from src.interface_adapters.controllers.pca_analysis_inputs import PCA_DEFAULT_INPUTS
 
 _CAPTION_LOOKUP: Mapping[str, str] = MappingProxyType({
     "caption_1": "Only the modeled qualifying share of patient-session "
@@ -42,7 +43,7 @@ def render_rtm_reimbursement_assumptions(
                     "Session Time Qualifying for Management (%)",
                     0,
                     100,
-                    95,
+                    int(PCA_DEFAULT_INPUTS.qualifying_management_time_share * 100),
                     key="pca_qualifying_share_pct",
                     help=
                     "Provisional 95% assumption. Fractional qualifying minutes are "
@@ -52,7 +53,7 @@ def render_rtm_reimbursement_assumptions(
                 st.slider(
                     "Management-service Eligibility (%)",
                     0,
-                    100,
+                    int(PCA_DEFAULT_INPUTS.management_service_eligibility * 100),
                     100,
                     key="pca_management_eligibility_pct",
                     help=
@@ -63,7 +64,7 @@ def render_rtm_reimbursement_assumptions(
                     "Qualifying Interaction Eligibility (%)",
                     0,
                     100,
-                    95,
+                    int(PCA_DEFAULT_INPUTS.qualifying_live_interaction_eligibility * 100),
                     key="pca_live_eligibility_pct",
                     help=
                     "Provisional assumption consistent with the existing Partnership Model.",
@@ -72,7 +73,7 @@ def render_rtm_reimbursement_assumptions(
                 st.slider(
                     "Collection realization (%)",
                     0,
-                    100,
+                    int(PCA_DEFAULT_INPUTS.collection_realization * 100),
                     100,
                     key="pca_collection_pct",
                     help=

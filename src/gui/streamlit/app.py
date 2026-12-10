@@ -13,7 +13,10 @@ from src.gui.streamlit.screens.ccc_model.ccc_business_model_page import (
 from src.gui.streamlit.screens.partnership.partnership_model_page import (
     PartnershipModelPage
 )
-from src.gui.streamlit.screens.pca.pca_model_page import PcaAnalysisModelPage
+from src.gui.streamlit.screens.pca.model.pca_model_page import PcaAnalysisModelPage
+from src.gui.streamlit.screens.pca.comparison.pca_scenario_comparison_page import (
+    PcaScenarioComparisonPage,
+)
 
 
 class StreamlitApp:
@@ -24,6 +27,7 @@ class StreamlitApp:
             ccc_page: CCCBusinessModelPage,
             partnership_page: PartnershipModelPage,
             pca_analysis_page: PcaAnalysisModelPage,
+            pca_scenario_comparison_page: PcaScenarioComparisonPage,
             default_page_id: str,
             path_file_favicon: Path,
     ) -> None:
@@ -31,6 +35,7 @@ class StreamlitApp:
         self._ccc_page = ccc_page
         self._partnership_page = partnership_page
         self._pca_analysis_page = pca_analysis_page
+        self._pca_scenario_comparison_page = pca_scenario_comparison_page
         self._default_page_id = default_page_id
         self._path_file_favicon = path_file_favicon
 
@@ -42,6 +47,7 @@ class StreamlitApp:
             ccc_page=self._ccc_page,
             partnership_page=self._partnership_page,
             pca_analysis_page=self._pca_analysis_page,
+            pca_scenario_comparison_page=self._pca_scenario_comparison_page,
         )
 
     def _configure_page(self) -> None:

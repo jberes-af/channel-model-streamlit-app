@@ -14,6 +14,7 @@ def test_router_registers_only_bound_render_methods_in_sidebar(monkeypatch):
     ccc = PageObject()
     partnership = PageObject()
     pca = PageObject()
+    scenario = PageObject()
     page_defs = []
 
     def page(callable_, **kwargs):
@@ -29,20 +30,22 @@ def test_router_registers_only_bound_render_methods_in_sidebar(monkeypatch):
 
     monkeypatch.setattr(router.st, "Page", page)
     monkeypatch.setattr(router.st, "navigation", navigation)
-    router.run_router("ccc", ccc, partnership, pca)
+    router._validate_pages("pca_scenario_comparison")
+    router.run_router("pca", ccc, partnership, pca, scenario)
 
-    assert len(page_defs) == 3
+    assert len(page_defs) == 4
     expected_pages = {
         "CCC Business Model": (
             ccc,
-            {"title": "CCC Business Model", "url_path": "ccc", "default": True},
+            {"title": "CCC Business Model", "url_path": "ccc", "default": False, "visibility": "hidden"},
         ),
-        "Partnership Model": (
+        ":material/handshake: Partnership Model": (
             partnership,
             {
-                "title": "Partnership Model",
+                "title": ":material/handshake: Partnership Model",
                 "url_path": "partnership",
                 "default": False,
+                "visibility": "hidden",
             },
         ),
         "PCA Analysis Model": (
@@ -50,11 +53,29 @@ def test_router_registers_only_bound_render_methods_in_sidebar(monkeypatch):
             {
                 "title": "PCA Analysis Model",
                 "url_path": "pca-analysis",
+                "default": True,
+            },
+        ),
+        "PCA Scenario Comparison": (
+            scenario,
+            {
+                "title": "PCA Scenario Comparison",
+                "url_path": "pca-scenario-comparison",
                 "default": False,
             },
         ),
     }
-    assert {kwargs["title"] for _, kwargs in page_defs} == set(expected_pages)
+    assert [kwargs["title"] for _, kwargs in page_defs] == [
+        "PCA Analysis Model",
+        "PCA Scenario Comparison",
+        ":material/handshake: Partnership Model",
+        "CCC Business Model",
+    ]
+    visible_titles = [
+        kwargs["title"] for _, kwargs in page_defs
+        if kwargs.get("visibility") != "hidden"
+    ]
+    assert visible_titles == ["PCA Analysis Model", "PCA Scenario Comparison"]
     for render_method, kwargs in page_defs:
         page_object, expected_kwargs = expected_pages[kwargs["title"]]
         assert render_method.__self__ is page_object

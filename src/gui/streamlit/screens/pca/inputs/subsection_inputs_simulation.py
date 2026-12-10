@@ -4,12 +4,13 @@ from decimal import Decimal
 
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.pca_shared import (
+from src.gui.streamlit.screens.pca.shared.pca_shared import (
     to_decimal_type
 )
-from src.gui.streamlit.screens.pca.utils_pca_format import (
+from src.gui.streamlit.screens.pca.shared.utils_pca_format import (
     _format_expander_pca_simulation
 )
+from src.interface_adapters.controllers.pca_analysis_inputs import PCA_DEFAULT_INPUTS
 
 
 def render_simulation_inputs(
@@ -30,7 +31,7 @@ def render_simulation_inputs(
                     "Random Seed",
                     min_value=0,
                     max_value=2_147_483_647,
-                    value=2026,
+                    value=PCA_DEFAULT_INPUTS.random_seed,
                     step=1,
                     key="pca_random_seed",
                     help=
@@ -41,7 +42,7 @@ def render_simulation_inputs(
                     "Simulation Trials",
                     min_value=1,
                     max_value=5000,
-                    value=500,
+                    value=PCA_DEFAULT_INPUTS.simulation_trials,
                     step=1,
                     key="pca_simulation_trials",
                     help="Summaries are empirical simulation percentiles, "
@@ -52,7 +53,7 @@ def render_simulation_inputs(
             fee = to_decimal_type(st.number_input(
                 "CCC Fee per Patient-Month ($)",
                 min_value=0.0,
-                value=50.0,
+                value=float(PCA_DEFAULT_INPUTS.bundled_fee_per_patient_month),
                 step=0.01,
                 key="pca_ccc_fee",
                 help=
@@ -63,7 +64,7 @@ def render_simulation_inputs(
             pca_hourly_wage = to_decimal_type(st.number_input(
                 "PCA Hourly Wage ($)",
                 min_value=0.0,
-                value=30.0,
+                value=float(PCA_DEFAULT_INPUTS.pca_hourly_wage),
                 step=0.50,
                 key="pca_hourly_wage",
                 help="Assumed value; not a verified market wage.",

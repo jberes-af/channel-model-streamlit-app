@@ -4,6 +4,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from types import MappingProxyType
+from src.application.use_cases.pca.pca_scenario_comparison_dtos import (
+    PcaScenarioComparisonSettings,
+)
 
 CPT_CODE_PRICES: Mapping[str, Decimal] = MappingProxyType({
     "98975": Decimal("21.71"),
@@ -132,6 +135,20 @@ CHANNEL_CPT_PRICE_SOURCE = (
 )
 
 
+PCA_SCENARIO_COMPARISON_SETTINGS = PcaScenarioComparisonSettings(
+    session_count_modes=(2, 3, 4),
+    session_duration_modes=(Decimal("10"), Decimal("20"), Decimal("30")),
+    device_mode_candidates=("off", "on", "both"),
+    default_device_modes=("both",),
+    management_allocations_pct=((50, 25), (60, 25), (70, 20)),
+    device_allocations_pct=((50, 25), (60, 25), (0, 0)),
+    device_day_band_weights=(Decimal("0.07"), Decimal("0.43"), Decimal("0.50")),
+    device_service_eligibility=Decimal("1"),
+    trials_per_scenario=500,
+    maximum_scenarios=120,
+)
+
+
 @dataclass(frozen=True)
 class AppConfig:
     channel_year: int = 2026
@@ -149,6 +166,9 @@ class AppConfig:
     channel_collection_rate: Decimal = CHANNEL_COLLECTION_RATE
     channel_ccm_staff_cost_per_hour: Decimal = CHANNEL_CCM_STAFF_COST_PER_HOUR
     channel_rpm_staff_cost_per_hour: Decimal = CHANNEL_RPM_STAFF_COST_PER_HOUR
+    pca_scenario_comparison: PcaScenarioComparisonSettings = (
+        PCA_SCENARIO_COMPARISON_SETTINGS
+    )
 
 
 def load_app_config() -> AppConfig:

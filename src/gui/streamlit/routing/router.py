@@ -8,13 +8,16 @@ from src.gui.streamlit.screens.ccc_model.ccc_business_model_page import (
 from src.gui.streamlit.screens.partnership.partnership_model_page import (
     PartnershipModelPage
 )
-from src.gui.streamlit.screens.pca.pca_model_page import PcaAnalysisModelPage
+from src.gui.streamlit.screens.pca.model.pca_model_page import PcaAnalysisModelPage
+from src.gui.streamlit.screens.pca.comparison.pca_scenario_comparison_page import (
+    PcaScenarioComparisonPage,
+)
 
 
 def _validate_pages(
         default_page_id: str,
 ):
-    valid_page_ids = {"ccc", "partnership", "pca"}
+    valid_page_ids = {"ccc", "partnership", "pca", "pca_scenario_comparison"}
 
     if default_page_id not in valid_page_ids:
         raise ValueError(
@@ -43,6 +46,7 @@ def run_router(
         ccc_page: CCCBusinessModelPage,
         partnership_page: PartnershipModelPage,
         pca_analysis_page: PcaAnalysisModelPage,
+        pca_scenario_comparison_page: PcaScenarioComparisonPage,
 ):
     _validate_pages(default_page_id)
 
@@ -50,9 +54,15 @@ def run_router(
         [
             st.Page(
                 pca_analysis_page.render,
-                title=":material/headset_mic: PCA Analysis Model",
+                title="PCA Analysis Model",
                 url_path="pca-analysis",
                 default=default_page_id == "pca",
+            ),
+            st.Page(
+                pca_scenario_comparison_page.render,
+                title="PCA Scenario Comparison",
+                url_path="pca-scenario-comparison",
+                default=default_page_id == "pca_scenario_comparison",
             ),
             st.Page(
                 partnership_page.render,

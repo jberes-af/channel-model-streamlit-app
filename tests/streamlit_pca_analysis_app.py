@@ -2,12 +2,12 @@
 
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.pca_model_page import PcaAnalysisModelPage
+from src.gui.streamlit.screens.pca.model.pca_model_page import PcaAnalysisModelPage
 from src.gui.streamlit.state.session_view_model_holder import SessionViewModelHolder
-from src.gui.streamlit.screens.pca.service_fee.section_pca_service_fee_assessment import (
+from src.gui.streamlit.screens.pca.model.service_fee.section_pca_service_fee_assessment import (
     render_pca_service_fee_assessment,
 )
-from src.gui.streamlit.screens.pca.pca_state_keys import (
+from src.gui.streamlit.screens.pca.shared.pca_state_keys import (
     PCA_ANALYSIS_RUN_ID_KEY,
 )
 from src.gui.streamlit.screens.session_state_keys import PCA_ANALYSIS_LAST_REQUEST_KEY

@@ -6,10 +6,10 @@ from types import MappingProxyType
 
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.pca_shared import (
+from src.gui.streamlit.screens.pca.shared.pca_shared import (
     to_decimal_type,
 )
-from src.gui.streamlit.screens.pca.utils_pca_format import (
+from src.gui.streamlit.screens.pca.shared.utils_pca_format import (
     _format_expander_pca_distribution
 )
 from src.infrastructure.visualization.plotly.triangular_distribution_renderer import (
@@ -20,6 +20,7 @@ from src.interface_adapters.view_models.common.charts_view_model import (
 )
 from src.interface_adapters.controllers.pca_analysis_inputs import (
     DistributionInputs,
+    PCA_DEFAULT_INPUTS,
 )
 
 _CAPTIONS_LOOKUP: Mapping[str, str] = MappingProxyType({
@@ -57,9 +58,9 @@ def render_distributions(
             minimum_key="pca_min_count_interactions",
             mode_key="pca_mode_count_interactions",
             maximum_key="pca_max_count_interactions",
-            default_minimum=1,
-            default_mode=3,
-            default_maximum=5,
+            default_minimum=int(PCA_DEFAULT_INPUTS.session_count_distribution.minimum),
+            default_mode=int(PCA_DEFAULT_INPUTS.session_count_distribution.mode),
+            default_maximum=int(PCA_DEFAULT_INPUTS.session_count_distribution.maximum),
             chart_key="pca_interactions_triangle_chart",
             integer_values=True,
         )
@@ -69,9 +70,9 @@ def render_distributions(
             minimum_key="pca_min_session_minutes",
             mode_key="pca_mode_session_minutes",
             maximum_key="pca_max_session_minutes",
-            default_minimum=5,
-            default_mode=10,
-            default_maximum=20,
+            default_minimum=int(PCA_DEFAULT_INPUTS.session_duration_distribution.minimum),
+            default_mode=int(PCA_DEFAULT_INPUTS.session_duration_distribution.mode),
+            default_maximum=int(PCA_DEFAULT_INPUTS.session_duration_distribution.maximum),
             chart_key="pca_session_duration_triangle_chart",
             integer_values=False,
         )

@@ -1,17 +1,17 @@
 # src/gui/streamlit/screens/pca/inputs/subsection_inputs_pca_availability.py
-from cProfile import label
 from decimal import Decimal
 
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.pca_shared import (
+from src.gui.streamlit.screens.pca.shared.pca_shared import (
     to_decimal_type,
     PcaTimeAvailabilityInputs,
     PCA_INPUTS_TEXT_NOTES_LOOKUP,
 )
-from src.gui.streamlit.screens.pca.utils_pca_format import (
+from src.gui.streamlit.screens.pca.shared.utils_pca_format import (
     _format_expander_pca_availability,
 )
+from src.interface_adapters.controllers.pca_analysis_inputs import PCA_DEFAULT_INPUTS
 
 
 def render_pca_time_availability(
@@ -36,7 +36,7 @@ def render_pca_time_availability(
                 st.number_input(
                     "Weeks per Month",
                     min_value=0.01,
-                    value=4.0,
+                    value=float(PCA_DEFAULT_INPUTS.weeks_per_month),
                     step=0.1,
                     key="pca_weeks_per_month",
                     help=PCA_INPUTS_TEXT_NOTES_LOOKUP["pca_availability_weeks"],
@@ -52,7 +52,7 @@ def render_pca_time_availability(
                 st.number_input(
                     "Paid Hours per Week",
                     min_value=0.0,
-                    value=40.0,
+                    value=float(PCA_DEFAULT_INPUTS.weekly_paid_hours),
                     step=1.0,
                     key="pca_paid_hours",
                     help=PCA_INPUTS_TEXT_NOTES_LOOKUP["pca_availability_paid_hours"],
@@ -64,7 +64,7 @@ def render_pca_time_availability(
                     "Productive Time as %-of-Paid-Time",
                     0,
                     100,
-                    95,
+                    int(PCA_DEFAULT_INPUTS.productive_time_fraction * 100),
                     key="pca_productivity_pct",
                     help=PCA_INPUTS_TEXT_NOTES_LOOKUP["pca_availability_productivity"],
                 )) / Decimal(100)
@@ -72,7 +72,7 @@ def render_pca_time_availability(
             coordination = to_decimal_type(
                 st.slider(
                     "Coordination with Practitioner as %-of-Paid-Time",
-                    0,
+                    int(PCA_DEFAULT_INPUTS.coordination_time_fraction * 100),
                     100,
                     0,
                     key="pca_coordination_pct",

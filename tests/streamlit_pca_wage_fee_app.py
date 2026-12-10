@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.pca_model_page import PcaAnalysisModelPage
+from src.gui.streamlit.screens.pca.model.pca_model_page import PcaAnalysisModelPage
 from src.gui.streamlit.state.session_view_model_holder import SessionViewModelHolder
 from src.infrastructure.config.app_config import CPT_CODE_PRICES
 from src.interface_adapters.view_models.pca_analysis_view_model import PcaAnalysisViewModel

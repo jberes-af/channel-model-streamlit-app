@@ -4,10 +4,10 @@ from decimal import Decimal
 
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.pca_shared import (
+from src.gui.streamlit.screens.pca.shared.pca_shared import (
     PCA_INPUTS_TEXT_NOTES_LOOKUP,
 )
-from src.gui.streamlit.screens.pca.utils_pca_format import (
+from src.gui.streamlit.screens.pca.shared.utils_pca_format import (
     _format_expander_pca_revenue_sharing
 )
 from src.infrastructure.visualization.plotly.collection_share_donut_renderer import (
@@ -16,6 +16,7 @@ from src.infrastructure.visualization.plotly.collection_share_donut_renderer imp
 from src.interface_adapters.view_models.common.charts_view_model import (
     CollectionShareDonutViewModel,
 )
+from src.interface_adapters.controllers.pca_analysis_inputs import PCA_DEFAULT_INPUTS
 
 PRACTITIONER_MINUTES_SHARE_KEY = "pca_practitioner_minutes_share_pct"
 CCC_MINUTES_SHARE_KEY = "pca_ccc_minutes_share_pct"
@@ -66,6 +67,8 @@ def _initialize_allocation_state(
         p_lock_key: str,
         c_share_key: str,
         c_lock_key: str,
+        practitioner_default: int = 50,
+        ccc_default: int = 25,
 ) -> None:
     """Initialize missing state and repair invalid state before widget creation.
     Non-finite or non-integral values reset to the existing defaults; integral
@@ -74,8 +77,8 @@ def _initialize_allocation_state(
     at the remainder.
     """
     state = st.session_state
-    state.setdefault(p_share_key, 50)
-    state.setdefault(c_share_key, 25)
+    state.setdefault(p_share_key, practitioner_default)
+    state.setdefault(c_share_key, ccc_default)
     state.setdefault(p_lock_key, False)
     state.setdefault(c_lock_key, False)
 
@@ -84,8 +87,8 @@ def _initialize_allocation_state(
     if not isinstance(state[c_lock_key], bool):
         state[c_lock_key] = False
 
-    practitioner = _whole_percentage(state[p_share_key], 50, )
-    ccc = _whole_percentage(state[c_share_key], 25)
+    practitioner = _whole_percentage(state[p_share_key], practitioner_default)
+    ccc = _whole_percentage(state[c_share_key], ccc_default)
     if practitioner + ccc > 100:
         practitioner_locked = state[p_lock_key]
         ccc_locked = state[c_lock_key]
@@ -317,6 +320,10 @@ def render_rtm_revenue_percent_allocations(
         p_lock_key=PRACTITIONER_MINUTES_LOCK_KEY,
         c_share_key=CCC_MINUTES_SHARE_KEY,
         c_lock_key=CCC_MINUTES_LOCK_KEY,
+        practitioner_default=int(
+            PCA_DEFAULT_INPUTS.practitioner_minutes_collection_share * 100
+        ),
+        ccc_default=int(PCA_DEFAULT_INPUTS.ccc_minutes_collection_share * 100),
     )
 
     _initialize_allocation_state(
@@ -324,6 +331,8 @@ def render_rtm_revenue_percent_allocations(
         p_lock_key=PRACTITIONER_DEVICE_LOCK_KEY,
         c_share_key=CCC_DEVICE_SHARE_KEY,
         c_lock_key=CCC_DEVICE_LOCK_KEY,
+        practitioner_default=50,
+        ccc_default=25,
     )
     if include_device_monitoring:
         _save_device_allocation_draft()

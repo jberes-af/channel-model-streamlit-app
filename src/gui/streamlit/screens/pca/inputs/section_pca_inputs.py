@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.pca_shared import (
+from src.gui.streamlit.screens.pca.shared.pca_shared import (
     PCA_INPUTS_TEXT_NOTES_LOOKUP,
 )
 from src.gui.streamlit.screens.pca.inputs.subsection_inputs_pca_availability import (

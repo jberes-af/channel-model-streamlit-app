@@ -5,7 +5,7 @@ from dataclasses import replace
 import streamlit as st
 
 from src.application.use_cases.pca.pca_analysis_use_case import RunPcaAnalysisUseCase
-from src.gui.streamlit.screens.pca.section_pca_patient_sessions import (
+from src.gui.streamlit.screens.pca.model.section_pca_patient_sessions import (
     render_patient_sessions_section,
 )
 from test_pca_analysis_model import request

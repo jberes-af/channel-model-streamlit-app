@@ -4,11 +4,11 @@ from decimal import Decimal
 
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.utils_pca_format import (
+from src.gui.streamlit.screens.pca.shared.utils_pca_format import (
     _format_expander_pca_device_monitoring_included
 )
 
-from src.gui.streamlit.screens.pca.pca_state_keys import (
+from src.gui.streamlit.screens.pca.shared.pca_state_keys import (
     PCA_DEVICE_SERVICE_SCENARIO_EXPANDER,
     DEVICE_SCENARIO_INCLUDED_KEY,
     DEVICE_0_1_WEIGHT_KEY,
@@ -16,6 +16,8 @@ from src.gui.streamlit.screens.pca.pca_state_keys import (
     DEVICE_ELIGIBILITY_KEY,
 
 )
+from src.infrastructure.config.app_config import PCA_SCENARIO_COMPARISON_SETTINGS
+from src.interface_adapters.controllers.pca_analysis_inputs import PCA_DEFAULT_INPUTS
 
 ZERO = Decimal("0")
 EXCLUDED_DEVICE_WEIGHTS = (ZERO, ZERO, ZERO)
@@ -28,7 +30,7 @@ def _render_day_period_weight():
             "0–1 Days (%)",
             min_value=0,
             max_value=100,
-            value=7,
+            value=int(PCA_SCENARIO_COMPARISON_SETTINGS.device_day_band_weights[0] * 100),
             step=1,
             disabled=False,
             key=DEVICE_0_1_WEIGHT_KEY,
@@ -38,7 +40,7 @@ def _render_day_period_weight():
             "2–15 Days (%)",
             min_value=0,
             max_value=100,
-            value=43,
+            value=int(PCA_SCENARIO_COMPARISON_SETTINGS.device_day_band_weights[1] * 100),
             step=1,
             disabled=False,
             key=DEVICE_2_15_WEIGHT_KEY,
@@ -72,7 +74,7 @@ def _render_device_eligibility():
             "Device Service Eligibility (%)",
             min_value=0,
             max_value=100,
-            value=100,
+            value=int(PCA_SCENARIO_COMPARISON_SETTINGS.device_service_eligibility * 100),
             step=1,
             disabled=False,
             key=DEVICE_ELIGIBILITY_KEY,
@@ -100,7 +102,7 @@ def render_device_service_assumptions(
     ):
         include = st.checkbox(
             "Include RTM Device Monitoring in Model",
-            value=False,
+            value=PCA_DEFAULT_INPUTS.include_device_service_scenario,
             key=DEVICE_SCENARIO_INCLUDED_KEY,
             help=("Unchecked excludes device units, collections, and device allocations from model"
                   " and includes services only for management time activity"),
