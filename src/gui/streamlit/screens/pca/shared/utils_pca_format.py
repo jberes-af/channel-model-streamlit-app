@@ -5,6 +5,7 @@ import streamlit as st
 from src.gui.streamlit.screens.pca.shared.pca_state_keys import (
     PCA_SERVICE_FEE_ASSESS_BUTTON_KEY,
     PCA_DEVICE_SERVICE_SCENARIO_EXPANDER,
+    PCA_COMPARE_SCENARIOS_BUTTON_KEY,
 )
 
 DARK_ORANGE: str = "#D4861E"
@@ -37,6 +38,26 @@ def format_button_pca_assess_fee() -> None:
         }}
 
         .st-key-{PCA_SERVICE_FEE_ASSESS_BUTTON_KEY} button p {{
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: {WHITE};
+        }}
+        </style>
+        """
+    )
+
+
+def format_button_compare_scenarios() -> None:
+    st.html(
+        f"""
+        <style>
+        .st-key-{PCA_COMPARE_SCENARIOS_BUTTON_KEY} button {{
+            background-color: {DARK_ORANGE};
+            color: {WHITE};
+            border-color: {DARK_ORANGE};
+        }}
+
+        .st-key-{PCA_COMPARE_SCENARIOS_BUTTON_KEY} button p {{
             font-size: 1.25rem;
             font-weight: 600;
             color: {WHITE};
@@ -194,6 +215,7 @@ def format_metric_card_peach_pca_wages_fee() -> None:
         </style>
         """
     )
+
 
 # --- EXPANDERS
 

@@ -19,7 +19,7 @@ from src.infrastructure.visualization.plotly.pca_scenario_funding_range_renderer
 from src.infrastructure.visualization.plotly.pca_scenario_scatter_renderer import (
     render_pca_scenario_scatter,
 )
-from src.gui.streamlit.screens.pca.comparison import pca_scenario_dashboard as dashboard_gui
+from src.gui.streamlit.screens.pca.comparison import results_dashboard_pca_comparison as dashboard_gui
 from src.interface_adapters.presenters.pca_scenario_dashboard_presenter import (
     PcaScenarioDashboardPresenter,
 )

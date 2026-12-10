@@ -27,7 +27,7 @@ PCA_SERVICE_FEE_TABLE_EXPANDER_KEY = "pca_service_fee_trial_table_expander"
 PCA_SERVICE_FEE_HISTOGRAM_KEY = "pca_service_fee_cost_histogram"
 PCA_SERVICE_FEE_COMPARISON_CHART_KEY = "pca_service_fee_comparison_chart"
 
-
+PCA_COMPARE_SCENARIOS_BUTTON_KEY = "pca_run_scenario_comparison_button"
 
 PCA_DEVICE_SERVICE_SCENARIO_EXPANDER = "pca_device_service_scenario_expander"
 

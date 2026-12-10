@@ -3,7 +3,7 @@
 from decimal import Decimal
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.comparison.pca_scenario_comparison_page import (
+from src.gui.streamlit.screens.pca.comparison.page_pca_comparison import (
     PcaScenarioComparisonPage,
 )
 from src.gui.streamlit.state.session_view_model_holder import SessionViewModelHolder

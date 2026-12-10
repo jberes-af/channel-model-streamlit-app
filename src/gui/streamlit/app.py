@@ -14,7 +14,7 @@ from src.gui.streamlit.screens.partnership.partnership_model_page import (
     PartnershipModelPage
 )
 from src.gui.streamlit.screens.pca.model.pca_model_page import PcaAnalysisModelPage
-from src.gui.streamlit.screens.pca.comparison.pca_scenario_comparison_page import (
+from src.gui.streamlit.screens.pca.comparison.page_pca_comparison import (
     PcaScenarioComparisonPage,
 )
 
