@@ -43,7 +43,9 @@ def render_run_comparison_button(
     clicked = st.button(
         "Run Scenario Comparison",
         type="primary",
-        disabled=(comparison_request is None or bool(error) or scenario_count == 0),
+        disabled=(comparison_request is None
+                  or bool(error) or scenario_count == 0
+                  ),
         key=PCA_COMPARE_SCENARIOS_BUTTON_KEY,
     )
 
@@ -64,7 +66,9 @@ def render_saved_result(
         current_request: PcaScenarioComparisonRequest | None,
         current_base_revision: int,
 ) -> None:
-    saved: PcaScenarioComparisonViewModel | None = st.session_state.get(RESULT_KEY)
+    saved: PcaScenarioComparisonViewModel | None = (
+        st.session_state.get(RESULT_KEY)
+    )
     saved_request = st.session_state.get(REQUEST_KEY)
     if saved is None:
         return
@@ -72,39 +76,56 @@ def render_saved_result(
     st.markdown("### Outputs")
     if (
             saved_request != current_request
-            or st.session_state.get(SUBMITTED_BASE_REVISION_KEY) != current_base_revision
+            or (st.session_state.get(SUBMITTED_BASE_REVISION_KEY)
+                != current_base_revision)
     ):
-        st.warning("Scenario comparison is stale. Run it again to use current assumptions.")
+        st.warning("Scenario comparison is stale. Run it again to use "
+                   "current assumptions.")
 
     if saved_request is not None:
         render_pca_scenario_dashboard(saved, saved_request)
     response = saved.response
 
-    st.markdown("**Funding ranking**")
-    st.caption(
-        f"Seed {response.random_seed}; {response.trials_per_scenario} trials per scenario. "
-        f"Fee: ${response.fee_per_patient_month:,.2f} per admitted patient-month. "
-        "Coverage is the share of valid, positive-patient trials where assigned CCC "
-        "management plus device receipts meet the fee."
-    )
-    st.caption(
-        "A higher CCC allocation can improve fee coverage without increasing total "
-        "collections. Total modeled collections and Alerta Family receipts are shown below."
-    )
+    with st.expander(
+            "**Funding ranking **",
+            expanded=False,
+    ):
 
-    records = [_scenario_record(item) for item in response.scenarios]
-    st.dataframe(pd.DataFrame(records), hide_index=True, width="stretch")
-    csv_buffer = StringIO()
+        # st.markdown("**Funding ranking**")
+        st.caption(
+            f"Seed {response.random_seed}; {response.trials_per_scenario} "
+            f"trials per scenario. "
+            f"Fee: ${response.fee_per_patient_month:,.2f} per admitted "
+            f"patient-month. "
+            "Coverage is the share of valid, positive-patient trials "
+            "where assigned CCC "
+            "management plus device receipts meet the fee."
+        )
+        st.caption(
+            "A higher CCC allocation can improve fee coverage without "
+            "increasing total "
+            "collections. Total modeled collections and Alerta Family "
+            "receipts are shown below."
+        )
 
-    if records:
-        writer = csv.DictWriter(csv_buffer, fieldnames=list(records[0]))
-        writer.writeheader()
-        writer.writerows(records)
-    st.download_button(
-        "Download scenario comparison CSV",
-        data=csv_buffer.getvalue(),
-        file_name="pca_scenario_comparison.csv",
-        mime="text/csv",
-        key="pca_scenario_comparison_csv",
-        disabled=not records,
-    )
+        records = [_scenario_record(item) for item in response.scenarios]
+        st.dataframe(
+            pd.DataFrame(records),
+            hide_index=True,
+            width="stretch",
+        )
+        csv_buffer = StringIO()
+
+        if records:
+            writer = csv.DictWriter(csv_buffer, fieldnames=list(records[0]))
+            writer.writeheader()
+            writer.writerows(records)
+
+        st.download_button(
+            "Download scenario comparison CSV",
+            data=csv_buffer.getvalue(),
+            file_name="pca_scenario_comparison.csv",
+            mime="text/csv",
+            key="pca_scenario_comparison_csv",
+            disabled=not records,
+        )
