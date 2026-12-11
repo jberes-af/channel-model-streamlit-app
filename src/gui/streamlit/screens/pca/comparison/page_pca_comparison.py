@@ -24,6 +24,22 @@ from src.gui.streamlit.screens.pca.comparison.run_pca_comparison_run_comparison 
     render_run_comparison_button,
     render_saved_result,
 )
+from src.gui.streamlit.screens.pca.comparison.input_section_parameters_pca_comparison import (
+    REQUEST_KEY as PUBLISHED_COMPARISON_REQUEST_KEY,
+    RESULT_KEY as PUBLISHED_COMPARISON_RESULT_KEY,
+)
+from src.gui.streamlit.screens.pca.comparison.results_section_pca_run_scenario_validation import (
+    render_pca_run_scenario_validation_section,
+)
+from src.interface_adapters.presenters.pca_run_scenario_validation_presenter import (
+    PcaRunScenarioValidationPresenter,
+)
+from src.interface_adapters.view_models.pca_analysis_view_model import (
+    PcaAnalysisViewModel,
+)
+from src.gui.streamlit.state.session_view_model_holder import (
+    SessionViewModelHolder,
+)
 from src.interface_adapters.controllers.pca_analysis_controller import (
     PcaAnalysisController, )
 from src.interface_adapters.controllers.pca_scenario_comparison_controller import (
@@ -41,9 +57,11 @@ class PcaScenarioComparisonPage:
             self,
             pca_controller: PcaAnalysisController,
             comparison_controller: PcaScenarioComparisonController,
+            pca_view_model_holder: SessionViewModelHolder[PcaAnalysisViewModel],
     ) -> None:
         self._pca_controller = pca_controller
         self._comparison_controller = comparison_controller
+        self._pca_view_model_holder = pca_view_model_holder
 
     def render(self) -> None:
         st.title("PCA Scenario Comparison")
@@ -74,6 +92,24 @@ class PcaScenarioComparisonPage:
             current_request=prepared.comparison_request,
             current_base_revision=prepared.base_revision,
         )
+        self._render_validation_check()
+
+    def _render_validation_check(self) -> None:
+        pca_request = st.session_state.get(PCA_ANALYSIS_LAST_REQUEST_KEY)
+        pca_view_model = self._pca_view_model_holder.get()
+        comparison_request = st.session_state.get(
+            PUBLISHED_COMPARISON_REQUEST_KEY
+        )
+        comparison_view_model = st.session_state.get(
+            PUBLISHED_COMPARISON_RESULT_KEY
+        )
+        validation_view_model = PcaRunScenarioValidationPresenter().present(
+            pca_request=pca_request,
+            pca_view_model=pca_view_model,
+            comparison_request=comparison_request,
+            comparison_view_model=comparison_view_model,
+        )
+        render_pca_run_scenario_validation_section(validation_view_model)
 
     def _control_buttons(self):
         default_request = self._pca_controller.prepare_default_request()

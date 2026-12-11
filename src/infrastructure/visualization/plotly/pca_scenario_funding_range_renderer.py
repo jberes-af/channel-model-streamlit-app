@@ -97,18 +97,25 @@ def render_pca_scenario_funding_ranges(
         title={"text": "Shortlist: CCC funding per patient-month",
                "font": {"size": 15}
                },
-        height=max(250, 92 + 54 * len(labels)),
+        height=max(390,
+                   92 + 54 * len(labels)
+                   ),
         margin={"l": 18,
                 "r": 20,
                 "t": 62,
-                "b": 78},
+                "b": 105},
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        legend={"orientation": "h",
-                "y": -0.22,
-                "x": 0.5,
-                "xanchor": "center",
-                },
+
+        legend={
+            "orientation": "h",
+            "x": 0.5,
+            "xref": "container",
+            "xanchor": "center",
+            "y": 0.02,
+            "yref": "container",
+            "yanchor": "bottom",
+        },
         yaxis={"autorange": "reversed"},
     )
     figure.update_xaxes(

@@ -49,4 +49,4 @@ def test_fee_funding_expander_uses_last_successful_response_without_rerunning_mo
     assert app.session_state["pca_analysis_model_last_successful_request"] == (
         successful_request
     )
-    assert any("draft assumptions have changed" in item.value for item in app.warning)
+    assert any("model inputs have changed" in item.value.lower() for item in app.warning)

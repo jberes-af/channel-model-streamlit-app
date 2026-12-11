@@ -1,4 +1,4 @@
-# src/gui/streamlit/screens/pca/service_fee/section_pca_ccc_fee_funding.py
+# src/gui/streamlit/screens/pca/model/service_fee/section_pca_ccc_fee_funding.py
 
 import streamlit as st
 
@@ -293,15 +293,15 @@ def _render_component_pool_comparison(result, device_service) -> None:
         remainder=remainder,
     )
 
+    st.caption(
+        "Pools are shown after the component-specific practitioner share. "
+        f"The {_money(result.fee_per_patient_month)} fixed fee is compared "
+        "with the combined pool as an alternative to CCC percentage allocations; "
+        "percentage receipts are not deducted again."
+    )
     if not device_service.response.include_device_service_scenario:
         st.caption("Device-service scenario excluded; "
                    "combined pool equals management-only pool.")
-    else:
-        st.caption(
-            "Pools are shown after the component-specific practitioner share. "
-            "The $50 fixed fee is compared with the combined pool as an alternative "
-            "to CCC percentage allocations; percentage receipts are not deducted again."
-        )
 
 
 def render_ccc_fee_funding_analysis(

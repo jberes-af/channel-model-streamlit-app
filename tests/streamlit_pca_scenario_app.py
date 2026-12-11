@@ -51,4 +51,4 @@ class _CountingUseCase:
 
 
 scenario.controller._use_case = _CountingUseCase()
-PcaScenarioComparisonPage(primary.controller, scenario.controller).render()
+PcaScenarioComparisonPage(primary.controller, scenario.controller, holder).render()

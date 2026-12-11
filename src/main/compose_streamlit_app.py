@@ -91,6 +91,7 @@ def build_streamlit_app(
     scenario_page = PcaScenarioComparisonPage(
         pca_dependencies.controller,
         scenario_dependencies.controller,
+        pca_holder,
     )
 
     app = StreamlitApp(

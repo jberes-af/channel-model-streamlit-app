@@ -28,7 +28,7 @@ def test_run_model_presents_comparison_once_and_draft_changes_keep_last_result()
     assert not app.exception
     assert app.session_state["test_pca_wage_fee_view_model"] == saved
     assert app.session_state["test_pca_simulation_call_count"] == 1
-    assert any("draft assumptions have changed" in warning.value.lower() for warning in app.warning)
+    assert any("model inputs have changed" in warning.value.lower() for warning in app.warning)
 
     app.number_input(key="pca_ccc_fee").set_value(55.0).run()
     assert not app.exception
