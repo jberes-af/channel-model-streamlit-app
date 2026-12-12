@@ -11,6 +11,12 @@ from src.interface_adapters.view_models.pca_patient_sessions_view_model import (
 
 MAX_SESSION_SEGMENTS = 40
 
+from src.infrastructure.visualization.plotly.shared_plotly import (
+    FONT_SIZE_AXIS,
+    FONT_SIZE_NOTES,
+    FONT_SIZE_TITLE,
+)
+
 
 class PlotlySessionDurationStackedBarRenderer:
     _SESSION_COLORS = (
@@ -90,7 +96,7 @@ class PlotlySessionDurationStackedBarRenderer:
                 "xanchor": "center",
                 "y": -0.2,
                 "yanchor": "top",
-                "font": {"size": 9},
+                "font": {"size": FONT_SIZE_NOTES},
                 "title": {"text": "Session sequence color"},
             },
             hovermode="closest",
@@ -100,6 +106,8 @@ class PlotlySessionDurationStackedBarRenderer:
             rangemode="tozero",
             gridcolor="#E2E8F0",
             zerolinecolor="#94A3B8",
+            tickfont={"size": FONT_SIZE_AXIS},
+            title_font={"size": FONT_SIZE_AXIS},
         )
         figure.update_yaxes(
             type="category",
@@ -107,13 +115,15 @@ class PlotlySessionDurationStackedBarRenderer:
             categoryorder="array",
             categoryarray=patient_labels,
             autorange="reversed",
+            tickfont={"size": FONT_SIZE_AXIS},
+            title_font={"size": FONT_SIZE_AXIS},
         )
         return figure
 
     @staticmethod
     def _hover_data(
-        row: PatientSessionDetailViewModel,
-        session_number: int,
+            row: PatientSessionDetailViewModel,
+            session_number: int,
     ) -> list[object]:
         patient = row.patient
         detail_status = (

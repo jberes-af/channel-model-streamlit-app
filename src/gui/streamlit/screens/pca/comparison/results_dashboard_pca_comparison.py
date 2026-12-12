@@ -9,6 +9,10 @@ from src.application.use_cases.pca.pca_scenario_comparison_dtos import (
     PcaScenarioComparisonRequest,
     PcaScenarioResult,
 )
+from src.gui.streamlit.screens.pca.shared.utils_pca_format import (
+    format_metric_card_pink_compare_gap,
+    format_metric_card_green_compare_gap,
+)
 from src.infrastructure.visualization.plotly.pca_scenario_funding_range_renderer import (
     render_pca_scenario_funding_ranges,
 )
@@ -30,6 +34,29 @@ from src.interface_adapters.view_models.pca_scenario_dashboard_view_model import
 
 REFERENCE_KEY = "pca_scenario_dashboard_reference_id"
 SHORTLIST_KEY = "pca_scenario_dashboard_additional_ids"
+
+
+def _format_gap_surplus_metric_card(gap_value: str) -> None:
+    if "shortfall" in gap_value.lower():
+        value = gap_value.replace("Shortfall", "").strip()
+        format_metric_card_pink_compare_gap()
+        with st.container(key="pca-pink-metrics-compare-median-gap"):
+            st.metric(
+                "Gap at That-median",
+                value,
+                border=True
+            )
+    elif "surplus" in gap_value.lower():
+        value = gap_value.replace("Surplus", "").strip()
+        format_metric_card_green_compare_gap()
+        with st.container(key="pca-green-metrics-compare-median-gap-surplus"):
+            st.metric(
+                "Surplus at That-median",
+                value=value,
+                border=True,
+            )
+    else:
+        raise ValueError(f"Unrecognized gap value: {gap_value}")
 
 
 def _render_metrics(
@@ -63,30 +90,36 @@ def _render_metrics(
     columns = st.columns(4, gap="small")
     with columns[0]:
         st.metric(
-            "Scenarios meeting fee in ≥1 trial",
+            "Scenarios Meeting Fee",
             count_value,
             border=True,
             help=
-            "A scenario counts if at least one evaluable "
+            "Scenarios meeting fee in ≥1 trial. A scenario counts if at least one evaluable "
             "trial meets the submitted CCC fee.",
         )
     with columns[1]:
         st.metric(
-            "Highest median CCC funding / patient-month",
+            "Highest Median CCC Funding",
             median_value,
             border=True,
+            help="Highest median CCC funding / patient-month",
         )
+
     with columns[2]:
+        _format_gap_surplus_metric_card(gap_value)
+        """
         st.metric(
-            "Gap or surplus at that median",
-            gap_value,
+            "Gap / Surplus at That-median",
+            gap_value_formatted,
             border=True,
         )
+        """
     with columns[3]:
         st.metric(
-            "Mean Alerta Family receipts / patient-month",
+            "Alerta Family Receipts",
             alerta_value,
             border=True,
+            help="Mean Alerta Family receipts per patient-month",
         )
 
     if leader is not None:
@@ -247,6 +280,126 @@ def _money(value: Decimal) -> str:
     return f"${value:,.2f}"
 
 
+def _render_full_sweep_scatter_chart(
+        dashboard: PcaScenarioDashboardViewModel,
+):
+    reference_id = st.selectbox(
+        label="Reference Scenario",
+        options=["", *(row.scenario_id for row in dashboard.rows)],
+        key=REFERENCE_KEY,
+
+        format_func=lambda value:
+        ("No reference scenario"
+         if not value else _find_row(dashboard, value).label),
+
+        help=
+        "Selecting a reference only changes the charts; "
+        "it does not run the comparison.",
+    )
+
+    if any(
+            row.result.ccc_funding_per_patient_summary is not None
+            and row.result.alerta_receipts_per_patient_mean is not None
+            for row in dashboard.rows
+    ):
+        st.plotly_chart(
+            render_pca_scenario_scatter(dashboard, reference_id or None),
+            key="pca_scenario_dashboard_full_sweep_scatter",
+            width="stretch",
+            config={"displayModeBar": False},
+        )
+
+    else:
+        st.info(
+            "No scenarios have both CCC funding and "
+            "Alerta Family receipts available to plot."
+        )
+
+    shortlisted = _shortlist_rows(
+        dashboard,
+        reference_id or None
+    )
+    automatic_rows = _automatic_shortlist_rows(
+        dashboard,
+        reference_id or None
+    )
+    automatic_ids = {row.scenario_id
+                     for row in automatic_rows
+                     }
+
+    selected_additional = (
+        [
+            scenario_id
+            for scenario_id in st.session_state.get(SHORTLIST_KEY, [])
+            if scenario_id not in automatic_ids
+        ][:2]
+    )
+
+    st.session_state[SHORTLIST_KEY] = selected_additional
+    st.caption(
+        "The shortlist includes the selected reference, "
+        "highest median funding "
+        "scenario, its matching device-off scenario when available, "
+        "and up to two "
+        "additional selections. Ranges are simulation percentiles.")
+
+    return automatic_ids, reference_id
+
+
+def _render_short_list_ccc_funding_scatter_plot(
+        dashboard,
+        automatic_ids,
+        reference_id
+):
+    st.multiselect(
+        "Add up to two scenarios to the shortlist",
+        options=[
+            row.scenario_id for row in dashboard.rows
+            if row.scenario_id not in automatic_ids
+               and _has_full_range(row.result)
+        ],
+        key=SHORTLIST_KEY,
+        max_selections=2,
+        format_func=lambda value: _find_row(dashboard, value).label,
+        help=
+        "Additional scenarios are deduplicated against "
+        "the reference and automatic entries.",
+    )
+
+    shortlisted = _shortlist_rows(
+        dashboard,
+        reference_id or None
+    )
+
+    if not shortlisted:
+        st.info(
+            "No selected scenarios have a complete CCC "
+            "funding percentile range."
+        )
+        return
+
+    reference = _find_row(
+        dashboard,
+        reference_id or None
+    )
+    reference_median = (
+        _median(reference.result) if reference else None
+    )
+
+    chart_vm = PcaScenarioFundingRangeChartViewModel(
+        fee_per_patient_month=dashboard.fee_per_patient_month,
+        points=tuple(
+            _range_point(row, reference_median) for row in shortlisted),
+    )
+
+    st.plotly_chart(
+        render_pca_scenario_funding_ranges(chart_vm),
+        key="pca_scenario_dashboard_shortlist_funding_ranges",
+        width="stretch",
+        config={"displayModeBar": False},
+    )
+
+
 # --- PRIMARY METHOD
 
 
@@ -263,7 +416,10 @@ def render_pca_scenario_dashboard(
         return
 
     _normalize_controls(dashboard)
-    leader = _find_row(dashboard, dashboard.highest_median_scenario_id)
+    leader = _find_row(
+        dashboard,
+        dashboard.highest_median_scenario_id
+    )
 
     _render_metrics(dashboard, leader)
 
@@ -278,115 +434,20 @@ def render_pca_scenario_dashboard(
             "No scenarios have evaluable patient-level funding results.")
         return
 
-    col1, col2 = st.columns(2)
+    with st.expander(
+            label="**Reference Scenarios Comparisons**",
+            expanded=True,
+    ):
 
-    with col1:
+        col1, col2 = st.columns(2)
 
-        reference_id = st.selectbox(
-            label="Reference Scenario",
-            options=["", *(row.scenario_id for row in dashboard.rows)],
-            key=REFERENCE_KEY,
+        with col1:
+            automatic_ids, reference_id = _render_full_sweep_scatter_chart(
+                dashboard)
 
-            format_func=lambda value:
-            ("No reference scenario"
-             if not value else _find_row(dashboard, value).label),
-
-            help=
-            "Selecting a reference only changes the charts; "
-            "it does not run the comparison.",
-        )
-
-        if any(
-                row.result.ccc_funding_per_patient_summary is not None
-                and row.result.alerta_receipts_per_patient_mean is not None
-                for row in dashboard.rows
-        ):
-            st.plotly_chart(
-                render_pca_scenario_scatter(dashboard, reference_id or None),
-                key="pca_scenario_dashboard_full_sweep_scatter",
-                width="stretch",
-                config={"displayModeBar": False},
+        with col2:
+            _render_short_list_ccc_funding_scatter_plot(
+                dashboard,
+                automatic_ids,
+                reference_id,
             )
-
-        else:
-            st.info(
-                "No scenarios have both CCC funding and "
-                "Alerta Family receipts available to plot."
-            )
-
-        shortlisted = _shortlist_rows(
-            dashboard,
-            reference_id or None
-        )
-        automatic_rows = _automatic_shortlist_rows(
-            dashboard,
-            reference_id or None
-        )
-        automatic_ids = {row.scenario_id
-                         for row in automatic_rows
-                         }
-
-        selected_additional = (
-            [
-                scenario_id
-                for scenario_id in st.session_state.get(SHORTLIST_KEY, [])
-                if scenario_id not in automatic_ids
-            ][:2]
-        )
-
-        st.session_state[SHORTLIST_KEY] = selected_additional
-        st.caption(
-            "The shortlist includes the selected reference, "
-            "highest median funding "
-            "scenario, its matching device-off scenario when available, "
-            "and up to two "
-            "additional selections. Ranges are simulation percentiles.")
-
-    with col2:
-        st.multiselect(
-            "Add up to two scenarios to the shortlist",
-            options=[
-                row.scenario_id for row in dashboard.rows
-                if row.scenario_id not in automatic_ids
-                   and _has_full_range(row.result)
-            ],
-            key=SHORTLIST_KEY,
-            max_selections=2,
-            format_func=lambda value: _find_row(dashboard, value).label,
-            help=
-            "Additional scenarios are deduplicated against "
-            "the reference and automatic entries.",
-        )
-
-        shortlisted = _shortlist_rows(
-            dashboard,
-            reference_id or None
-        )
-
-        if not shortlisted:
-            st.info(
-                "No selected scenarios have a complete CCC "
-                "funding percentile range."
-            )
-            return
-
-        reference = _find_row(
-            dashboard,
-            reference_id or None
-        )
-        reference_median = (
-            _median(reference.result) if reference else None
-        )
-
-        chart_vm = PcaScenarioFundingRangeChartViewModel(
-            fee_per_patient_month=dashboard.fee_per_patient_month,
-            points=tuple(
-                _range_point(row, reference_median) for row in shortlisted),
-        )
-
-        st.plotly_chart(
-            render_pca_scenario_funding_ranges(chart_vm),
-            key="pca_scenario_dashboard_shortlist_funding_ranges",
-            width="stretch",
-            config={"displayModeBar": False},
-        )

@@ -6,6 +6,23 @@ from src.interface_adapters.view_models.pca_scenario_dashboard_view_model import
     PcaScenarioFundingRangeChartViewModel,
 )
 
+from src.infrastructure.visualization.plotly.shared_plotly import (
+    FONT_SIZE_AXIS,
+    FONT_SIZE_TITLE,
+)
+
+
+def _hover_template(include_difference: bool) -> str:
+    template = (
+        "%{customdata[4]}<br>Median CCC funding: $%{customdata[1]:,.2f}<br>"
+        "Simulation P10–P90: $%{customdata[0]:,.2f}–$%{customdata[2]:,.2f}"
+    )
+
+    if include_difference:
+        template += "<br>Median difference from reference: %{customdata[3]:+$,.2f}"
+
+    return template + "<extra></extra>"
+
 
 def render_pca_scenario_funding_ranges(
         view_model: PcaScenarioFundingRangeChartViewModel,
@@ -46,7 +63,7 @@ def render_pca_scenario_funding_ranges(
                 marker={"color": "#C05A13",
                         "size": 11
                         },
-                name="Median CCC funding",
+                name="Median CCC Funding",
                 legendgroup="median",
                 showlegend=index == 0,
                 customdata=customdata,
@@ -72,11 +89,11 @@ def render_pca_scenario_funding_ranges(
         x=fee,
         y=1,
         yref="paper",
-        text=f"Submitted fee ${fee:,.2f}",
+        text=f"Submitted Fee ${fee:,.2f}",
         showarrow=False,
         xanchor="right",
         yanchor="bottom",
-        font={"size": 10,
+        font={"size": FONT_SIZE_AXIS,
               "color": "#334155"
               },
     )
@@ -94,8 +111,8 @@ def render_pca_scenario_funding_ranges(
         x_max += x_padding
 
     figure.update_layout(
-        title={"text": "Shortlist: CCC funding per patient-month",
-               "font": {"size": 15}
+        title={"text": "Shortlist: CCC Funding per Patient-Month",
+               "font": {"size": FONT_SIZE_TITLE}
                },
         height=max(390,
                    92 + 54 * len(labels)
@@ -119,23 +136,15 @@ def render_pca_scenario_funding_ranges(
         yaxis={"autorange": "reversed"},
     )
     figure.update_xaxes(
-        title="CCC funding per patient-month ($)",
+        title="CCC Funding per Patient-Month ($)",
         range=[x_min, x_max],
         tickprefix="$",
         gridcolor="#E2E8F0",
         zerolinecolor="#94A3B8",
+        tickfont={"size": FONT_SIZE_AXIS},
     )
-    figure.update_yaxes(title=None, tickfont={"size": 10})
+    figure.update_yaxes(
+        title=None,
+        tickfont={"size": FONT_SIZE_AXIS},
+    )
     return figure
-
-
-def _hover_template(include_difference: bool) -> str:
-    template = (
-        "%{customdata[4]}<br>Median CCC funding: $%{customdata[1]:,.2f}<br>"
-        "Simulation P10–P90: $%{customdata[0]:,.2f}–$%{customdata[2]:,.2f}"
-    )
-
-    if include_difference:
-        template += "<br>Median difference from reference: %{customdata[3]:+$,.2f}"
-
-    return template + "<extra></extra>"

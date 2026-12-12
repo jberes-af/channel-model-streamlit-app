@@ -26,6 +26,7 @@ from src.interface_adapters.view_models.pca_scenario_comparison_view_model impor
 )
 from src.gui.streamlit.screens.pca.shared.utils_pca_format import (
     format_button_compare_scenarios,
+    _format_expander_pca_comparison_funding_ranking,
 )
 
 
@@ -62,35 +63,15 @@ def render_run_comparison_button(
             st.session_state[SUBMITTED_BASE_REVISION_KEY] = base_revision
 
 
-def render_saved_result(
-        current_request: PcaScenarioComparisonRequest | None,
-        current_base_revision: int,
-) -> None:
-    saved: PcaScenarioComparisonViewModel | None = (
-        st.session_state.get(RESULT_KEY)
-    )
-    saved_request = st.session_state.get(REQUEST_KEY)
-    if saved is None:
-        return
-
-    st.markdown("### Outputs")
-    if (
-            saved_request != current_request
-            or (st.session_state.get(SUBMITTED_BASE_REVISION_KEY)
-                != current_base_revision)
-    ):
-        st.warning("Scenario comparison is stale. Run it again to use "
-                   "current assumptions.")
-
-    if saved_request is not None:
-        render_pca_scenario_dashboard(saved, saved_request)
-    response = saved.response
-
+def _render_funding_rank_section(
+        response
+):
+    _format_expander_pca_comparison_funding_ranking()
     with st.expander(
-            "**Funding ranking **",
+            label="**Funding Ranking**",
             expanded=False,
+            key="pca-compare-funding-ranking-expander",
     ):
-
         # st.markdown("**Funding ranking**")
         st.caption(
             f"Seed {response.random_seed}; {response.trials_per_scenario} "
@@ -129,3 +110,35 @@ def render_saved_result(
             key="pca_scenario_comparison_csv",
             disabled=not records,
         )
+
+
+def render_saved_result(
+        current_request: PcaScenarioComparisonRequest | None,
+        current_base_revision: int,
+) -> None:
+    saved: PcaScenarioComparisonViewModel | None = (
+        st.session_state.get(RESULT_KEY)
+    )
+    if saved is None:
+        return
+
+    saved_request = st.session_state.get(REQUEST_KEY)
+
+    st.markdown("### Outputs")
+    if (
+            saved_request != current_request
+            or (st.session_state.get(SUBMITTED_BASE_REVISION_KEY)
+                != current_base_revision)
+    ):
+        st.warning("Scenario comparison is stale. Run it again to use "
+                   "current assumptions.")
+
+    # --- COMPARISON RESULTS SECTION
+
+    if saved_request is not None:
+        render_pca_scenario_dashboard(saved, saved_request)
+    response = saved.response
+
+    # --- FUNDING RANK SECTION
+
+    _render_funding_rank_section(response)

@@ -4,11 +4,18 @@ from decimal import Decimal
 
 import streamlit as st
 
+from src.gui.streamlit.screens.pca.shared.pca_state_keys import (
+    PCA_COMPARE_VALIDATION_CHECK_EXPANDER_KEY
+)
+from src.gui.streamlit.screens.pca.shared.utils_pca_format import (
+    _format_expander_pca_comparison_validation,
+    format_metric_card_pink_compare_validation_net_af,
+    format_metric_card_pink_compare_validation_fee_v_receipts,
+format_metric_card_green_compare_validation_fee_v_receipts,
+)
 from src.interface_adapters.view_models.pca_run_scenario_validation_view_model import (
     PcaRunScenarioValidationViewModel,
 )
-
-EXPANDER_KEY = "pca_run_vs_matching_scenario_validation_expander"
 
 
 def _money(value: Decimal | None) -> str:
@@ -26,7 +33,7 @@ def _balance(value: Decimal | None) -> str:
 
 
 def _render_run_match(view_model: PcaRunScenarioValidationViewModel) -> None:
-    st.markdown(f"**Match status:** {view_model.match_status}")
+    st.markdown(f"**Match Status:** {view_model.match_status}")
     st.caption(view_model.match_detail)
     if view_model.trial_data_note:
         st.warning(view_model.trial_data_note)
@@ -107,71 +114,145 @@ def _render_receipts(view_model: PcaRunScenarioValidationViewModel) -> None:
     )
 
 
+def _render_sweep_fee_vs_median_receipts(vm_value):
+
+    if vm_value is not None:
+
+        print()
+        print()
+        print("******************")
+        print(vm_value)
+        print("******************")
+        print()
+        print()
+
+        if "shortfall" in vm_value.lower():
+            label = "Shortfall: Fee v Receipts"
+            value = _balance(vm_value)
+            format_metric_card_pink_compare_validation_fee_v_receipts()
+            with st.container(
+                    key="pca-pink-metrics-compare-validation-fee-v-receipts"
+            ):
+                st.metric(
+                    label=label,
+                    value=value,
+                    border=True,
+                    help="Positive means the fixed fee exceeds "
+                         "median CCC percentage receipts.",
+                )
+        else:
+            label = "Net Fee v Receipts"
+            value = _balance(vm_value)
+            format_metric_card_green_compare_validation_fee_v_receipts()
+            with st.container(
+                    key="pca-green-metrics-compare-validation-fee-v-receipts"
+            ):
+                st.metric(
+                    label=label,
+                    value=value,
+                    border=True,
+                    help="Positive means the fixed fee exceeds "
+                         "median CCC percentage receipts.",
+                )
+
+
 def _render_fixed_fee(view_model: PcaRunScenarioValidationViewModel) -> None:
-    st.markdown("#### Scenario percentage receipts vs. sweep fixed fee")
-    scenario_cards = st.columns(3, gap="small")
+    st.markdown("##### Scenario percentage receipts vs. sweep fixed fee")
+
+    # -- SCENARIO INFO
+
+    scenario_cards = st.columns(4, gap="small")
     scenario_cards[0].metric(
-        "Matched scenario median CCC percentage receipts / patient-month",
+        "Matched Scenario",
         _money(view_model.sweep_median_ccc_receipts),
         border=True,
+        help="Matched scenario median CCC percentage receipts / patient-month",
+
     )
     scenario_cards[1].metric(
-        "Sweep submitted fixed fee / patient-month",
+        "PCA Service Fee per Active Patient",
         _money(view_model.sweep_fixed_fee),
         border=True,
-    )
-    scenario_cards[2].metric(
-        "Sweep fee vs. median receipts",
-        _balance(view_model.sweep_fee_shortfall_or_surplus),
-        border=True,
-        help="Positive means the fixed fee exceeds median CCC percentage receipts.",
-    )
+        help="Sweep submitted fixed fee per patient-month",
 
-    st.markdown("#### PCA run post-practitioner pool vs. PCA fixed fee")
+    )
+    with scenario_cards[2]:
+        _render_sweep_fee_vs_median_receipts(
+            view_model.sweep_fee_shortfall_or_surplus
+        )
+
+    st.markdown("##### PCA run post-practitioner pool vs. PCA fixed fee")
+
+    # -- POOL
+
     pool_cards = st.columns(4, gap="small")
     pool_cards[0].metric(
-        "Mean management pool / patient-month",
+        "Net from RTM Management Time",
         _money(view_model.pca_management_post_practitioner_pool),
         border=True,
+        help="Mean  amount from  time activity management "
+             "minutes pool per patient-month",
+
     )
     pool_cards[1].metric(
-        "Mean device pool / patient-month",
+        "Net from RTM Device Monitoring",
         _money(view_model.pca_device_post_practitioner_pool),
         border=True,
+        help="Mean amount from  device device monitoring per patient-month",
+
     )
     pool_cards[2].metric(
-        "Mean combined post-practitioner pool / patient-month",
+        "Net Post-practitioner",
         _money(view_model.pca_combined_post_practitioner_pool),
         border=True,
+        help="Mean combined post-practitioner pool / patient-month",
     )
     pool_cards[3].metric(
-        "PCA run submitted fixed fee / patient-month",
+        "PCA Fee per Active Patient",
         _money(view_model.pca_fixed_fee),
         border=True,
-    )
-    fee_balance = view_model.pca_pool_remaining_after_fee
-    st.metric(
-        "Mean pool balance after fixed fee, available to Alerta before its costs",
-        _money(fee_balance),
-        border=True,
-        help=(
-            "Mean combined post-practitioner pool per admitted patient-month less the "
-            "PCA run's submitted fee. A negative value is a shortfall before Alerta costs."
-        ),
+        help="PCA fixed service fee per patient-month",
+
     )
 
-    wage_cards = st.columns(2, gap="small")
+    # -- FEE BALANCE
+
+    fee_balance = view_model.pca_pool_remaining_after_fee
+    bal = st.columns(4, gap="small")
+
+    with bal[0]:
+        format_metric_card_pink_compare_validation_net_af()
+        with st.container(
+                key="pca-pink-metrics-compare-validation-net-af"
+        ):
+            st.metric(
+                "Net Available to Alerta Family",
+                _money(fee_balance),
+                border=True,
+                help=(
+                    "Mean pool balance after fixed fee, available to Alerta Family before its costs."
+                    " Mean combined post-practitioner pool per admitted patient-month less the "
+                    "PCA run's submitted fee. A negative value is a shortfall before Alerta costs."
+                ),
+            )
+
+    # -- WAGE
+
+    wage_cards = st.columns(4, gap="small")
     wage_cards[0].metric(
-        "Mean PCA wage cost / patient-month",
+        "PCA Wage per Patient-Month",
         _money(view_model.pca_wage_cost_per_patient),
         border=True,
+        help="Mean PCA wage cost / patient-month",
+
     )
     wage_cards[1].metric(
-        "CCC after PCA wages / patient-month",
+        "CCC Net per Patient-Month",
         _money(view_model.pca_after_wages_per_patient),
         border=True,
         help=(
-            "PCA fixed fee less mean PCA wage cost. This amount remains available to "
+            "CCC net amount after PCA wages / patient-month. PCA fixed "
+            "fee less mean PCA wage cost. This amount remains available to "
             "cover other CCC costs and profit."
         ),
     )
@@ -183,12 +264,13 @@ def _render_fixed_fee(view_model: PcaRunScenarioValidationViewModel) -> None:
 
 
 def render_pca_run_scenario_validation_section(
-    view_model: PcaRunScenarioValidationViewModel,
+        view_model: PcaRunScenarioValidationViewModel,
 ) -> None:
+    _format_expander_pca_comparison_validation()
     with st.expander(
-        "Validation Check: PCA Run vs. Matching Scenario",
-        expanded=False,
-        key=EXPANDER_KEY,
+            "Validation Check: PCA Run vs. Matching Scenario",
+            expanded=False,
+            key=PCA_COMPARE_VALIDATION_CHECK_EXPANDER_KEY,
     ):
         _render_run_match(view_model)
         st.divider()

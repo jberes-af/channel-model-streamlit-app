@@ -6,10 +6,20 @@ from src.gui.streamlit.screens.pca.shared.pca_state_keys import (
     PCA_SERVICE_FEE_ASSESS_BUTTON_KEY,
     PCA_DEVICE_SERVICE_SCENARIO_EXPANDER,
     PCA_COMPARE_SCENARIOS_BUTTON_KEY,
+    PCA_COMPARE_VALIDATION_CHECK_EXPANDER_KEY,
+    PCA_COMPARE_SCENARIOS_USE_LAST_BUTTON_KEY,
+    PCA_COMPARE_USE_CONFIGURED_BUTTON_KEY,
 )
 
 DARK_ORANGE: str = "#D4861E"
 WHITE: str = "#FFFFFF"
+PEACH_LIGHT: str = "#FFF1E8"
+PEACH_DARK: str = "#F0D3BF"
+GRAY_LIGHT: str = "#F2F4F7"
+GRAY_DARK: str = "#D8DEE6"
+GRAY_CHARCOAL: str = "#4b4b4b"
+
+BUTTON_FONT_SIZE = 1.20
 
 
 # --- BUTTONS
@@ -38,7 +48,7 @@ def format_button_pca_assess_fee() -> None:
         }}
 
         .st-key-{PCA_SERVICE_FEE_ASSESS_BUTTON_KEY} button p {{
-            font-size: 1.25rem;
+            font-size: {BUTTON_FONT_SIZE}rem;
             font-weight: 600;
             color: {WHITE};
         }}
@@ -51,16 +61,49 @@ def format_button_compare_scenarios() -> None:
     st.html(
         f"""
         <style>
-        .st-key-{PCA_COMPARE_SCENARIOS_BUTTON_KEY} button {{
-            background-color: {DARK_ORANGE};
-            color: {WHITE};
-            border-color: {DARK_ORANGE};
+        .st-key-{PCA_COMPARE_SCENARIOS_BUTTON_KEY} button p {{
+            font-size: {BUTTON_FONT_SIZE}rem;
+            font-weight: 600;
+        }}
+        </style>
+        """
+    )
+
+
+def format_button_use_last_pca_model_assumptions() -> None:
+    st.html(
+        f"""
+        <style>
+        .st-key-{PCA_COMPARE_SCENARIOS_USE_LAST_BUTTON_KEY} button {{
+            background-color: {PEACH_LIGHT};
+            color: {PEACH_DARK};
+            border-color: {PEACH_DARK};
         }}
 
-        .st-key-{PCA_COMPARE_SCENARIOS_BUTTON_KEY} button p {{
+        .st-key-{PCA_COMPARE_SCENARIOS_USE_LAST_BUTTON_KEY} button p {{
+            font-size: {BUTTON_FONT_SIZE}rem;
+            font-weight: 600;
+            color: {GRAY_CHARCOAL};
+        }}
+        </style>
+        """
+    )
+
+
+def format_button_use_configured_pca_defaults() -> None:
+    st.html(
+        f"""
+        <style>
+        .st-key-{PCA_COMPARE_USE_CONFIGURED_BUTTON_KEY} button {{
+            background-color: {GRAY_LIGHT};
+            color: {GRAY_CHARCOAL};
+            border-color: {GRAY_DARK};
+        }}
+
+        .st-key-{PCA_COMPARE_USE_CONFIGURED_BUTTON_KEY} button p {{
             font-size: 1.25rem;
             font-weight: 600;
-            color: {WHITE};
+            color: {GRAY_CHARCOAL};
         }}
         </style>
         """
@@ -211,6 +254,66 @@ def format_metric_card_peach_pca_wages_fee() -> None:
         .st-key-pca-peach-metrics_pca_wages_fee [data-testid="stMetric"] {
             background-color: #FFF1E8;
             border: 1px solid #F0D3BF;
+        }
+        </style>
+        """
+    )
+
+
+def format_metric_card_pink_compare_gap() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-pink-metrics-compare-median-gap [data-testid="stMetric"] {
+            background-color: #FCEEF1;
+        }
+        </style>
+        """
+    )
+
+
+def format_metric_card_green_compare_gap() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-green-metrics-compare-median-gap-surplus [data-testid="stMetric"] {
+            background-color: #EAF6EE;
+        }
+        </style>
+        """
+    )
+
+
+def format_metric_card_pink_compare_validation_net_af() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-pink-metrics-compare-validation-net-af [data-testid="stMetric"] {
+            background-color: #FCEEF1;
+        }
+        </style>
+        """
+    )
+
+
+def format_metric_card_pink_compare_validation_fee_v_receipts() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-pink-metrics-compare-validation-fee-v-receipts [data-testid="stMetric"] {
+            background-color: #FCEEF1;
+        }
+        </style>
+        """
+    )
+
+
+def format_metric_card_green_compare_validation_fee_v_receipts() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-green-metrics-compare-validation-fee-v-receipts [data-testid="stMetric"] {
+            background-color: #EAF6EE;
         }
         </style>
         """
@@ -435,6 +538,108 @@ def _format_expander_pca_device_monitoring_included() -> None:
             font-size: 1.25rem;
             font-weight: 500;
         }}
+        </style>
+        """
+    )
+
+
+def _format_expander_pca_comparison_funding_ranking() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-compare-funding-ranking-expander details {
+            border: 1px solid #D0D5DD;
+            border-radius: 0.5rem;
+        }
+        .st-key-pca-compare-funding-ranking-expander summary p {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+        </style>
+        """
+    )
+
+
+def _format_expander_pca_comparison_ref_scatter_plots() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-compare-ref-scatter-plots-expander details {
+            border: 1px solid #D0D5DD;
+            border-radius: 0.5rem;
+        }
+        .st-key-pca-compare-ref-scatter-plots-expander summary p {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+        </style>
+        """
+    )
+
+
+def _format_expander_pca_comparison_base_assumptions() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-compare-base-assumptions-expander details {
+            border: 1px solid #D0D5DD;
+            border-radius: 0.5rem;
+        }
+        .st-key-pca-compare-base-assumptions-expander summary p {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+        </style>
+        """
+    )
+
+
+def _format_expander_pca_comparison_input_parameters() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-compare-input-parameters-expander details {
+            border: 1px solid #D0D5DD;
+            border-radius: 0.5rem;
+        }
+        .st-key-pca-compare-input-parameters-expander summary p {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+        </style>
+        """
+    )
+
+
+def _format_expander_pca_comparison_validation() -> None:
+    st.html(
+        f"""
+        <style>
+        .st-key-{PCA_COMPARE_VALIDATION_CHECK_EXPANDER_KEY} details {{
+            border: 1px solid #D0D5DD;
+            border-radius: 0.5rem;
+        }}
+        .st-key-{PCA_COMPARE_VALIDATION_CHECK_EXPANDER_KEY} summary p {{
+            font-size: 1.25rem;
+            font-weight: 500;
+        }}
+        </style>
+        """
+    )
+
+
+def _format_expander_pca_comparison_model_inputs_config() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-compare-inputs-config-expander details {
+            border: 1px solid #D0D5DD;
+            border-radius: 0.5rem;
+        }
+        .st-key-pca-compare-inputs-config-expander summary p {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
         </style>
         """
     )

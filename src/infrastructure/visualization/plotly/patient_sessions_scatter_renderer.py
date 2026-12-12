@@ -9,6 +9,12 @@ from src.interface_adapters.view_models.pca_patient_sessions_view_model import (
     PatientSessionDetailViewModel,
 )
 
+from src.infrastructure.visualization.plotly.shared_plotly import (
+    FONT_SIZE_AXIS,
+    FONT_SIZE_NOTES,
+    FONT_SIZE_TITLE,
+)
+
 
 class PlotlyPatientSessionsScatterRenderer:
     _COLORS = (
@@ -16,8 +22,18 @@ class PlotlyPatientSessionsScatterRenderer:
         "#A16207", "#BE123C", "#0E7490", "#4D7C0F",
     )
 
-    def __init__(self, *, height: int = 430) -> None:
+    def __init__(
+            self,
+            *,
+            height: int = 430.,
+            font_size_axis=FONT_SIZE_AXIS,
+            font_size_notes=FONT_SIZE_NOTES,
+            font_size_title=FONT_SIZE_TITLE,
+    ) -> None:
         self._height = height
+        self._font_size_axis = font_size_axis
+        self._font_size_notes = font_size_notes
+        self._font_size_title = font_size_title
 
     def render(self, view_model: PatientOverviewScatterChartViewModel) -> go.Figure:
         categories = sorted({
@@ -65,7 +81,7 @@ class PlotlyPatientSessionsScatterRenderer:
                 "text": (
                     "Simulated patient workload by modeled CPT code combination"
                 ),
-                "font": {"size": 15},
+                "font": {"size": self._font_size_title},
             },
             height=self._height,
             margin={"l": 12, "r": 12, "t": 54, "b": 75},
@@ -77,7 +93,7 @@ class PlotlyPatientSessionsScatterRenderer:
                 "xanchor": "center",
                 "y": -0.18,
                 "yanchor": "top",
-                "font": {"size": 10},
+                "font": {"size": self._font_size_notes},
                 "title": {"text": "Modeled CPT code combination"},
             },
             hovermode="closest",
@@ -89,12 +105,16 @@ class PlotlyPatientSessionsScatterRenderer:
             rangemode="tozero",
             gridcolor="#E2E8F0",
             zerolinecolor="#94A3B8",
+            tickfont={"size": self._font_size_axis},
+            title_font={"size": self._font_size_axis},
         )
         figure.update_yaxes(
             title="Total monthly session minutes",
             rangemode="tozero",
             gridcolor="#E2E8F0",
             zerolinecolor="#94A3B8",
+            tickfont={"size": self._font_size_axis},
+            title_font={"size": self._font_size_axis},
         )
         return figure
 

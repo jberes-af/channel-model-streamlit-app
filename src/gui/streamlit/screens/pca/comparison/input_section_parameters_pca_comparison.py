@@ -6,13 +6,15 @@ from decimal import Decimal
 import streamlit as st
 
 from src.application.use_cases.pca.pca_analysis_dtos import (
-    PcaAnalysisRequest)
+    PcaAnalysisRequest,
+)
 from src.application.use_cases.pca.pca_scenario_comparison_dtos import (
     PcaScenarioComparisonRequest,
     PcaScenarioResult,
 )
 from src.interface_adapters.controllers.pca_scenario_comparison_controller import (
-    PcaScenarioComparisonController, )
+    PcaScenarioComparisonController,
+)
 
 REQUEST_KEY = "pca_scenario_comparison_last_request"
 RESULT_KEY = "pca_scenario_comparison_last_result"
@@ -210,7 +212,8 @@ def render_pca_scenario_comparison(
             args=(MANAGEMENT_SPLIT_KEY, DRAFT_MANAGEMENT_SPLIT_KEY),
             format_func=_allocation_label,
             help=
-            "Practitioner and CCC shares of total management collections; Alerta Family receives the remainder.",
+            "Practitioner and CCC shares of total management collections; "
+            "Alerta Family receives the remainder.",
         )
     with second:
         selected_device = st.multiselect(
@@ -221,7 +224,8 @@ def render_pca_scenario_comparison(
             args=(DEVICE_SPLIT_KEY, DRAFT_DEVICE_SPLIT_KEY),
             format_func=_allocation_label,
             help=
-            "Practitioner and CCC shares of total device-service collections; Alerta Family receives the remainder.",
+            "Practitioner and CCC shares of total device-service collections; "
+            "Alerta Family receives the remainder.",
         )
 
     scenario_weights = (base_request.device_day_band_weights
@@ -264,8 +268,10 @@ def render_pca_scenario_comparison(
 
     if comparison_request is not None:
         st.caption(
-            f"{scenario_count} scenarios · {settings.trials_per_scenario} trials each · "
-            f"maximum {settings.maximum_scenarios}. Fee basis: admitted patients per trial."
+            f"{scenario_count} scenarios "
+            f"· {settings.trials_per_scenario} trials each "
+            f"· maximum {settings.maximum_scenarios}. "
+            f"Fee basis: admitted patients per trial."
         )
     if error:
         st.error(error)

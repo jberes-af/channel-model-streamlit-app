@@ -11,6 +11,12 @@ import plotly.graph_objects as go
 import streamlit as st
 
 
+from src.infrastructure.visualization.plotly.shared_plotly import (
+    FONT_SIZE_AXIS,
+    FONT_SIZE_NOTES,
+)
+
+
 @dataclass(frozen=True)
 class Point:
     x: float
@@ -43,7 +49,7 @@ class PlotlyThinBarRenderer:
         max_ticks: int = 8,
         bar_width_ratio: float = 0.04,
         show_bar_labels: bool = True,
-        text_font_size: int = 16,
+        text_font_size: int = FONT_SIZE_AXIS,
     ) -> None:
         if max_ticks < 1 or max_ticks > 8:
             raise ValueError("max_ticks must be between 1 and 8.")

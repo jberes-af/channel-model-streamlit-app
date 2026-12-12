@@ -1,9 +1,12 @@
 # src/infrastructure/visualization/plotly/triangular_distribution_renderer.py
 
-from __future__ import annotations
-
 import plotly.graph_objects as go
 
+from src.infrastructure.visualization.plotly.shared_plotly import (
+    FONT_SIZE_AXIS,
+    FONT_SIZE_NOTES,
+    FONT_SIZE_TITLE,
+)
 from src.interface_adapters.view_models.common.charts_view_model import (
     TriangularDistributionViewModel,
 )
@@ -14,9 +17,9 @@ class PlotlyTriangularDistributionRenderer:
             self,
             *,
             height: int = 245,
-            font_size_axis=16,
-            font_size_notes=18,
-            font_size_title=20,
+            font_size_axis=FONT_SIZE_AXIS,
+            font_size_notes=FONT_SIZE_NOTES,
+            font_size_title=FONT_SIZE_TITLE,
 
     ) -> None:
         self._height = height

@@ -35,3 +35,7 @@ DEVICE_SCENARIO_INCLUDED_KEY = "pca_include_device_service_scenario"
 DEVICE_0_1_WEIGHT_KEY = "pca_device_day_0_1_weight_pct"
 DEVICE_2_15_WEIGHT_KEY = "pca_device_day_2_15_weight_pct"
 DEVICE_ELIGIBILITY_KEY = "pca_device_service_eligibility_pct"
+PCA_COMPARE_VALIDATION_CHECK_EXPANDER_KEY = "pca_run_vs_matching_scenario_validation_expander"
+
+PCA_COMPARE_SCENARIOS_USE_LAST_BUTTON_KEY = "pca-compare-use-last-button-key"
+PCA_COMPARE_USE_CONFIGURED_BUTTON_KEY = "pca_compare_scenario_use_configured_defaults"

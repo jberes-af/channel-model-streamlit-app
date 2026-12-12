@@ -9,6 +9,13 @@ from src.interface_adapters.view_models.common.charts_view_model import (
 )
 
 
+from src.infrastructure.visualization.plotly.shared_plotly import (
+    FONT_SIZE_AXIS,
+    FONT_SIZE_NOTES,
+)
+
+
+
 class PlotlyCollectionShareDonutRenderer:
     _LABELS = ("Practitioner", "CCC", "Alerta Family")
     _COLORS = ("#2563EB", "#0F766E", "#C2410C")
@@ -17,8 +24,8 @@ class PlotlyCollectionShareDonutRenderer:
             self,
             *,
             height: int = 300,
-            font_size_axis=16,
-            font_size_notes=18,
+            font_size_axis=FONT_SIZE_AXIS,
+            font_size_notes=FONT_SIZE_NOTES,
 
     ) -> None:
         self._height = height
