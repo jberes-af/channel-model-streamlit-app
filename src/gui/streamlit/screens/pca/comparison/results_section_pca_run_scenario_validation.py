@@ -118,14 +118,6 @@ def _render_sweep_fee_vs_median_receipts(vm_value):
 
     if vm_value is not None:
 
-        print()
-        print()
-        print("******************")
-        print(vm_value)
-        print("******************")
-        print()
-        print()
-
         if "shortfall" in vm_value.lower():
             label = "Shortfall: Fee v Receipts"
             value = _balance(vm_value)

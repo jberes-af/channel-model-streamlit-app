@@ -15,6 +15,9 @@ from src.main.compose_pca_wage_fee_comparison import (
 from src.main.compose_pca_device_service import (
     build_pca_device_service_controller,
 )
+from src.main.compose_pca_collection_splits import (
+    build_pca_collection_splits_controller,
+)
 
 
 @dataclass(frozen=True)
@@ -34,5 +37,6 @@ def build_pca_analysis_dependencies(
         device_code_prices,
         build_pca_device_service_controller(),
         build_pca_wage_fee_comparison_controller(),
+        build_pca_collection_splits_controller(),
     )
     return PcaAnalysisDependencies(controller=controller)

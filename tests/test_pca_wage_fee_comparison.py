@@ -193,7 +193,7 @@ def test_failed_comparison_does_not_publish_a_new_simulation_response():
             raise ValueError("comparison rejected")
 
     controller = PcaAnalysisController(
-        simulation, presenter, {}, {}, DeviceController(), Comparison()
+        simulation, presenter, {}, {}, DeviceController(), Comparison(), object()
     )
     with pytest.raises(ValueError, match="comparison rejected"):
         controller.calculate(object(), 5)

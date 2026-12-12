@@ -92,7 +92,7 @@ def render_inputs_section() -> PcaAnalysisInputs:
         simulation_trials: int
         fee: Decimal
         pca_hourly_wage: Decimal
-        random_seed, simulation_trials, fee, pca_hourly_wage = (
+        (random_seed, simulation_trials, fee, pca_hourly_wage) = (
             render_simulation_inputs(
                 title='06: Simulation Inputs')
         )

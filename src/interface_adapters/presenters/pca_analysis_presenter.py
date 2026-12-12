@@ -12,6 +12,9 @@ from src.interface_adapters.view_models.pca_wage_fee_view_model import (
 from src.interface_adapters.presenters.pca_device_service_presenter import (
     PcaDeviceServicePresenter,
 )
+from src.interface_adapters.view_models.pca_collection_splits_view_model import (
+    PcaCollectionSplitsViewModel,
+)
 
 
 class PcaAnalysisPresenter:
@@ -24,6 +27,7 @@ class PcaAnalysisPresenter:
         self,
         response: PcaAnalysisResponse,
         wage_fee_comparison: PcaWageFeeComparisonViewModel,
+        collection_splits: PcaCollectionSplitsViewModel | None = None,
     ) -> None:
         if response.device_service is None:
             raise ValueError("Device-service scenario results are missing.")
@@ -32,4 +36,5 @@ class PcaAnalysisPresenter:
             ccc_fee_funding=self._ccc_fee_funding_presenter.present(response),
             wage_fee_comparison=wage_fee_comparison,
             device_service=self._device_service_presenter.present(response.device_service),
+            collection_splits=collection_splits,
         ))

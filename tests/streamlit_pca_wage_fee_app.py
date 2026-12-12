@@ -15,6 +15,18 @@ dependencies = build_pca_analysis_dependencies(
     {code: CPT_CODE_PRICES[code] for code in ("98979", "98980", "98981")},
     {code: CPT_CODE_PRICES[code] for code in ("98985", "98977")},
 )
+_simulation_use_case = dependencies.controller._use_case
+
+
+class CountedSimulationUseCase:
+    def execute(self, request):
+        st.session_state["test_pca_simulation_use_case_calls"] = (
+            int(st.session_state.get("test_pca_simulation_use_case_calls", 0)) + 1
+        )
+        return _simulation_use_case.execute(request)
+
+
+dependencies.controller._use_case = CountedSimulationUseCase()
 
 
 class CountedController:

@@ -260,6 +260,45 @@ def format_metric_card_peach_pca_wages_fee() -> None:
     )
 
 
+def format_metric_card_pink_pca_wages_fee2() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-pink-metrics-pca-wages-fee [data-testid="stMetric"] {
+            background-color: #FCEEF1;
+            border: 1px solid #EBCBD2;
+        }
+        </style>
+        """
+    )
+
+
+
+def format_metric_card_green_pca_wages_fee2() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-green-metrics-pca-wages-fee [data-testid="stMetric"] {
+            background-color: #EAF6EE;
+            border: 1px solid #C8E6D0;
+        }
+        </style>
+        """
+    )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 def format_metric_card_pink_compare_gap() -> None:
     st.html(
         """
@@ -313,6 +352,31 @@ def format_metric_card_green_compare_validation_fee_v_receipts() -> None:
         """
         <style>
         .st-key-pca-green-metrics-compare-validation-fee-v-receipts [data-testid="stMetric"] {
+            background-color: #EAF6EE;
+        }
+        </style>
+        """
+    )
+
+
+
+def format_metric_card_pink_collections_per_unit() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-pink-metrics-collections_per_unit [data-testid="stMetric"] {
+            background-color: #FCEEF1;
+        }
+        </style>
+        """
+    )
+
+
+def format_metric_card_green_collections_per_unit() -> None:
+    st.html(
+        """
+        <style>
+        .st-key-pca-green-metrics-collections_per_unit [data-testid="stMetric"] {
             background-color: #EAF6EE;
         }
         </style>

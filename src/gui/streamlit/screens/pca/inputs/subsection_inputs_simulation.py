@@ -69,5 +69,9 @@ def render_simulation_inputs(
                 key="pca_hourly_wage",
                 help="Assumed value; not a verified market wage.",
             ))
-
-            return random_seed, simulation_trials, fee, pca_hourly_wage
+            return (
+                random_seed,
+                simulation_trials,
+                fee,
+                pca_hourly_wage,
+            )

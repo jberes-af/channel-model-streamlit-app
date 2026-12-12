@@ -17,6 +17,9 @@ from src.interface_adapters.controllers.pca_wage_fee_comparison_controller impor
 from src.interface_adapters.controllers.pca_device_service_controller import (
     PcaDeviceServiceController,
 )
+from src.interface_adapters.controllers.pca_collection_splits_controller import (
+    PcaCollectionSplitsController,
+)
 
 
 class PcaAnalysisController:
@@ -28,6 +31,7 @@ class PcaAnalysisController:
         device_code_prices: Mapping[str, Decimal],
         device_service_controller: PcaDeviceServiceController,
         wage_fee_comparison_controller: PcaWageFeeComparisonController,
+        collection_splits_controller: PcaCollectionSplitsController,
     ) -> None:
         self._use_case = use_case
         self._presenter = presenter
@@ -35,6 +39,7 @@ class PcaAnalysisController:
         self._device_code_prices = MappingProxyType(dict(device_code_prices))
         self._device_service_controller = device_service_controller
         self._wage_fee_comparison_controller = wage_fee_comparison_controller
+        self._collection_splits_controller = collection_splits_controller
 
     def prepare_request(self, inputs: PcaAnalysisInputs) -> PcaAnalysisRequest:
         count_distribution = inputs.session_count_distribution
@@ -101,5 +106,10 @@ class PcaAnalysisController:
             request=request,
             response=response,
         )
+        collection_splits = self._collection_splits_controller.calculate(
+            source_simulation_id=source_simulation_id,
+            request=request,
+            response=response,
+        )
         # The combined result is stored only after both computations succeed.
-        self._presenter.present(response, comparison)
+        self._presenter.present(response, comparison, collection_splits)

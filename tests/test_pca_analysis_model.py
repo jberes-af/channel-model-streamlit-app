@@ -75,6 +75,7 @@ def test_controller_maps_inputs_preserves_decimals_and_snapshots_configured_pric
         device_prices,
         object(),
         object(),
+        object(),
     )
     inputs = PcaAnalysisInputs(
         weekly_paid_hours=D("40.125"),
@@ -108,6 +109,7 @@ def test_controller_maps_inputs_preserves_decimals_and_snapshots_configured_pric
     assert prepared.mode_sessions_per_patient_month == 3
     assert prepared.minimum_minutes_per_session == D("10.25")
     assert prepared.collection_realization == D("0.95")
+    assert prepared.bundled_fee_per_patient_month == D("50.00")
     assert prepared.management_code_prices["98979"] == CPT_CODE_PRICES["98979"]
     assert prepared.device_code_prices["98985"] == CPT_CODE_PRICES["98985"]
     assert use_case.calls == 0
@@ -117,7 +119,7 @@ def test_controller_maps_inputs_preserves_decimals_and_snapshots_configured_pric
     revised_prices = dict(CPT_CODE_PRICES)
     revised_prices["98979"] += D("0.01")
     revised_controller = PcaAnalysisController(
-        UseCase(), object(), revised_prices, device_prices, object(), object()
+        UseCase(), object(), revised_prices, device_prices, object(), object(), object()
     )
     assert revised_controller.prepare_request(inputs) != prepared
 
@@ -131,6 +133,7 @@ def test_controller_rejects_fractional_session_count_instead_of_truncating():
         UseCase(), object(), CPT_CODE_PRICES,
         {code: CPT_CODE_PRICES[code] for code in ("98985", "98977")},
         object(), object(),
+        object(),
     )
     inputs = PcaAnalysisInputs(
         weekly_paid_hours=D(40), weeks_per_month=D(4),
@@ -329,6 +332,17 @@ def test_invalid_ordering_nonfinite_values_and_overallocated_shares_are_rejected
     ):
         with pytest.raises(ValueError):
             validate_request(invalid)
+
+
+@pytest.mark.parametrize(
+    "fee",
+    [D("-0.01"), D("NaN"), D("Infinity")],
+)
+def test_canonical_ccc_fee_must_be_finite_and_nonnegative(fee):
+    with pytest.raises(ValueError):
+        validate_request(request(
+            bundled_fee_per_patient_month=fee,
+        ))
 
 
 def test_admission_requires_complete_patient_and_stops_at_first_nonfitting_candidate():

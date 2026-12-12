@@ -8,7 +8,8 @@ from src.gui.streamlit.screens.pca.model.results.pca_wage_fee_csv import (
     pca_wage_fee_csv
 )
 from src.gui.streamlit.screens.pca.shared.utils_pca_format import (
-    _format_expander_pca_wage_fee_section,
+    format_metric_card_pink_pca_wages_fee2,
+    format_metric_card_green_pca_wages_fee2
 )
 from src.gui.streamlit.screens.pca.shared.utils_pca_format import (
     format_metric_card_pink_pca_wages_fee,
@@ -202,20 +203,46 @@ def _render_difference(
                 )
 
 
+def _render_metric_card_pca_wage_fee(difference):
+    if difference <= 0:
+        format_metric_card_pink_pca_wages_fee2()
+        with st.container(key="pca-pink-metrics-pca-wages-fee"):
+            st.metric(
+                "Net After Wages",
+                _money(difference),
+                border=True,
+                help="Mean fixed service fee remaining after PCA average wage cost "
+                     "per patient-month. Negative value means that "
+                     "the fee is less than calculated average  "
+                     "wage cost per patient-month.",
+            )
+    else:
+        format_metric_card_green_pca_wages_fee2()
+        with st.container(key="pca-green-metrics-pca-wages-fee"):
+            st.metric(
+                "Net After Wages",
+                _money(difference),
+                border=True,
+                help="Mean fee remaining after wages per patient-month.",
+            )
+
+
 def _render_pca_wage_summary(
         view_model,
 ):
     response = view_model.response
 
     st.caption(
-        "Wage-only comparison. Amounts remaining after wages must cover CCC’s other service costs and profit."
+        "Wage-only comparison. Amounts remaining after wages "
+        "must cover CCC’s other service costs and profit."
     )
     cards = st.columns(4)
     cards[0].metric(
         "PCA Wage Cost per Patient-Month",
         _money(_mean(view_model, "wage_cost_per_patient")),
         border=True,
-        help="Mean value. Total wages paid divided by the number of patients with qualifying activity.",
+        help="Mean value. Total wages paid divided by the "
+             "number of patients with qualifying activity.",
     )
 
     cards[1].metric(
@@ -227,14 +254,9 @@ def _render_pca_wage_summary(
     difference = _mean(view_model, "fee_minus_wage_cost_per_patient")
 
     with cards[2]:
-        format_metric_card_peach_pca_wages_fee()
-        with st.container(key="pca-peach-metrics_pca_wages_fee"):
-            st.metric(
-                "Net After Wages",
-                _money(difference),
-                border=True,
-                help="Mean fee remaining after wages per patient-month.",
-            )
+        _render_metric_card_pca_wage_fee(difference)
+
+    # --- TABLE
 
     table_rows = []
     for key, label in (

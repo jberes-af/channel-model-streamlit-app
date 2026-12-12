@@ -28,6 +28,9 @@ from src.gui.streamlit.screens.pca.model.results.subsection_results_simulation_s
 from src.gui.streamlit.screens.pca.model.results.subsection_results_pca_wages_fee import (
     render_pca_wages_fee_section,
 )
+from src.gui.streamlit.screens.pca.model.results.subsection_pca_collection_splits_ppm import (
+    render_pca_collection_splits_section,
+)
 
 from src.interface_adapters.view_models.pca_analysis_view_model import (
     PcaAnalysisViewModel,
@@ -74,3 +77,5 @@ def render_results_section(
     render_pca_wages_fee_section(
         view_model.wage_fee_comparison
     )
+
+    render_pca_collection_splits_section(view_model.collection_splits)
