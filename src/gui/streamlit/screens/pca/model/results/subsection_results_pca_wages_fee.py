@@ -8,14 +8,13 @@ from src.gui.streamlit.screens.pca.model.results.pca_wage_fee_csv import (
     pca_wage_fee_csv
 )
 from src.gui.streamlit.screens.pca.shared.utils_pca_format import (
-    format_metric_card_pink_pca_wages_fee2,
-    format_metric_card_green_pca_wages_fee2
-)
-from src.gui.streamlit.screens.pca.shared.utils_pca_format import (
     format_metric_card_pink_pca_wages_fee,
     format_metric_card_white_pca_wages_fee,
     format_metric_card_green_pca_wages_fee,
-    format_metric_card_peach_pca_wages_fee,
+    # format_metric_card_peach_pca_wages_fee,
+    _format_expander_pca_wage_fee_section,
+    format_metric_card_pink_pca_wages_fee2,
+    format_metric_card_green_pca_wages_fee2
 )
 from src.infrastructure.visualization.plotly.pca_wage_fee_comparison_renderer import (
     render_pca_wage_fee_comparison,
