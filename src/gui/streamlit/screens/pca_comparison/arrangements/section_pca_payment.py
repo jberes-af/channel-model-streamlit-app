@@ -144,13 +144,13 @@ def _render_selected_metrics(item) -> None:
     after_wages = item.ccc_after_wages_per_patient_summary
     alerta = item.alerta_available_per_patient_summary
     variable = item.ccc_variable_receipts_per_patient_mean
-    st.markdown("##### Selected arrangement — mean per admitted patient-month")
+    st.markdown("##### Selected Arrangement (mean per admitted patient-month)")
     cards = st.columns(4, gap="small")
-    cards[0].metric("Fixed CCC fee", _money(item.fixed_fee), border=True)
+    cards[0].metric("Fixed CCC Fee", _money(item.fixed_fee), border=True)
     cards[1].metric("CCC variable receipts", _money(variable), border=True)
     cards[2].metric("CCC total payment", _money(ccc.mean if ccc else None), border=True)
     cards[3].metric(
-        "Alerta available collections",
+        "Alerta Available Collections",
         _money(alerta.mean if alerta else None),
         border=True,
         help="Negative values are funding shortfalls before Alerta costs.",
@@ -158,8 +158,9 @@ def _render_selected_metrics(item) -> None:
     details = st.columns(2)
     details[0].metric("PCA wage cost", _money(item.pca_wage_cost_per_patient_mean))
     details[1].metric(
-        "CCC after PCA wages",
+        "CCC After PCA Wages",
         _money(after_wages.mean if after_wages else None),
+        border=True,
         help="Remaining amounts must cover CCC's other costs and profit.",
     )
     st.caption(

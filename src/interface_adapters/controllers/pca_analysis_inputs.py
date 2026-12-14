@@ -22,7 +22,6 @@ from src.infrastructure.config.app_config import (
     COLLECTION_REALIZATION,
     RANDOM_SEED,
     SIMULATION_TRIALS,
-
 )
 
 

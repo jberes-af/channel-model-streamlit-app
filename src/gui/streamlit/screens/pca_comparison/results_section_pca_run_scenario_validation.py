@@ -119,12 +119,12 @@ def _render_sweep_fee_vs_median_receipts(
 
     if signed_fee_minus_receipts > 0:
         label = "Shortfall: Fee v Receipts"
-        value = f"Shortfall ${signed_fee_minus_receipts:,.2f}"
+        value = f"${signed_fee_minus_receipts:,.2f}"
         format_metric_card_pink_compare_validation_fee_v_receipts()
         container_key = "pca_model-pink-metrics-compare-validation-fee-v-receipts"
     elif signed_fee_minus_receipts < 0:
         label = "Surplus: Receipts v Fee"
-        value = f"Surplus ${-signed_fee_minus_receipts:,.2f}"
+        value = f"${-signed_fee_minus_receipts:,.2f}"
         format_metric_card_green_compare_validation_fee_v_receipts()
         container_key = "pca_model-green-metrics-compare-validation-fee-v-receipts"
     else:
