@@ -19,7 +19,7 @@ from src.infrastructure.visualization.plotly.pca_scenario_funding_range_renderer
 from src.infrastructure.visualization.plotly.pca_scenario_scatter_renderer import (
     render_pca_scenario_scatter,
 )
-from src.gui.streamlit.screens.pca.comparison import results_dashboard_pca_comparison as dashboard_gui
+from src.gui.streamlit.screens.pca_comparison import results_dashboard_pca_comparison as dashboard_gui
 from src.interface_adapters.presenters.pca_scenario_dashboard_presenter import (
     PcaScenarioDashboardPresenter,
 )
@@ -188,6 +188,9 @@ def _comparison_request(*, fee: D) -> PcaScenarioComparisonRequest:
         device_service_eligibility=D(0),
         trials_per_scenario=500,
         maximum_scenarios=72,
+        fixed_fee_candidates=(D("20"), D("25"), D("30")),
+        maximum_payment_arrangements=500,
+        payment_benchmark_fee=D("50"),
     )
 
 

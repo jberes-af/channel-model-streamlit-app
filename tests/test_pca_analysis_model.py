@@ -173,6 +173,10 @@ def test_fixed_example_produces_128_patients_384_sessions_and_6400_fee():
     assert result.summaries["unused_minutes"].mean == 0
     assert result.summaries["fixed_fee_receipts"].mean == D(6400)
     assert result.selected_trial_patients[0].session_minutes == (D(20), D(20), D(20))
+    workload_trial = result.management_trial_summaries[0]
+    assert workload_trial.delivered_sessions == 384
+    assert workload_trial.total_patient_session_minutes == D(7680)
+    assert workload_trial.available_patient_session_minutes == D(7680)
     assert len(result.ccc_fee_funding_trials) == result.valid_trial_count
     assert [trial.trial_number for trial in result.ccc_fee_funding_trials] == list(
         range(1, 11)
@@ -387,7 +391,7 @@ def test_zero_capacity_zero_workload_and_candidate_safety_limit_are_explicit(mon
     assert zero_work.zero_workload_assumption
     assert "not estimable" in zero_work.simulation_status.lower()
 
-    monkeypatch.setattr("src.application.use_cases.pca.pca_analysis_use_case.MAX_CANDIDATES_PER_TRIAL", 2)
+    monkeypatch.setattr("src.application.use_cases.pca_model.pca_analysis_use_case.MAX_CANDIDATES_PER_TRIAL", 2)
     occasional_zero = _simulate_trial(
         request(minimum_sessions_per_patient_month=1,
                 mode_sessions_per_patient_month=1,

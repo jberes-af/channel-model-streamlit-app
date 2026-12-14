@@ -1,4 +1,4 @@
-# src/application/use_cases/pca/ccc_fee_funding_analysis.py
+# src/application/use_cases/pca_model/ccc_fee_funding_analysis.py
 
 from dataclasses import dataclass
 from decimal import Decimal

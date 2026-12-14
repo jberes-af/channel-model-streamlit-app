@@ -1,4 +1,4 @@
-# src/application/use_cases/pca/pca_scenario_comparison_dtos.py
+# src/application/use_cases/pca_model/pca_scenario_comparison_dtos.py
 
 from dataclasses import dataclass
 from decimal import Decimal
@@ -6,6 +6,9 @@ from decimal import Decimal
 from src.application.use_cases.pca.pca_analysis_dtos import (
     PcaAnalysisRequest,
     SimulationMetricSummary,
+)
+from src.application.use_cases.pca.pca_payment_arrangement_dtos import (
+    PcaPaymentComparisonResponse,
 )
 
 
@@ -21,6 +24,11 @@ class PcaScenarioComparisonSettings:
     device_service_eligibility: Decimal
     trials_per_scenario: int
     maximum_scenarios: int
+    fixed_fee_candidates: tuple[Decimal, ...]
+    maximum_payment_arrangements: int
+    payment_benchmark_fee: Decimal
+    default_device_allocations_pct: tuple[tuple[int, int], ...] = ()
+    default_session_duration_modes: tuple[Decimal, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -45,6 +53,9 @@ class PcaScenarioComparisonRequest:
     device_service_eligibility: Decimal
     trials_per_scenario: int
     maximum_scenarios: int
+    fixed_fee_candidates: tuple[Decimal, ...]
+    maximum_payment_arrangements: int
+    payment_benchmark_fee: Decimal
 
 
 @dataclass(frozen=True)
@@ -81,3 +92,4 @@ class PcaScenarioComparisonResponse:
     fee_denominator_description: str
     scenario_count: int
     scenarios: tuple[PcaScenarioResult, ...]
+    payment_comparison: PcaPaymentComparisonResponse | None = None

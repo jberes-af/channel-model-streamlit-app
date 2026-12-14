@@ -68,6 +68,9 @@ def _paired_published_results():
         device_service_eligibility=Decimal("1"),
         trials_per_scenario=3,
         maximum_scenarios=1,
+        fixed_fee_candidates=(Decimal("20"), Decimal("25"), Decimal("30")),
+        maximum_payment_arrangements=10,
+        payment_benchmark_fee=Decimal("50"),
     )
     comparison = build_pca_scenario_comparison_dependencies(settings).controller
     comparison_request = PcaScenarioComparisonRequest(
@@ -81,6 +84,9 @@ def _paired_published_results():
         device_service_eligibility=settings.device_service_eligibility,
         trials_per_scenario=3,
         maximum_scenarios=1,
+        fixed_fee_candidates=(Decimal("20"), Decimal("25"), Decimal("30")),
+        maximum_payment_arrangements=10,
+        payment_benchmark_fee=Decimal("50"),
     )
     comparison_view_model = comparison.compare(comparison_request)
     view_model = PcaRunScenarioValidationPresenter().present(
@@ -160,6 +166,18 @@ def test_distinct_submitted_fees_do_not_break_percentage_receipt_parity():
     assert result.receipt_status == "Reconciled"
     assert result.pca_fixed_fee == Decimal("35")
     assert result.sweep_fixed_fee == Decimal("50")
+
+    app = AppTest.from_file(
+        str(Path(__file__).resolve().parent / "streamlit_pca_validation_section_app.py")
+    )
+    app.session_state["test_validation_view_model"] = result
+    app.run()
+    assert not app.exception
+    assert any(
+        "PCA Analysis $35.00" in caption.value
+        and "scenario sweep $50.00" in caption.value
+        for caption in app.caption
+    )
 
 
 def test_missing_exact_row_is_reported_without_substituting_another_scenario():
@@ -262,3 +280,71 @@ def test_pca_fee_caption_uses_submitted_fee_for_management_only_run():
         "$35.00 fixed fee is compared" in caption.value
         for caption in app.caption
     )
+
+
+def test_validation_renderer_formats_signed_fee_difference_and_unavailable_values():
+    _, _, _, _, view_model = _paired_published_results()
+    script = str(Path(__file__).resolve().parent / "streamlit_pca_validation_section_app.py")
+
+    cases = (
+        (Decimal("1.03"), "Shortfall: Fee v Receipts", "Shortfall $1.03"),
+        (Decimal("0"), "Fee equals median receipts", "$0.00"),
+        (Decimal("-2.50"), "Surplus: Receipts v Fee", "Surplus $2.50"),
+        (None, "Fee pca_comparison unavailable", "Not available"),
+    )
+    for difference, expected_label, expected_value in cases:
+        app = AppTest.from_file(script)
+        app.session_state["test_validation_view_model"] = replace(
+            view_model,
+            sweep_fixed_fee=Decimal("25") if difference is not None else None,
+            sweep_median_ccc_receipts=(
+                Decimal("23.97") if difference == Decimal("1.03") else
+                Decimal("25") if difference == Decimal("0") else
+                Decimal("27.50") if difference == Decimal("-2.50") else None
+            ),
+            sweep_fee_shortfall_or_surplus=difference,
+        )
+        app.run()
+
+        assert not app.exception
+        card = next(metric for metric in app.metric if metric.label == expected_label)
+        assert card.value == expected_value
+
+
+def test_validation_rendering_does_not_run_models_for_missing_or_unmatched_results():
+    (
+        request,
+        comparison_request,
+        pca_view_model,
+        comparison_view_model,
+        matching_vm,
+    ) = _paired_published_results()
+    unavailable_vm = PcaRunScenarioValidationPresenter().present(
+        pca_request=None,
+        pca_view_model=None,
+        comparison_request=None,
+        comparison_view_model=None,
+    )
+    no_match_comparison = replace(
+        comparison_view_model,
+        response=replace(comparison_view_model.response, scenarios=()),
+    )
+    unmatched_vm = PcaRunScenarioValidationPresenter().present(
+        pca_request=request,
+        pca_view_model=pca_view_model,
+        comparison_request=comparison_request,
+        comparison_view_model=no_match_comparison,
+    )
+    script = str(Path(__file__).resolve().parent / "streamlit_pca_validation_section_app.py")
+
+    for view_model in (unavailable_vm, unmatched_vm, matching_vm):
+        app = AppTest.from_file(script)
+        app.session_state["test_validation_view_model"] = view_model
+        app.run()
+        assert not app.exception
+        assert len(app.button) == 0
+        expander = next(
+            item for item in app.get("expander")
+            if item.key == "pca_run_vs_matching_scenario_validation_expander"
+        )
+        assert expander.proto.expanded is False

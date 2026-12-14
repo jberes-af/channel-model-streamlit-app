@@ -1,4 +1,4 @@
-# src/application/use_cases/pca/calculate_pca_collection_splits_use_case.py
+# src/application/use_cases/pca_model/calculate_pca_collection_splits_use_case.py
 
 from decimal import Decimal
 

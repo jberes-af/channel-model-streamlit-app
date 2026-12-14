@@ -1,4 +1,4 @@
-﻿# src/application/use_cases/pca/pca_analysis_dtos.py
+﻿# src/application/use_cases/pca_model/pca_analysis_dtos.py
 
 from dataclasses import dataclass
 from decimal import Decimal

@@ -49,20 +49,23 @@ def test_run_button_simulates_and_economic_edits_mark_last_result_stale():
     app.checkbox(key="pca_ccc_minutes_share_locked").check().run()
     assert app.session_state["test_pca_analysis_view_model"] == first_result
     assert app.session_state["pca_analysis_model_last_successful_request"] == first_request
-    assert not app.warning
+    assert not any("model inputs have changed" in item.value.lower()
+                   for item in app.warning)
     app.checkbox(key="pca_ccc_minutes_share_locked").uncheck().run()
     assert app.session_state["pca_analysis_model_last_successful_request"] == first_request
 
     app.number_input(key="pca_ccc_fee").set_value(55.0).run()
     assert not app.exception
     assert app.session_state["test_pca_analysis_view_model"] == first_result
-    assert any("draft assumptions have changed" in item.value for item in app.warning)
+    assert any("model inputs have changed" in item.value.lower()
+               for item in app.warning)
 
     app.button(key="pca_run_model").click().run()
     assert not app.exception
     second_result = app.session_state["test_pca_analysis_view_model"]
     assert second_result.response.summaries["fixed_fee_receipts"].mean == 7040
-    assert not app.warning
+    assert not any("model inputs have changed" in item.value.lower()
+                   for item in app.warning)
 
 
 def test_invalid_distribution_prevents_execution():
@@ -89,12 +92,15 @@ def test_mode_seed_and_trial_changes_refresh_charts_and_make_page_result_stale()
     assert app.session_state["pca_analysis_model_last_successful_request"] == previous_request
     assert previous_request.mode_sessions_per_patient_month == 3
     assert app.number_input(key="pca_mode_count_interactions").value == 5
-    assert any("draft assumptions have changed" in item.value for item in app.warning)
+    assert any("model inputs have changed" in item.value.lower()
+               for item in app.warning)
 
     app.number_input(key="pca_random_seed").set_value(7).run()
-    assert any("draft assumptions have changed" in item.value for item in app.warning)
+    assert any("model inputs have changed" in item.value.lower()
+               for item in app.warning)
     app.number_input(key="pca_simulation_trials").set_value(10).run()
-    assert any("draft assumptions have changed" in item.value for item in app.warning)
+    assert any("model inputs have changed" in item.value.lower()
+               for item in app.warning)
 
 
 def test_device_inputs_mark_result_stale_and_exclusion_leaves_workload_unchanged():
@@ -108,7 +114,8 @@ def test_device_inputs_mark_result_stale_and_exclusion_leaves_workload_unchanged
     app.number_input(key="pca_device_day_2_15_weight_pct").set_value(40).run()
     assert app.session_state["test_pca_analysis_view_model"] == first_result
     assert app.session_state["pca_analysis_model_last_successful_request"] == first_request
-    assert any("draft assumptions have changed" in item.value for item in app.warning)
+    assert any("model inputs have changed" in item.value.lower()
+               for item in app.warning)
 
     app.slider(key="pca_practitioner_device_monitoring_share_pct").set_value(60).run()
     app.slider(key="pca_ccc_device_monitoring_share_pct").set_value(30).run()
@@ -116,7 +123,8 @@ def test_device_inputs_mark_result_stale_and_exclusion_leaves_workload_unchanged
 
     app.checkbox(key="pca_include_device_service_scenario").uncheck().run()
     assert app.session_state["test_pca_analysis_view_model"] == first_result
-    assert any("draft assumptions have changed" in item.value for item in app.warning)
+    assert any("model inputs have changed" in item.value.lower()
+               for item in app.warning)
     excluded_request = app.session_state["test_pca_current_draft_request"]
     assert excluded_request.device_day_band_weights == (0, 0, 0)
     assert excluded_request.device_service_eligibility == 0
@@ -139,7 +147,8 @@ def test_device_inputs_mark_result_stale_and_exclusion_leaves_workload_unchanged
     app.checkbox(key="pca_include_device_service_scenario").check().run()
     assert app.slider(key="pca_practitioner_device_monitoring_share_pct").value == 60
     assert app.slider(key="pca_ccc_device_monitoring_share_pct").value == 30
-    assert any("draft assumptions have changed" in item.value for item in app.warning)
+    assert any("model inputs have changed" in item.value.lower()
+               for item in app.warning)
 
 
 def test_preview_form_carries_triangular_parameters_as_active_request_inputs():
@@ -249,7 +258,7 @@ def test_allocation_handles_zero_and_full_share_endpoints():
 
 
 def test_invalid_existing_allocation_state_is_recovered_before_widgets(monkeypatch):
-    from src.gui.streamlit.screens.pca.inputs import subsection_inputs_revenue_shares as shares
+    from src.gui.streamlit.screens.pca_model.inputs import subsection_inputs_revenue_shares as shares
 
     state = {
         shares.PRACTITIONER_MINUTES_SHARE_KEY: 55,

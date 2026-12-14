@@ -11,8 +11,8 @@ from src.gui.streamlit.screens.ccc_model.ccc_business_model_page import (
 from src.gui.streamlit.screens.partnership.partnership_model_page import (
     PartnershipModelPage
 )
-from src.gui.streamlit.screens.pca.model.pca_model_page import PcaAnalysisModelPage
-from src.gui.streamlit.screens.pca.comparison.page_pca_comparison import (
+from src.gui.streamlit.screens.pca_model.pca_model_page import PcaAnalysisModelPage
+from src.gui.streamlit.screens.pca_comparison.page_pca_comparison import (
     PcaScenarioComparisonPage,
 )
 from src.gui.streamlit.state.session_view_model_holder import (
@@ -38,7 +38,7 @@ from src.main.compose_pca_scenario_comparison import (
 )
 
 APP_NAME = "Economic Model"
-DEFAULT_ROUTE_ID = "pca"  # "ccc"  "partnership"  "pca"
+DEFAULT_ROUTE_ID = "pca_model"  # "ccc"  "partnership"  "pca_model"
 FILE_NAME_FAVICON = Path(r"src/gui/streamlit/static/favicon/favicon.ico")
 
 

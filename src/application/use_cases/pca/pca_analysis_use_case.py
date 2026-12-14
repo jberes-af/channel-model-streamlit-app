@@ -1,4 +1,4 @@
-﻿# src/application/use_cases/pca/pca_analysis_use_case.py
+﻿# src/application/use_cases/pca_model/pca_analysis_use_case.py
 
 from __future__ import annotations
 
@@ -473,6 +473,11 @@ def _management_trial_summary(
         },
         reference_amount=outcome.reference_reimbursement,
         expected_collections=outcome.management_collections,
+        delivered_sessions=outcome.session_count,
+        total_patient_session_minutes=outcome.used_minutes,
+        available_patient_session_minutes=(
+            outcome.used_minutes + outcome.unused_minutes
+        ),
     )
 
 

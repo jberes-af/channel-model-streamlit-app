@@ -1,4 +1,4 @@
-# src/application/use_cases/pca/compare_pca_wage_and_fee_use_case.py
+# src/application/use_cases/pca_model/compare_pca_wage_and_fee_use_case.py
 
 from decimal import Decimal
 

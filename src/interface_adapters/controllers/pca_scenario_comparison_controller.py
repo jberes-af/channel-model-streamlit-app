@@ -41,6 +41,7 @@ class PcaScenarioComparisonController:
         device_allocations_pct: tuple[tuple[int, int], ...],
         device_day_band_weights: tuple[Decimal, Decimal, Decimal],
         device_service_eligibility: Decimal,
+        fixed_fee_candidates: tuple[Decimal, ...],
     ) -> PcaScenarioComparisonRequest:
         settings = self.settings
         if any(value not in settings.session_count_modes for value in session_count_modes):
@@ -53,6 +54,20 @@ class PcaScenarioComparisonController:
             raise ValueError("Management allocations must come from configured options.")
         if any(value not in settings.device_allocations_pct for value in device_allocations_pct):
             raise ValueError("Device allocations must come from configured options.")
+        if not fixed_fee_candidates:
+            raise ValueError("Select at least one fixed CCC fee candidate.")
+        if len(set(fixed_fee_candidates)) != len(fixed_fee_candidates):
+            raise ValueError("Fixed CCC fee candidates must be deduplicated.")
+        if any(
+            not isinstance(value, Decimal)
+            or not value.is_finite()
+            or value < Decimal("0")
+            or value not in settings.fixed_fee_candidates
+            for value in fixed_fee_candidates
+        ):
+            raise ValueError(
+                "Fixed CCC fee candidates must be selected from configured nonnegative options."
+            )
         return PcaScenarioComparisonRequest(
             base_request=base_request,
             session_count_modes=session_count_modes,
@@ -70,10 +85,18 @@ class PcaScenarioComparisonController:
             device_service_eligibility=device_service_eligibility,
             trials_per_scenario=settings.trials_per_scenario,
             maximum_scenarios=settings.maximum_scenarios,
+            fixed_fee_candidates=fixed_fee_candidates,
+            maximum_payment_arrangements=settings.maximum_payment_arrangements,
+            payment_benchmark_fee=settings.payment_benchmark_fee,
         )
 
     def count_scenarios(self, request: PcaScenarioComparisonRequest) -> int:
         return self._use_case.count_scenarios(request)
+
+    def count_payment_arrangements(
+        self, request: PcaScenarioComparisonRequest
+    ) -> tuple[int, int, int, int]:
+        return self._use_case.count_payment_arrangements(request)
 
     def compare(
         self, request: PcaScenarioComparisonRequest

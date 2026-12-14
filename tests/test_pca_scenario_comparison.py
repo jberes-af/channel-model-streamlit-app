@@ -18,6 +18,7 @@ from src.application.use_cases.pca.pca_scenario_comparison_dtos import (
     PcaScenarioComparisonRequest,
 )
 from src.infrastructure.config.app_config import CPT_CODE_PRICES
+from src.infrastructure.config.app_config import PCA_SCENARIO_COMPARISON_SETTINGS
 
 
 def _base_request(**changes) -> PcaAnalysisRequest:
@@ -64,6 +65,9 @@ def _comparison_request(
         device_service_eligibility=D(1),
         trials_per_scenario=base.simulation_trials,
         maximum_scenarios=20,
+        fixed_fee_candidates=(D("20"), D("25"), D("30")),
+        maximum_payment_arrangements=100,
+        payment_benchmark_fee=D("50"),
     )
 
 
@@ -83,6 +87,188 @@ def test_aligned_scenario_reconciles_to_normal_model_run():
     assert result.valid_trial_count == primary.valid_trial_count
     assert result.mean_patients_served == primary.summaries["admitted_patients"].mean
     assert result.combined_collections_per_patient_mean == expected
+
+
+def test_matching_mode_override_reconciles_every_trial_with_pca_analysis():
+    base = _base_request(
+        minimum_sessions_per_patient_month=1,
+        mode_sessions_per_patient_month=4,
+        maximum_sessions_per_patient_month=5,
+        minimum_minutes_per_session=D("5"),
+        mode_minutes_per_session=D("12"),
+        maximum_minutes_per_session=D("20"),
+        random_seed=2026,
+        simulation_trials=500,
+        bundled_fee_per_patient_month=D("25"),
+        practitioner_collection_share=D(".50"),
+        ccc_collection_share=D(".15"),
+        include_device_service_scenario=True,
+        device_day_band_weights=(D(".07"), D(".43"), D(".50")),
+        device_service_eligibility=D("1"),
+        practitioner_device_collection_share=D("0"),
+        ccc_device_collection_share=D(".10"),
+    )
+    primary = RunPcaAnalysisUseCase().execute(base)
+    primary_device = ModelPcaDeviceServiceScenario().execute(
+        _device_request(base, primary)
+    )
+
+    class CapturingSimulator:
+        def __init__(self):
+            self.requests = []
+            self.responses = []
+            self.delegate = RunPcaAnalysisUseCase()
+
+        def execute(self, request):
+            self.requests.append(request)
+            response = self.delegate.execute(request)
+            self.responses.append(response)
+            return response
+
+    class CapturingDeviceService:
+        def __init__(self):
+            self.requests = []
+            self.responses = []
+            self.delegate = ModelPcaDeviceServiceScenario()
+
+        def execute(self, request):
+            self.requests.append(request)
+            response = self.delegate.execute(request)
+            self.responses.append(response)
+            return response
+
+    simulator = CapturingSimulator()
+    device_service = CapturingDeviceService()
+    request = replace(
+        _comparison_request(
+            base,
+            device_modes=("on",),
+            management=(PcaScenarioAllocation(D(".50"), D(".15")),),
+            device=(PcaScenarioAllocation(D("0"), D(".10")),),
+            weights=base.device_day_band_weights,
+        ),
+        session_count_modes=(4,),
+        session_duration_modes=(D("10"), D("12")),
+        fixed_fee_candidates=(D("25"),),
+        trials_per_scenario=500,
+        payment_benchmark_fee=D("50"),
+    )
+    comparison = ComparePcaScenariosUseCase(
+        simulator=simulator,
+        device_service=device_service,
+    ).execute(request)
+    arrangement = next(
+        item for item in comparison.payment_comparison.arrangements
+        if not item.is_benchmark
+        and item.fixed_fee == D("25")
+        and item.session_duration_mode == D("12")
+    )
+
+    assert D("12") in PCA_SCENARIO_COMPARISON_SETTINGS.session_duration_modes
+    assert len(simulator.requests) == 2
+    effective_by_mode = {
+        request.mode_minutes_per_session: request
+        for request in simulator.requests
+    }
+    effective = effective_by_mode[D("12")]
+    assert (
+        effective.minimum_sessions_per_patient_month,
+        effective.mode_sessions_per_patient_month,
+        effective.maximum_sessions_per_patient_month,
+    ) == (1, 4, 5)
+    assert (
+        effective.minimum_minutes_per_session,
+        effective.mode_minutes_per_session,
+        effective.maximum_minutes_per_session,
+    ) == (D("5"), D("12"), D("20"))
+    response_by_mode = {
+        request.mode_minutes_per_session: response
+        for request, response in zip(
+            simulator.requests, simulator.responses, strict=True
+        )
+    }
+    assert response_by_mode[D("12")].management_trial_summaries == (
+        primary.management_trial_summaries
+    )
+    assert any(
+        response.trials == primary_device.trials
+        for response in device_service.responses
+    )
+    assert arrangement.mean_sessions_per_patient_month == (
+        primary.summaries["average_sessions_per_patient"].mean
+    )
+    assert arrangement.mean_minutes_per_session == (
+        primary.summaries["average_minutes_per_session"].mean
+    )
+    assert arrangement.mean_total_patient_session_minutes_per_pca_month == (
+        primary.summaries["used_minutes"].mean
+    )
+    primary_minutes_per_patient = sum(
+        (
+            trial.total_patient_session_minutes / D(trial.patients_admitted)
+            for trial in primary.management_trial_summaries
+            if trial.patients_admitted > 0
+        ),
+        D(0),
+    ) / D(sum(
+        trial.patients_admitted > 0
+        for trial in primary.management_trial_summaries
+    ))
+    assert abs(
+        arrangement.mean_patient_session_minutes_per_patient_month
+        - primary_minutes_per_patient
+    ) < D("1e-20")
+    lower_mode = next(
+        item for item in comparison.payment_comparison.arrangements
+        if not item.is_benchmark
+        and item.fixed_fee == D("25")
+        and item.session_duration_mode == D("10")
+    )
+    assert lower_mode.session_duration_mode == D("10")
+    assert (
+        lower_mode.mean_patient_session_minutes_per_patient_month
+        < arrangement.mean_patient_session_minutes_per_patient_month
+    )
+
+    primary_workload = {
+        trial.trial_id: trial for trial in primary.management_trial_summaries
+    }
+    primary_device_by_id = {
+        trial.trial_id: trial for trial in primary_device.trials
+    }
+    payment_by_id = {trial.trial_id: trial for trial in arrangement.trial_measures}
+    assert len(payment_by_id) == primary.valid_trial_count == 500
+    for trial_id, payment in payment_by_id.items():
+        workload = primary_workload[trial_id]
+        device = primary_device_by_id[trial_id]
+        assert payment.patients_admitted == workload.patients_admitted
+        assert payment.delivered_sessions == workload.delivered_sessions
+        assert payment.total_patient_session_minutes == workload.total_patient_session_minutes
+        assert payment.available_patient_session_minutes == (
+            workload.available_patient_session_minutes
+        )
+        assert payment.management_collections == device.management_expected_collections
+        assert payment.device_collections == device.device_expected_collections
+        assert payment.practitioner_receipts == (
+            device.management_practitioner_receipts
+            + device.device_practitioner_receipts
+        )
+        assert payment.ccc_management_receipts == device.management_ccc_receipts
+        assert payment.ccc_device_receipts == device.device_ccc_receipts
+        assert payment.fixed_fee_payment == D("25") * payment.patients_admitted
+        assert payment.pca_wage_expense == (
+            base.weekly_paid_hours * base.weeks_per_month * base.pca_hourly_wage
+        )
+        assert payment.ccc_total_payment == (
+            payment.ccc_management_receipts
+            + payment.ccc_device_receipts
+            + payment.fixed_fee_payment
+        )
+        assert payment.alerta_available_collections == (
+            device.combined_expected_collections
+            - payment.practitioner_receipts
+            - payment.ccc_total_payment
+        )
 
 
 def _device_request(base, response):
@@ -194,3 +380,148 @@ def test_candidate_mode_outside_current_distribution_bounds_is_rejected():
     )
     with pytest.raises(ValueError, match="fall within current bounds"):
         ComparePcaScenariosUseCase().execute(request)
+
+
+def test_fee_variants_pair_to_share_zero_benchmark_and_reuse_workload_trials():
+    class CountingSimulator:
+        def __init__(self):
+            self.calls = 0
+            self.delegate = RunPcaAnalysisUseCase()
+
+        def execute(self, request):
+            self.calls += 1
+            return self.delegate.execute(request)
+
+    simulator = CountingSimulator()
+    request = _comparison_request(
+        _base_request(simulation_trials=4),
+        device_modes=("off",),
+        management=(PcaScenarioAllocation(D(".5"), D(".1")),),
+        device=(),
+    )
+    request = replace(
+        request,
+        fixed_fee_candidates=(D("20"), D("30")),
+        maximum_payment_arrangements=10,
+    )
+    result = ComparePcaScenariosUseCase(simulator=simulator).execute(request)
+
+    assert simulator.calls == 1
+    payment = result.payment_comparison
+    assert payment is not None
+    assert payment.candidate_arrangement_count == 2
+    assert payment.unique_benchmark_count == 1
+    assert payment.total_distinct_arrangement_count == 3
+    assert len(payment.arrangements) == 3
+    benchmark = next(item for item in payment.arrangements if item.is_benchmark)
+    assert benchmark.fixed_fee == D("50")
+    assert benchmark.management_practitioner_share == D(".5")
+    assert benchmark.management_ccc_share == D(0)
+    assert benchmark.device_monitoring == "Off"
+    assert benchmark.device_ccc_share == D(0)
+
+    by_fee = {
+        item.fixed_fee: item
+        for item in payment.arrangements
+        if not item.is_benchmark
+    }
+    lower = by_fee[D("20")]
+    higher = by_fee[D("30")]
+    assert lower.benchmark_id == higher.benchmark_id == benchmark.arrangement_id
+    assert lower.ccc_management_receipts_per_patient_mean == higher.ccc_management_receipts_per_patient_mean
+    assert lower.mean_patients_served == higher.mean_patients_served
+    assert len(lower.trial_measures) == len(higher.trial_measures) == 4
+    for lower_trial, higher_trial in zip(
+        lower.trial_measures, higher.trial_measures, strict=True
+    ):
+        assert lower_trial.trial_id == higher_trial.trial_id
+        assert higher_trial.ccc_total_payment_per_patient - lower_trial.ccc_total_payment_per_patient == D("10")
+        assert higher_trial.alerta_available_per_patient - lower_trial.alerta_available_per_patient == D("-10")
+
+
+def test_benchmarks_deduplicate_across_ccc_shares_and_candidate_match_is_single_row():
+    base = _base_request(simulation_trials=2)
+    allocations = (
+        PcaScenarioAllocation(D(".5"), D("0")),
+        PcaScenarioAllocation(D(".5"), D(".1")),
+        PcaScenarioAllocation(D(".5"), D(".2")),
+    )
+    request = replace(
+        _comparison_request(
+            base,
+            device_modes=("off",),
+            management=allocations,
+            device=(),
+        ),
+        fixed_fee_candidates=(D("20"), D("50")),
+        maximum_payment_arrangements=20,
+    )
+    use_case = ComparePcaScenariosUseCase()
+    assert use_case.count_payment_arrangements(request) == (6, 1, 6, 1)
+    result = use_case.execute(request).payment_comparison
+    assert result is not None
+    assert result.candidate_arrangement_count == 6
+    assert result.unique_benchmark_count == 1
+    assert result.total_distinct_arrangement_count == 6
+    assert sum(item.is_benchmark for item in result.arrangements) == 1
+    assert sum(item.is_candidate_benchmark for item in result.arrangements) == 1
+
+
+def test_benchmarks_preserve_and_deduplicate_management_and_device_practitioner_shares():
+    request = _comparison_request(
+        _base_request(simulation_trials=2),
+        device_modes=("on",),
+        management=(
+            PcaScenarioAllocation(D(".5"), D(".1")),
+            PcaScenarioAllocation(D(".6"), D(".1")),
+        ),
+        device=(
+            PcaScenarioAllocation(D(".2"), D(".1")),
+            PcaScenarioAllocation(D(".3"), D(".1")),
+        ),
+    )
+    request = replace(
+        request,
+        fixed_fee_candidates=(D("20"),),
+        maximum_payment_arrangements=20,
+    )
+    comparison = ComparePcaScenariosUseCase()
+    assert comparison.count_scenarios(request) == 4
+    assert comparison.count_payment_arrangements(request) == (4, 4, 8, 0)
+    payment = comparison.execute(request).payment_comparison
+    assert payment is not None
+    benchmarks = [item for item in payment.arrangements if item.is_benchmark]
+    assert len(benchmarks) == 4
+    assert {
+        (item.management_practitioner_share, item.device_practitioner_share)
+        for item in benchmarks
+    } == {
+        (D(".5"), D(".2")),
+        (D(".5"), D(".3")),
+        (D(".6"), D(".2")),
+        (D(".6"), D(".3")),
+    }
+    assert all(item.management_ccc_share == 0 for item in benchmarks)
+    assert all(item.device_ccc_share == 0 for item in benchmarks)
+
+
+def test_invalid_fee_candidates_and_arrangement_limit_are_rejected_before_simulation():
+    base = _base_request(simulation_trials=1)
+    request = _comparison_request(base, device_modes=("off",), device=())
+    for fees in ((), (D("-1"),), (D("20"), D("20"))):
+        with pytest.raises(ValueError):
+            ComparePcaScenariosUseCase().count_scenarios(
+                replace(request, fixed_fee_candidates=fees)
+            )
+
+    request = replace(request, maximum_payment_arrangements=1)
+    simulator_calls = []
+
+    class CountingSimulator:
+        def execute(self, simulation_request):
+            simulator_calls.append(simulation_request)
+            return RunPcaAnalysisUseCase().execute(simulation_request)
+
+    with pytest.raises(ValueError, match="Payment arrangement grid"):
+        ComparePcaScenariosUseCase(simulator=CountingSimulator()).execute(request)
+    assert simulator_calls == []

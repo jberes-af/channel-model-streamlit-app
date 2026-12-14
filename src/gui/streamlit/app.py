@@ -13,8 +13,8 @@ from src.gui.streamlit.screens.ccc_model.ccc_business_model_page import (
 from src.gui.streamlit.screens.partnership.partnership_model_page import (
     PartnershipModelPage
 )
-from src.gui.streamlit.screens.pca.model.pca_model_page import PcaAnalysisModelPage
-from src.gui.streamlit.screens.pca.comparison.page_pca_comparison import (
+from src.gui.streamlit.screens.pca_model.pca_model_page import PcaAnalysisModelPage
+from src.gui.streamlit.screens.pca_comparison.page_pca_comparison import (
     PcaScenarioComparisonPage,
 )
 

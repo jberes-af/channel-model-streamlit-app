@@ -68,11 +68,11 @@ CPT_CODE_DEFINITIONS: Mapping[str, str] = MappingProxyType({
 
 })
 
-PATIENT_COUNT = 1000
-PROVIDER_COST_RATE = Decimal("55.00")
-BILLING_CO_COST_OF_SALES_PERCENT: int = 10
-ALERTA_HOME_SUBSCRIPTION_PER_MONTH_PROVIDER = Decimal("39.00")
-ALERTA_HOME_SUBSCRIPTION_PER_TENANT = Decimal("49.00")
+# PATIENT_COUNT = 1000
+# PROVIDER_COST_RATE = Decimal("55.00")
+# BILLING_CO_COST_OF_SALES_PERCENT: int = 10
+# ALERTA_HOME_SUBSCRIPTION_PER_MONTH_PROVIDER = Decimal("39.00")
+# ALERTA_HOME_SUBSCRIPTION_PER_TENANT = Decimal("49.00")
 INTERACTION_PROBABILITY: float = 0.85
 
 # the index of `weights` and `bands` match
@@ -90,16 +90,16 @@ ACTIVE_MONTH_COUNTS = (3, 6, 12)
 # ACTIVE_MONTH_WEIGHTS = (0.1, 0.3, 0.6) # D-2
 ACTIVE_MONTH_WEIGHTS = (0.1, 0.3, 0.6)  # E-1
 
-OUTPUT_FILE_SUFFIX: str = "E-1"
+# OUTPUT_FILE_SUFFIX: str = "E-1"
 
-ALERTA_HARDWARE_COST_PER_PATIENT = Decimal("235.00")
-KIT_INSTALLATIONS_PER_BUSINESS_DAY: int = 5
-BUSINESS_DAYS_PER_YEAR: int = 230
-CLOUD_COST_PER_KIT_PER_MONTH = Decimal("12.00")
-TECHNICIAN_ANNUAL_COST = Decimal("65_000.00")
-INSTALLATION_CHARGE = Decimal("99.00")
-NUMBER_OF_YEARS_IN_MODEL: int = 3
-TENANT_INSTALLATION_FEE_DISCOUNT = Decimal("22.00")
+# ALERTA_HARDWARE_COST_PER_PATIENT = Decimal("235.00")
+# KIT_INSTALLATIONS_PER_BUSINESS_DAY: int = 5
+# BUSINESS_DAYS_PER_YEAR: int = 230
+# CLOUD_COST_PER_KIT_PER_MONTH = Decimal("12.00")
+# TECHNICIAN_ANNUAL_COST = Decimal("65_000.00")
+# INSTALLATION_CHARGE = Decimal("99.00")
+# NUMBER_OF_YEARS_IN_MODEL: int = 3
+# TENANT_INSTALLATION_FEE_DISCOUNT = Decimal("22.00")
 
 
 # Stored as fractional revenue shares (0.70 == 70% of revenue), not patients.
@@ -124,8 +124,11 @@ CHANNEL_CCM_STAFF_COST_PER_HOUR = Decimal("0.00")
 CHANNEL_RPM_STAFF_COST_PER_HOUR = Decimal("0.00")
 
 CHANNEL_CPT_PRICES_2026 = MappingProxyType({
-    "99490": Decimal("66.13"), "99439": Decimal("50.44"),
-    "99470": Decimal("26.05"), "99457": Decimal("51.77"), "99458": Decimal("41.42"),
+    "99490": Decimal("66.13"),
+    "99439": Decimal("50.44"),
+    "99470": Decimal("26.05"),
+    "99457": Decimal("51.77"),
+    "99458": Decimal("41.42"),
 })
 CHANNEL_CPT_PRICE_SOURCE = (
     "CY 2026 Medicare PFS national non-facility, non-QP reference (national GPCI 1.0); "
@@ -134,20 +137,55 @@ CHANNEL_CPT_PRICE_SOURCE = (
     "sequestration, and actual allowed amounts vary."
 )
 
+WEEKLY_PAID_HOURS: str = "40"
+WEEKS_PER_MONTH: str = "4"
+PRODUCTIVE_TIME_FRACTION: str = "0.95"
+COORDINATION_TIME_FRACTION: str = "0"
+BUNDLED_FEE_PER_PATIENT_MONTH: str = "25"
+PCA_HOURLY_WAGE: str = "30"
+PRACTITIONER_MINUTES_COLLECTION_SHARE: str = "0.50"
+CCC_MINUTES_COLLECTION_SHARE: str = "0.10"
+PRACTITIONER_DEVICE_COLLECTION_SHARE: str = "0"
+CCC_DEVICE_COLLECTION_SHARE: str = "0.05"
+INCLUDE_DEVICE_SERVICE_SCENARIO: bool = True
+DEVICE_SERVICE_ELIGIBILITY: str = "0"
+QUALIFYING_MANAGEMENT_TIME_SHARE: str = "0.95"
+MANAGEMENT_SERVICE_ELIGIBILITY: str = "1"
+QUALIFYING_LIVE_INTERACTION_ELIGIBILITY: str = "0.95"
+COLLECTION_REALIZATION: str = "1"
+RANDOM_SEED: str = "2026"
+SIMULATION_TRIALS: str = "500"
+
 
 PCA_SCENARIO_COMPARISON_SETTINGS = PcaScenarioComparisonSettings(
     session_count_modes=(3, 4, 5),
-    session_duration_modes=(Decimal("10"), Decimal("20"), Decimal("30")),
+    # Include the current PCA default mode so a matching submitted request can
+    # be reproduced exactly in the scenario sweep.
+    session_duration_modes=(
+        Decimal("10"), Decimal("12"), Decimal("20"), Decimal("30")
+    ),
+    default_session_duration_modes=(
+        Decimal("10"), Decimal("20"), Decimal("30")
+    ),
     device_mode_candidates=("off", "on", "both"),
-    default_device_modes=("both",),
+    default_device_modes=("on",),
     # management_allocations_pct=((50, 25), (60, 25), (70, 20)),  # (Practitioner, CCC)
-    # device_allocations_pct=((50, 25), (60, 25), (0, 0)),  # (Practitioner, CCC)
+    # Shares are percentages of total device-service collections.
     management_allocations_pct=((50, 5), (50, 10), (50, 15)),  # (Practitioner, CCC)
-    device_allocations_pct=((50, 0), (50, 10), (50, 20)),  # (Practitioner, CCC)
+    device_allocations_pct=(
+        (0, 0), (0, 5), (0, 10), (0, 15), (0, 20),
+        (50, 0), (50, 5), (50, 10), (50, 15), (50, 20),
+    ),  # (Practitioner, CCC)
+    # Retain the previously selected practitioner-50% candidates by default.
+    # New zero-practitioner choices remain available for explicit selection.
+    default_device_allocations_pct=((0, 0), (0, 5), (0, 10), (0, 15), (0, 20)),
     device_day_band_weights=(Decimal("0.07"), Decimal("0.43"), Decimal("0.50")),
     device_service_eligibility=Decimal("1"),
     trials_per_scenario=500,
     maximum_scenarios=120,
+    fixed_fee_candidates=(Decimal("20"), Decimal("25"), Decimal("30")),
+    maximum_payment_arrangements=500,
+    payment_benchmark_fee=Decimal("25"),
 )
 
 
@@ -177,6 +215,7 @@ def load_app_config() -> AppConfig:
     return AppConfig()
 
 
+"""
 
 @dataclass(frozen=True)
 class RtmPlatformProviderAssumptions:
@@ -227,7 +266,6 @@ class HostInputs:
     output_file_name: str
     version: str
 
-
 def load_host_inputs() -> HostInputs:
     return HostInputs(
         patient_count=PATIENT_COUNT,
@@ -270,3 +308,4 @@ def load_host_inputs() -> HostInputs:
         version=OUTPUT_FILE_SUFFIX,
 
     )
+"""

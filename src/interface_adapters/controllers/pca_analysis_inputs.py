@@ -3,6 +3,28 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
+from src.infrastructure.config.app_config import (
+    WEEKLY_PAID_HOURS,
+    WEEKS_PER_MONTH,
+    PRODUCTIVE_TIME_FRACTION,
+    COORDINATION_TIME_FRACTION,
+    BUNDLED_FEE_PER_PATIENT_MONTH,
+    PCA_HOURLY_WAGE,
+    PRACTITIONER_MINUTES_COLLECTION_SHARE,
+    CCC_MINUTES_COLLECTION_SHARE,
+    PRACTITIONER_DEVICE_COLLECTION_SHARE,
+    CCC_DEVICE_COLLECTION_SHARE,
+    INCLUDE_DEVICE_SERVICE_SCENARIO,
+    DEVICE_SERVICE_ELIGIBILITY,
+    QUALIFYING_MANAGEMENT_TIME_SHARE,
+    MANAGEMENT_SERVICE_ELIGIBILITY,
+    QUALIFYING_LIVE_INTERACTION_ELIGIBILITY,
+    COLLECTION_REALIZATION,
+    RANDOM_SEED,
+    SIMULATION_TRIALS,
+
+)
+
 
 @dataclass(frozen=True)
 class DistributionInputs:
@@ -43,29 +65,38 @@ class PcaAnalysisInputs:
 
 
 PCA_DEFAULT_INPUTS = PcaAnalysisInputs(
-    weekly_paid_hours=Decimal("40"),
-    weeks_per_month=Decimal("4"),
-    productive_time_fraction=Decimal("0.95"),
-    coordination_time_fraction=Decimal("0"),
+    weekly_paid_hours=Decimal(WEEKLY_PAID_HOURS),
+    weeks_per_month=Decimal(WEEKS_PER_MONTH),
+    productive_time_fraction=Decimal(PRODUCTIVE_TIME_FRACTION),
+    coordination_time_fraction=Decimal(COORDINATION_TIME_FRACTION),
     session_count_distribution=DistributionInputs(
-        minimum=Decimal("1"), mode=Decimal("3"), maximum=Decimal("5")
+        minimum=Decimal("1"),
+        mode=Decimal("3"),
+        maximum=Decimal("5")
     ),
     session_duration_distribution=DistributionInputs(
-        minimum=Decimal("5"), mode=Decimal("10"), maximum=Decimal("20")
+        minimum=Decimal("5"),
+        mode=Decimal("10"),
+        maximum=Decimal("20")
     ),
-    random_seed=2026,
-    simulation_trials=500,
-    bundled_fee_per_patient_month=Decimal("50"),
-    pca_hourly_wage=Decimal("30"),
-    practitioner_minutes_collection_share=Decimal("0.50"),
-    ccc_minutes_collection_share=Decimal("0.25"),
-    practitioner_device_collection_share=Decimal("0"),
-    ccc_device_collection_share=Decimal("0"),
-    include_device_service_scenario=False,
-    device_day_band_weights=(Decimal("0"), Decimal("0"), Decimal("0")),
-    device_service_eligibility=Decimal("0"),
-    qualifying_management_time_share=Decimal("0.95"),
-    management_service_eligibility=Decimal("1"),
-    qualifying_live_interaction_eligibility=Decimal("0.95"),
-    collection_realization=Decimal("1"),
+    random_seed=int(RANDOM_SEED),
+    simulation_trials=int(SIMULATION_TRIALS),
+    bundled_fee_per_patient_month=Decimal(BUNDLED_FEE_PER_PATIENT_MONTH),
+    pca_hourly_wage=Decimal(PCA_HOURLY_WAGE),
+    practitioner_minutes_collection_share=Decimal(PRACTITIONER_MINUTES_COLLECTION_SHARE),
+    ccc_minutes_collection_share=Decimal(CCC_MINUTES_COLLECTION_SHARE),
+    practitioner_device_collection_share=Decimal(PRACTITIONER_DEVICE_COLLECTION_SHARE),
+    ccc_device_collection_share=Decimal(CCC_DEVICE_COLLECTION_SHARE),
+    include_device_service_scenario=INCLUDE_DEVICE_SERVICE_SCENARIO,
+    device_day_band_weights=(
+        Decimal("0"),
+        Decimal("0"),
+        Decimal("0")
+    ),
+    device_service_eligibility=Decimal(DEVICE_SERVICE_ELIGIBILITY),
+    qualifying_management_time_share=Decimal(QUALIFYING_MANAGEMENT_TIME_SHARE),
+    management_service_eligibility=Decimal(MANAGEMENT_SERVICE_ELIGIBILITY),
+    qualifying_live_interaction_eligibility=Decimal(
+        QUALIFYING_LIVE_INTERACTION_ELIGIBILITY),
+    collection_realization=Decimal(COLLECTION_REALIZATION),
 )

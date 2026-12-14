@@ -8,8 +8,8 @@ from src.gui.streamlit.screens.ccc_model.ccc_business_model_page import (
 from src.gui.streamlit.screens.partnership.partnership_model_page import (
     PartnershipModelPage
 )
-from src.gui.streamlit.screens.pca.model.pca_model_page import PcaAnalysisModelPage
-from src.gui.streamlit.screens.pca.comparison.page_pca_comparison import (
+from src.gui.streamlit.screens.pca_model.pca_model_page import PcaAnalysisModelPage
+from src.gui.streamlit.screens.pca_comparison.page_pca_comparison import (
     PcaScenarioComparisonPage,
 )
 
@@ -17,7 +17,7 @@ from src.gui.streamlit.screens.pca.comparison.page_pca_comparison import (
 def _validate_pages(
         default_page_id: str,
 ):
-    valid_page_ids = {"ccc", "partnership", "pca", "pca_scenario_comparison"}
+    valid_page_ids = {"ccc", "partnership", "pca_model", "pca_scenario_comparison"}
 
     if default_page_id not in valid_page_ids:
         raise ValueError(
@@ -55,13 +55,13 @@ def run_router(
             st.Page(
                 pca_analysis_page.render,
                 title="PCA Analysis Model",
-                url_path="pca-analysis",
-                default=default_page_id == "pca",
+                url_path="pca_model-analysis",
+                default=default_page_id == "pca_model",
             ),
             st.Page(
                 pca_scenario_comparison_page.render,
                 title="PCA Scenario Comparison",
-                url_path="pca-scenario-comparison",
+                url_path="pca_model-scenario-pca_comparison",
                 default=default_page_id == "pca_scenario_comparison",
             ),
             st.Page(

@@ -19,7 +19,7 @@ from src.application.use_cases.pca.model_pca_device_service_scenario import (
     ModelPcaDeviceServiceScenario,
 )
 from src.interface_adapters.controllers.pca_analysis_controller import PcaAnalysisController
-from src.gui.streamlit.screens.pca.model.results.pca_wage_fee_csv import pca_wage_fee_csv
+from src.gui.streamlit.screens.pca_model.results.pca_wage_fee_csv import pca_wage_fee_csv
 
 
 def trial(
@@ -177,7 +177,7 @@ def test_failed_comparison_does_not_publish_a_new_simulation_response():
 
     class Comparison:
         def calculate(self, *_args):
-            raise ValueError("comparison rejected")
+            raise ValueError("pca_comparison rejected")
 
     class Presenter:
         def __init__(self):
@@ -190,12 +190,12 @@ def test_failed_comparison_does_not_publish_a_new_simulation_response():
     presenter = Presenter()
     class DeviceController:
         def calculate(self, *_args):
-            raise ValueError("comparison rejected")
+            raise ValueError("pca_comparison rejected")
 
     controller = PcaAnalysisController(
         simulation, presenter, {}, {}, DeviceController(), Comparison(), object()
     )
-    with pytest.raises(ValueError, match="comparison rejected"):
+    with pytest.raises(ValueError, match="pca_comparison rejected"):
         controller.calculate(object(), 5)
     assert simulation.calls == 1
     assert presenter.responses == []

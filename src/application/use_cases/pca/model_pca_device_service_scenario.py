@@ -1,4 +1,4 @@
-# src/application/use_cases/pca/model_pca_device_service_scenario.py
+# src/application/use_cases/pca_model/model_pca_device_service_scenario.py
 
 from decimal import Decimal
 from types import MappingProxyType

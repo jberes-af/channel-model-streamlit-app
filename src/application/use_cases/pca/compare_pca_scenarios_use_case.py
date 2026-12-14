@@ -1,4 +1,4 @@
-# src/application/use_cases/pca/compare_pca_scenarios_use_case.py
+# src/application/use_cases/pca_model/compare_pca_scenarios_use_case.py
 
 from dataclasses import dataclass, replace
 from decimal import Decimal
@@ -25,6 +25,13 @@ from src.application.use_cases.pca.pca_scenario_comparison_dtos import (
     PcaScenarioComparisonResponse,
     PcaScenarioResult,
 )
+from src.application.use_cases.pca.compare_pca_payment_arrangements_use_case import (
+    ComparePcaPaymentArrangementsUseCase,
+)
+from src.application.use_cases.pca.pca_payment_arrangement_dtos import (
+    PcaPaymentComparisonRequest,
+    PcaPaymentScenarioSource,
+)
 
 ZERO = Decimal("0")
 ONE = Decimal("1")
@@ -48,13 +55,39 @@ class ComparePcaScenariosUseCase:
         self,
         simulator: RunPcaAnalysisUseCase | None = None,
         device_service: ModelPcaDeviceServiceScenario | None = None,
+        payment_arrangements: ComparePcaPaymentArrangementsUseCase | None = None,
     ) -> None:
         self._simulator = simulator or RunPcaAnalysisUseCase()
         self._device_service = device_service or ModelPcaDeviceServiceScenario()
+        self._payment_arrangements = (
+            payment_arrangements or ComparePcaPaymentArrangementsUseCase()
+        )
 
     def count_scenarios(self, request: PcaScenarioComparisonRequest) -> int:
         _validate_request(request, enforce_maximum=False)
         return len(_scenario_specs(request))
+
+    def count_payment_arrangements(
+        self, request: PcaScenarioComparisonRequest
+    ) -> tuple[int, int, int, int]:
+        _validate_request(request, enforce_maximum=False)
+        specs = _scenario_specs(request)
+        benchmark_ids = {_payment_benchmark_id(spec, request) for spec in specs}
+        candidate_count = len(specs) * len(request.fixed_fee_candidates)
+        overlaps = sum(
+            1
+            for spec in specs
+            for fee in request.fixed_fee_candidates
+            if fee == request.payment_benchmark_fee
+            and spec.management_allocation.ccc_share == ZERO
+            and (
+                not spec.device_on
+                or (spec.device_allocation is not None
+                    and spec.device_allocation.ccc_share == ZERO)
+            )
+        )
+        total = candidate_count + len(benchmark_ids) - overlaps
+        return candidate_count, len(benchmark_ids), total, overlaps
 
     def execute(
         self, request: PcaScenarioComparisonRequest
@@ -66,12 +99,24 @@ class ComparePcaScenariosUseCase:
                 f"Scenario grid has {len(specs)} scenarios; configured maximum is "
                 f"{request.maximum_scenarios}. Reduce the selected candidates."
             )
+        _, _, arrangement_count, _ = (
+            self.count_payment_arrangements(request)
+        )
+        if arrangement_count > request.maximum_payment_arrangements:
+            raise ValueError(
+                f"Payment arrangement grid has {arrangement_count} distinct "
+                f"arrangements; configured maximum is "
+                f"{request.maximum_payment_arrangements}. Reduce selected fees "
+                "or allocation candidates."
+            )
 
         base = request.base_request
         workload_modes = tuple(dict.fromkeys(
             (spec.session_count_mode, spec.session_duration_mode) for spec in specs
         ))
         results: list[PcaScenarioResult] = []
+        candidate_sources: list[PcaPaymentScenarioSource] = []
+        benchmark_sources: dict[str, PcaPaymentScenarioSource] = {}
         for count_mode, duration_mode in workload_modes:
             workload_request = replace(
                 base,
@@ -106,6 +151,37 @@ class ComparePcaScenariosUseCase:
                     component_result.trials,
                     base.bundled_fee_per_patient_month,
                 ))
+                candidate_sources.append(_payment_source(
+                    scenario_request,
+                    spec,
+                    workload_response,
+                    component_result.trials,
+                    request,
+                ))
+
+            matched_specs = tuple(
+                spec for spec in specs
+                if spec.session_count_mode == count_mode
+                and spec.session_duration_mode == duration_mode
+            )
+            for benchmark_spec in _benchmark_specs(matched_specs):
+                benchmark_source = _payment_benchmark_source(
+                    workload_request,
+                    benchmark_spec,
+                    workload_response,
+                    request,
+                    self._device_service,
+                )
+                benchmark_sources[benchmark_source.benchmark_id] = benchmark_source
+
+        payment_response = self._payment_arrangements.execute(
+            PcaPaymentComparisonRequest(
+                fixed_fee_candidates=request.fixed_fee_candidates,
+                benchmark_fee=request.payment_benchmark_fee,
+                candidate_sources=tuple(candidate_sources),
+                benchmark_sources=tuple(benchmark_sources.values()),
+            )
+        )
 
         ranked = tuple(sorted(results, key=_funding_rank, reverse=True))
         return PcaScenarioComparisonResponse(
@@ -118,6 +194,7 @@ class ComparePcaScenariosUseCase:
             ),
             scenario_count=len(ranked),
             scenarios=ranked,
+            payment_comparison=payment_response,
         )
 
 
@@ -140,6 +217,129 @@ def _request_for_spec(
             device_allocation.practitioner_share if device_allocation else ZERO
         ),
         ccc_device_collection_share=(device_allocation.ccc_share if device_allocation else ZERO),
+    )
+
+
+def _benchmark_specs(
+    specs: tuple[_ScenarioSpec, ...],
+) -> tuple[_ScenarioSpec, ...]:
+    benchmarks: dict[str, _ScenarioSpec] = {}
+    for spec in specs:
+        benchmark = _ScenarioSpec(
+            session_count_mode=spec.session_count_mode,
+            session_duration_mode=spec.session_duration_mode,
+            device_on=spec.device_on,
+            management_allocation=PcaScenarioAllocation(
+                practitioner_share=spec.management_allocation.practitioner_share,
+                ccc_share=ZERO,
+            ),
+            device_allocation=(
+                PcaScenarioAllocation(
+                    practitioner_share=spec.device_allocation.practitioner_share,
+                    ccc_share=ZERO,
+                ) if spec.device_on and spec.device_allocation else None
+            ),
+        )
+        key = (
+            benchmark.session_count_mode,
+            benchmark.session_duration_mode,
+            benchmark.device_on,
+            benchmark.management_allocation.practitioner_share,
+            benchmark.device_allocation.practitioner_share
+            if benchmark.device_allocation else ZERO,
+        )
+        benchmarks.setdefault(str(key), benchmark)
+    return tuple(benchmarks.values())
+
+
+def _payment_benchmark_id(
+    spec: _ScenarioSpec,
+    request: PcaScenarioComparisonRequest,
+) -> str:
+    device_allocation = spec.device_allocation
+    weights = request.device_day_band_weights if spec.device_on else EXCLUDED_WEIGHTS
+    eligibility = request.device_service_eligibility if spec.device_on else ZERO
+    values = (
+        spec.session_count_mode,
+        spec.session_duration_mode,
+        "on" if spec.device_on else "off",
+        spec.management_allocation.practitioner_share,
+        device_allocation.practitioner_share if device_allocation else ZERO,
+        *weights,
+        eligibility,
+    )
+    return "benchmark|" + "|".join(str(value) for value in values)
+
+
+def _payment_source(
+    scenario_request: PcaAnalysisRequest,
+    spec: _ScenarioSpec,
+    workload_response: PcaAnalysisResponse,
+    device_trials,
+    comparison_request: PcaScenarioComparisonRequest,
+) -> PcaPaymentScenarioSource:
+    device_allocation = spec.device_allocation
+    device_practitioner = (
+        device_allocation.practitioner_share if device_allocation else ZERO
+    )
+    device_ccc = device_allocation.ccc_share if device_allocation else ZERO
+    benchmark_id = _payment_benchmark_id(spec, comparison_request)
+    scenario_id = "candidate|" + "|".join(str(value) for value in (
+        spec.session_count_mode,
+        spec.session_duration_mode,
+        "on" if spec.device_on else "off",
+        spec.management_allocation.practitioner_share,
+        spec.management_allocation.ccc_share,
+        device_practitioner,
+        device_ccc,
+    ))
+    return PcaPaymentScenarioSource(
+        scenario_id=scenario_id,
+        benchmark_id=benchmark_id,
+        session_count_mode=spec.session_count_mode,
+        session_duration_mode=spec.session_duration_mode,
+        device_monitoring="On" if spec.device_on else "Off",
+        management_practitioner_share=spec.management_allocation.practitioner_share,
+        management_ccc_share=spec.management_allocation.ccc_share,
+        device_practitioner_share=device_practitioner,
+        device_ccc_share=device_ccc,
+        include_device=spec.device_on,
+        device_day_band_weights=scenario_request.device_day_band_weights,
+        device_service_eligibility=scenario_request.device_service_eligibility,
+        source_simulation_id=0,
+        random_seed=workload_response.random_seed,
+        requested_trial_count=workload_response.requested_trial_count,
+        incomplete_trial_count=workload_response.incomplete_trial_count,
+        paid_hours=scenario_request.weekly_paid_hours * scenario_request.weeks_per_month,
+        hourly_wage=scenario_request.pca_hourly_wage,
+        management_trials=workload_response.management_trial_summaries,
+        device_trials=tuple(device_trials),
+    )
+
+
+def _payment_benchmark_source(
+    workload_request: PcaAnalysisRequest,
+    spec: _ScenarioSpec,
+    workload_response: PcaAnalysisResponse,
+    comparison_request: PcaScenarioComparisonRequest,
+    device_service: ModelPcaDeviceServiceScenario,
+) -> PcaPaymentScenarioSource:
+    scenario_request = _request_for_spec(
+        workload_request,
+        spec,
+        device_day_band_weights=comparison_request.device_day_band_weights,
+        device_service_eligibility=comparison_request.device_service_eligibility,
+    )
+    validate_request(scenario_request)
+    component_result = device_service.execute(
+        _device_service_request(scenario_request, workload_response)
+    )
+    return _payment_source(
+        scenario_request,
+        spec,
+        workload_response,
+        component_result.trials,
+        comparison_request,
     )
 
 
@@ -328,6 +528,21 @@ def _validate_request(
         raise ValueError("Session-count mode candidates must be unique.")
     if len(set(request.session_duration_modes)) != len(request.session_duration_modes):
         raise ValueError("Session-duration mode candidates must be unique.")
+    if not request.fixed_fee_candidates:
+        raise ValueError("Select at least one fixed CCC fee candidate.")
+    if len(set(request.fixed_fee_candidates)) != len(request.fixed_fee_candidates):
+        raise ValueError("Fixed CCC fee candidates must be unique.")
+    if any(
+        not isinstance(fee, Decimal) or not fee.is_finite() or fee < ZERO
+        for fee in request.fixed_fee_candidates
+    ):
+        raise ValueError("Fixed CCC fee candidates must be finite and nonnegative.")
+    if (
+        not isinstance(request.payment_benchmark_fee, Decimal)
+        or not request.payment_benchmark_fee.is_finite()
+        or request.payment_benchmark_fee < ZERO
+    ):
+        raise ValueError("Payment benchmark fee must be finite and nonnegative.")
     for mode in request.session_count_modes:
         if isinstance(mode, bool) or not isinstance(mode, int):
             raise ValueError("Session-count modes must be integers.")
@@ -365,6 +580,7 @@ def _validate_request(
     for name, value in (
         ("Trials per scenario", request.trials_per_scenario),
         ("Maximum scenarios", request.maximum_scenarios),
+        ("Maximum payment arrangements", request.maximum_payment_arrangements),
     ):
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
             raise ValueError(f"{name} must be a positive integer.")

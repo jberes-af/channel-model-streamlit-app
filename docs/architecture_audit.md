@@ -34,7 +34,7 @@ import streamlit as st
 st.html(
     """
     <style>
-    .st-key-pca-green-metrics [data-testid="stMetric"] {
+    .st-key-pca_model-green-metrics [data-testid="stMetric"] {
         background-color: #EAF6EE;
         border: 1px solid #C8E6D0;
         border-radius: 0.5rem;
@@ -44,7 +44,7 @@ st.html(
     """
 )
 
-with st.container(key="pca-green-metrics"):
+with st.container(key="pca_model-green-metrics"):
     col1, col2 = st.columns(2)
 
     with col1:

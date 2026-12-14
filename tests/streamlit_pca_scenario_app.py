@@ -3,7 +3,7 @@
 from decimal import Decimal
 import streamlit as st
 
-from src.gui.streamlit.screens.pca.comparison.page_pca_comparison import (
+from src.gui.streamlit.screens.pca_comparison.page_pca_comparison import (
     PcaScenarioComparisonPage,
 )
 from src.gui.streamlit.state.session_view_model_holder import SessionViewModelHolder
@@ -34,6 +34,9 @@ settings = PcaScenarioComparisonSettings(
     device_service_eligibility=Decimal(1),
     trials_per_scenario=2,
     maximum_scenarios=10,
+    fixed_fee_candidates=(Decimal("20"), Decimal("25"), Decimal("30")),
+    maximum_payment_arrangements=100,
+    payment_benchmark_fee=Decimal("50"),
 )
 scenario = build_pca_scenario_comparison_dependencies(settings)
 _comparison_use_case = scenario.controller._use_case
@@ -42,6 +45,9 @@ _comparison_use_case = scenario.controller._use_case
 class _CountingUseCase:
     def count_scenarios(self, request):
         return _comparison_use_case.count_scenarios(request)
+
+    def count_payment_arrangements(self, request):
+        return _comparison_use_case.count_payment_arrangements(request)
 
     def execute(self, request):
         st.session_state["scenario_test_comparison_calls"] = (

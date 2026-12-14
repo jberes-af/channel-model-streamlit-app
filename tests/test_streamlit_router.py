@@ -31,7 +31,7 @@ def test_router_registers_only_bound_render_methods_in_sidebar(monkeypatch):
     monkeypatch.setattr(router.st, "Page", page)
     monkeypatch.setattr(router.st, "navigation", navigation)
     router._validate_pages("pca_scenario_comparison")
-    router.run_router("pca", ccc, partnership, pca, scenario)
+    router.run_router("pca_model", ccc, partnership, pca, scenario)
 
     assert len(page_defs) == 4
     expected_pages = {
@@ -52,7 +52,7 @@ def test_router_registers_only_bound_render_methods_in_sidebar(monkeypatch):
             pca,
             {
                 "title": "PCA Analysis Model",
-                "url_path": "pca-analysis",
+                "url_path": "pca_model-analysis",
                 "default": True,
             },
         ),
@@ -60,7 +60,7 @@ def test_router_registers_only_bound_render_methods_in_sidebar(monkeypatch):
             scenario,
             {
                 "title": "PCA Scenario Comparison",
-                "url_path": "pca-scenario-comparison",
+                "url_path": "pca_model-scenario-pca_comparison",
                 "default": False,
             },
         ),

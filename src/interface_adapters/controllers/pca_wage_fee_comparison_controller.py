@@ -30,7 +30,7 @@ class PcaWageFeeComparisonController:
         response: PcaAnalysisResponse,
     ) -> PcaWageFeeComparisonViewModel:
         if response.device_service is None:
-            raise ValueError("Device-service results must be prepared before fee comparison.")
+            raise ValueError("Device-service results must be prepared before fee pca_comparison.")
         comparison_request = PcaWageFeeComparisonRequest(
             source_simulation_id=source_simulation_id,
             random_seed=response.random_seed,

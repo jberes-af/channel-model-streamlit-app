@@ -56,7 +56,7 @@ def test_run_model_presents_comparison_once_and_draft_changes_keep_last_result()
     assert collection_splits.valid_trial_count == saved.response.valid_trial_count
     assert collection_splits.fixed_ccc_fee_per_patient_month == 50
     assert any(
-        metric.label == "Post-practitioner collections"
+        metric.label == "Post-Practitioner Collections"
         and metric.value
         == f"${collection_splits.per_patient_summaries['post_practitioner_pool'].mean:,.2f}"
         for metric in app.metric

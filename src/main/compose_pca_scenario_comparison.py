@@ -5,6 +5,9 @@ from dataclasses import dataclass
 from src.application.use_cases.pca.compare_pca_scenarios_use_case import (
     ComparePcaScenariosUseCase,
 )
+from src.application.use_cases.pca.compare_pca_payment_arrangements_use_case import (
+    ComparePcaPaymentArrangementsUseCase,
+)
 from src.application.use_cases.pca.pca_scenario_comparison_dtos import (
     PcaScenarioComparisonSettings,
 )
@@ -26,7 +29,9 @@ def build_pca_scenario_comparison_dependencies(
 ) -> PcaScenarioComparisonDependencies:
     return PcaScenarioComparisonDependencies(
         controller=PcaScenarioComparisonController(
-            ComparePcaScenariosUseCase(),
+            ComparePcaScenariosUseCase(
+                payment_arrangements=ComparePcaPaymentArrangementsUseCase()
+            ),
             PcaScenarioComparisonPresenter(),
             settings,
         )

@@ -1,4 +1,4 @@
-# src/application/use_cases/pca/pca_device_service_dtos.py
+# src/application/use_cases/pca_model/pca_device_service_dtos.py
 
 from __future__ import annotations
 
@@ -18,6 +18,9 @@ class PcaManagementTrialSummary:
     code_reference_amounts: Mapping[str, Decimal]
     reference_amount: Decimal
     expected_collections: Decimal
+    delivered_sessions: int | None = None
+    total_patient_session_minutes: Decimal | None = None
+    available_patient_session_minutes: Decimal | None = None
 
 
 @dataclass(frozen=True)
