@@ -24,14 +24,14 @@ from src.interface_adapters.controllers.pca_collection_splits_controller import 
 
 class PcaAnalysisController:
     def __init__(
-        self,
-        use_case: RunPcaAnalysisUseCase,
-        presenter: PcaAnalysisPresenter,
-        management_code_prices: Mapping[str, Decimal],
-        device_code_prices: Mapping[str, Decimal],
-        device_service_controller: PcaDeviceServiceController,
-        wage_fee_comparison_controller: PcaWageFeeComparisonController,
-        collection_splits_controller: PcaCollectionSplitsController,
+            self,
+            use_case: RunPcaAnalysisUseCase,
+            presenter: PcaAnalysisPresenter,
+            management_code_prices: Mapping[str, Decimal],
+            device_code_prices: Mapping[str, Decimal],
+            device_service_controller: PcaDeviceServiceController,
+            wage_fee_comparison_controller: PcaWageFeeComparisonController,
+            collection_splits_controller: PcaCollectionSplitsController,
     ) -> None:
         self._use_case = use_case
         self._presenter = presenter
@@ -41,7 +41,10 @@ class PcaAnalysisController:
         self._wage_fee_comparison_controller = wage_fee_comparison_controller
         self._collection_splits_controller = collection_splits_controller
 
-    def prepare_request(self, inputs: PcaAnalysisInputs) -> PcaAnalysisRequest:
+    def prepare_request(
+            self,
+            inputs: PcaAnalysisInputs,
+    ) -> PcaAnalysisRequest:
         count_distribution = inputs.session_count_distribution
         count_values = (
             count_distribution.minimum,
@@ -96,7 +99,7 @@ class PcaAnalysisController:
         return request
 
     def calculate(
-        self, request: PcaAnalysisRequest, source_simulation_id: int
+            self, request: PcaAnalysisRequest, source_simulation_id: int
     ) -> None:
         response = self._use_case.execute(request)
         device_service = self._device_service_controller.calculate(request, response)

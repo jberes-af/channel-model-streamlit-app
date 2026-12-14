@@ -89,9 +89,9 @@ PCA_DEFAULT_INPUTS = PcaAnalysisInputs(
     ccc_device_collection_share=Decimal(CCC_DEVICE_COLLECTION_SHARE),
     include_device_service_scenario=INCLUDE_DEVICE_SERVICE_SCENARIO,
     device_day_band_weights=(
-        Decimal("0"),
-        Decimal("0"),
-        Decimal("0")
+        Decimal("0.07"),
+        Decimal("0.43"),
+        Decimal("0.50")
     ),
     device_service_eligibility=Decimal(DEVICE_SERVICE_ELIGIBILITY),
     qualifying_management_time_share=Decimal(QUALIFYING_MANAGEMENT_TIME_SHARE),
