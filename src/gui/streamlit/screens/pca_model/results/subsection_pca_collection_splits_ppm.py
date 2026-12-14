@@ -4,16 +4,17 @@ from decimal import Decimal
 
 import streamlit as st
 
+from src.gui.streamlit.screens.pca_shared.pca_state_keys import (
+    PCA_MODEL_SPLITS_P_PM_EXPANDER_KEY
+)
 from src.gui.streamlit.screens.pca_shared.utils_pca_format import (
     format_metric_card_pink_collections_per_unit,
-    format_metric_card_green_collections_per_unit
-
+    format_metric_card_green_collections_per_unit,
+    format_expander_pca_model_collections_splits_ppm,
 )
 from src.interface_adapters.view_models.pca_collection_splits_view_model import (
     PcaCollectionSplitsViewModel,
 )
-
-EXPANDER_KEY = "pca_additive_ccc_collection_splits_expander"
 
 
 def _money(value: Decimal | None) -> str:
@@ -40,7 +41,8 @@ def _render_alerta_receipts(
                 border=True,
                 help=(
                     "Available to Alerta Family per patient-month "
-                    "before its costs. A negative value is a "
+                    "before its costs. Includes RTM collection share "
+                    "and any agreed fees. A negative value is a "
                     "funding shortfall."
                 ),
             )
@@ -69,12 +71,11 @@ def _render_metrics(
         summary = summaries.get(key)
         return summary.mean if summary is not None else None
 
-
     # --- RECEIPTS BY RECIPIENT
 
     first_row = st.columns(4, gap="small")
     first_row[0].metric(
-        "Post-Practitioner Collections",
+        "Practitioner Receipts",
         _money(mean("practitioner_receipts")),
         border=True,
     )
@@ -82,6 +83,7 @@ def _render_metrics(
         "CCC Total Receipts",
         _money(mean("ccc_total_payment")),
         border=True,
+        help="Includes RTM collection share and any agreed fees."
     )
 
     alerta_mean = mean("alerta_available_collections")
@@ -247,10 +249,11 @@ def _render_distribution_details(
 def render_pca_collection_splits_section(
         view_model: PcaCollectionSplitsViewModel | None,
 ) -> None:
+    format_expander_pca_model_collections_splits_ppm()
     with st.expander(
             "Collection Splits per Patient",
             expanded=False,
-            key=EXPANDER_KEY,
+            key=PCA_MODEL_SPLITS_P_PM_EXPANDER_KEY,
     ):
         if view_model is None:
             st.info("Run PCA Analysis again to publish collection-split results.")

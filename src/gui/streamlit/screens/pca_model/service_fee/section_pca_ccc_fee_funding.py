@@ -3,7 +3,7 @@
 import streamlit as st
 
 from src.gui.streamlit.screens.pca_shared.utils_pca_format import (
-    _format_expander_pca_ccc_fee_funding,
+    format_expander_pca_ccc_fee_funding,
     format_metric_card_pink,
     format_metric_card_white,
     format_metric_card_green,
@@ -310,7 +310,7 @@ def render_ccc_fee_funding_analysis(
 ) -> None:
     result = view_model.analysis
 
-    _format_expander_pca_ccc_fee_funding()
+    format_expander_pca_ccc_fee_funding()
 
     with st.expander(
             "CCC Fee Funding",

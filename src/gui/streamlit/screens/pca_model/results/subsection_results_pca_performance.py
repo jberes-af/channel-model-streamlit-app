@@ -15,8 +15,8 @@ from src.gui.streamlit.screens.pca_shared.pca_shared import (
     metric_summaries_to_tables_rows,
 )
 from src.gui.streamlit.screens.pca_shared.utils_pca_format import (
-    _format_expander_pca_results_pca_workload,
-    _format_expander_pca_results_pca_workload2,
+    format_expander_pca_results_pca_workload,
+    format_expander_pca_results_pca_workload2,
     format_metric_card_peach2,
     format_metric_card_peach3,
 )
@@ -227,7 +227,7 @@ def _lookup_pca_metrics(
 def render_pca_results_pca_performance(
         result: PcaAnalysisResponse,
 ):
-    _format_expander_pca_results_pca_workload()
+    format_expander_pca_results_pca_workload()
 
     with st.expander(
             label="PCA Capacity & Workload",
@@ -269,7 +269,7 @@ def render_pca_results_pca_performance(
             metric_minutes_per_session=metrics_results[5],
         )
 
-        _format_expander_pca_results_pca_workload2()
+        format_expander_pca_results_pca_workload2()
 
         with st.expander(
                 "Workload Analysis Details",

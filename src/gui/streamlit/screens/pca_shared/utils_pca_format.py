@@ -9,7 +9,9 @@ from src.gui.streamlit.screens.pca_shared.pca_state_keys import (
     PCA_COMPARE_VALIDATION_CHECK_EXPANDER_KEY,
     PCA_COMPARE_SCENARIOS_USE_LAST_BUTTON_KEY,
     PCA_COMPARE_USE_CONFIGURED_BUTTON_KEY,
+    PCA_MODEL_SPLITS_P_PM_EXPANDER_KEY,
 )
+
 
 DARK_ORANGE: str = "#D4861E"
 WHITE: str = "#FFFFFF"
@@ -273,7 +275,6 @@ def format_metric_card_pink_pca_wages_fee2() -> None:
     )
 
 
-
 def format_metric_card_green_pca_wages_fee2() -> None:
     st.html(
         """
@@ -285,18 +286,6 @@ def format_metric_card_green_pca_wages_fee2() -> None:
         </style>
         """
     )
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def format_metric_card_pink_compare_gap() -> None:
@@ -359,7 +348,6 @@ def format_metric_card_green_compare_validation_fee_v_receipts() -> None:
     )
 
 
-
 def format_metric_card_pink_collections_per_unit() -> None:
     st.html(
         """
@@ -386,7 +374,7 @@ def format_metric_card_green_collections_per_unit() -> None:
 
 # --- EXPANDERS
 
-def _format_expander_pca_availability() -> None:
+def format_expander_pca_availability() -> None:
     st.html(
         """
         <style>
@@ -403,7 +391,7 @@ def _format_expander_pca_availability() -> None:
     )
 
 
-def _format_expander_pca_distribution() -> None:
+def format_expander_pca_distribution() -> None:
     st.html(
         """
         <style>
@@ -437,7 +425,7 @@ def format_expander_pca_revenue_sharing() -> None:
     )
 
 
-def _format_expander_pca_rtm_reimbursement() -> None:
+def format_expander_pca_rtm_reimbursement() -> None:
     st.html(
         """
         <style>
@@ -454,7 +442,7 @@ def _format_expander_pca_rtm_reimbursement() -> None:
     )
 
 
-def _format_expander_pca_simulation() -> None:
+def format_expander_pca_simulation() -> None:
     st.html(
         """
         <style>
@@ -471,7 +459,7 @@ def _format_expander_pca_simulation() -> None:
     )
 
 
-def _format_expander_pca_results_rtm_activity() -> None:
+def format_expander_pca_results_rtm_activity() -> None:
     st.html(
         """
         <style>
@@ -488,7 +476,7 @@ def _format_expander_pca_results_rtm_activity() -> None:
     )
 
 
-def _format_expander_pca_results_pca_workload() -> None:
+def format_expander_pca_results_pca_workload() -> None:
     st.html(
         """
         <style>
@@ -505,7 +493,7 @@ def _format_expander_pca_results_pca_workload() -> None:
     )
 
 
-def _format_expander_pca_results_pca_workload2() -> None:
+def format_expander_pca_results_pca_workload2() -> None:
     st.html(
         """
         <style>
@@ -521,7 +509,7 @@ def _format_expander_pca_results_pca_workload2() -> None:
     )
 
 
-def _format_expander_pca_results_collections_share() -> None:
+def format_expander_pca_results_collections_share() -> None:
     st.html(
         """
         <style>
@@ -538,7 +526,7 @@ def _format_expander_pca_results_collections_share() -> None:
     )
 
 
-def _format_expander_pca_results_ccc_fee() -> None:
+def format_expander_pca_results_ccc_fee() -> None:
     st.html(
         """
         <style>
@@ -555,7 +543,7 @@ def _format_expander_pca_results_ccc_fee() -> None:
     )
 
 
-def _format_expander_pca_wage_fee_section() -> None:
+def format_expander_pca_wage_fee_section() -> None:
     st.html(
         """
         <style>
@@ -572,7 +560,7 @@ def _format_expander_pca_wage_fee_section() -> None:
     )
 
 
-def _format_expander_pca_ccc_fee_funding() -> None:
+def format_expander_pca_ccc_fee_funding() -> None:
     st.html(
         """
         <style>
@@ -589,7 +577,7 @@ def _format_expander_pca_ccc_fee_funding() -> None:
     )
 
 
-def _format_expander_pca_device_monitoring_included() -> None:
+def format_expander_pca_device_monitoring_included() -> None:
     st.html(
         f"""
         <style>
@@ -607,7 +595,7 @@ def _format_expander_pca_device_monitoring_included() -> None:
     )
 
 
-def _format_expander_pca_comparison_funding_ranking() -> None:
+def format_expander_pca_comparison_funding_ranking() -> None:
     st.html(
         """
         <style>
@@ -624,7 +612,7 @@ def _format_expander_pca_comparison_funding_ranking() -> None:
     )
 
 
-def _format_expander_pca_comparison_ref_scatter_plots() -> None:
+def format_expander_pca_comparison_ref_scatter_plots() -> None:
     st.html(
         """
         <style>
@@ -641,7 +629,7 @@ def _format_expander_pca_comparison_ref_scatter_plots() -> None:
     )
 
 
-def _format_expander_pca_comparison_base_assumptions() -> None:
+def format_expander_pca_comparison_base_assumptions() -> None:
     st.html(
         """
         <style>
@@ -658,7 +646,7 @@ def _format_expander_pca_comparison_base_assumptions() -> None:
     )
 
 
-def _format_expander_pca_comparison_input_parameters() -> None:
+def format_expander_pca_comparison_input_parameters() -> None:
     st.html(
         """
         <style>
@@ -675,7 +663,7 @@ def _format_expander_pca_comparison_input_parameters() -> None:
     )
 
 
-def _format_expander_pca_comparison_validation() -> None:
+def format_expander_pca_comparison_validation() -> None:
     st.html(
         f"""
         <style>
@@ -692,7 +680,7 @@ def _format_expander_pca_comparison_validation() -> None:
     )
 
 
-def _format_expander_pca_comparison_model_inputs_config() -> None:
+def format_expander_pca_comparison_model_inputs_config() -> None:
     st.html(
         """
         <style>
@@ -704,6 +692,23 @@ def _format_expander_pca_comparison_model_inputs_config() -> None:
             font-size: 1.25rem;
             font-weight: 500;
         }
+        </style>
+        """
+    )
+
+
+def format_expander_pca_model_collections_splits_ppm() -> None:
+    st.html(
+        f"""
+        <style>
+        .st-key-{PCA_MODEL_SPLITS_P_PM_EXPANDER_KEY} details {{
+            border: 1px solid #D0D5DD;
+            border-radius: 0.5rem;
+        }}
+        .st-key-{PCA_MODEL_SPLITS_P_PM_EXPANDER_KEY} summary p {{
+            font-size: 1.25rem;
+            font-weight: 500;
+        }}
         </style>
         """
     )

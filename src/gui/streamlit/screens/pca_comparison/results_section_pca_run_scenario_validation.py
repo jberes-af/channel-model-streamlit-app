@@ -8,10 +8,10 @@ from src.gui.streamlit.screens.pca_shared.pca_state_keys import (
     PCA_COMPARE_VALIDATION_CHECK_EXPANDER_KEY
 )
 from src.gui.streamlit.screens.pca_shared.utils_pca_format import (
-    _format_expander_pca_comparison_validation,
+    format_expander_pca_comparison_validation,
     format_metric_card_pink_compare_validation_net_af,
     format_metric_card_pink_compare_validation_fee_v_receipts,
-format_metric_card_green_compare_validation_fee_v_receipts,
+    format_metric_card_green_compare_validation_fee_v_receipts,
 )
 from src.interface_adapters.view_models.pca_run_scenario_validation_view_model import (
     PcaRunScenarioValidationViewModel,
@@ -256,7 +256,7 @@ def _render_fixed_fee(view_model: PcaRunScenarioValidationViewModel) -> None:
 def render_pca_run_scenario_validation_section(
         view_model: PcaRunScenarioValidationViewModel,
 ) -> None:
-    _format_expander_pca_comparison_validation()
+    format_expander_pca_comparison_validation()
     with st.expander(
             "Validation Check: PCA Run vs. Matching Scenario",
             expanded=False,

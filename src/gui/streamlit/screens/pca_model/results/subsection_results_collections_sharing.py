@@ -9,7 +9,7 @@ from src.gui.streamlit.screens.pca_model.results.subsection_results_collection_s
     extract_component_collection_splits,
 )
 from src.gui.streamlit.screens.pca_shared.utils_pca_format import (
-    _format_expander_pca_results_collections_share,
+    format_expander_pca_results_collections_share,
     format_metric_card_peach,
 )
 from src.interface_adapters.view_models.pca_device_service_view_model import (
@@ -105,7 +105,7 @@ def render_rtm_collections_sharing(
         response,
     )
 
-    _format_expander_pca_results_collections_share()
+    format_expander_pca_results_collections_share()
 
     with st.expander(
             "Monthly Collection Splits",

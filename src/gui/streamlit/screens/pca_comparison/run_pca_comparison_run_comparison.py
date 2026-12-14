@@ -27,7 +27,7 @@ from src.interface_adapters.view_models.pca_scenario_comparison_view_model impor
 )
 from src.gui.streamlit.screens.pca_shared.utils_pca_format import (
     format_button_compare_scenarios,
-    _format_expander_pca_comparison_funding_ranking,
+    format_expander_pca_comparison_funding_ranking,
 )
 
 
@@ -71,7 +71,7 @@ def render_run_comparison_button(
 def _render_funding_rank_section(
         response
 ):
-    _format_expander_pca_comparison_funding_ranking()
+    format_expander_pca_comparison_funding_ranking()
     with st.expander(
             label="**Funding Ranking**",
             expanded=False,

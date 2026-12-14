@@ -10,7 +10,7 @@ from src.gui.streamlit.screens.pca_shared.pca_shared import (
     to_decimal_type
 )
 from src.gui.streamlit.screens.pca_shared.utils_pca_format import (
-    _format_expander_pca_rtm_reimbursement
+    format_expander_pca_rtm_reimbursement
 )
 from src.interface_adapters.controllers.pca_analysis_inputs import PCA_DEFAULT_INPUTS
 
@@ -28,7 +28,7 @@ def render_rtm_reimbursement_assumptions(
 ) -> tuple[Decimal, Decimal, Decimal, Decimal]:
     # st.subheader("RTM management reimbursement assumptions")
 
-    _format_expander_pca_rtm_reimbursement()
+    format_expander_pca_rtm_reimbursement()
 
     with st.expander(
             label=title,

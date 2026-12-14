@@ -29,9 +29,9 @@ from src.gui.streamlit.screens.session_state_keys import (
     PCA_ANALYSIS_LAST_REQUEST_KEY,
 )
 from src.gui.streamlit.screens.pca_shared.utils_pca_format import (
-    _format_expander_pca_comparison_base_assumptions,
-    _format_expander_pca_comparison_input_parameters,
-    _format_expander_pca_comparison_model_inputs_config,
+    format_expander_pca_comparison_base_assumptions,
+    format_expander_pca_comparison_input_parameters,
+    format_expander_pca_comparison_model_inputs_config,
 )
 from src.gui.streamlit.screens.pca_comparison.run_pca_comparison_run_comparison import (
     render_run_comparison_button,
@@ -301,7 +301,7 @@ class PcaScenarioComparisonPage:
                 last_submitted,
             )
 
-        _format_expander_pca_comparison_model_inputs_config()
+        format_expander_pca_comparison_model_inputs_config()
 
         with st.expander(
                 "PCA Model Inputs Configuration",
@@ -332,7 +332,7 @@ class PcaScenarioComparisonPage:
             active_request: PcaAnalysisRequest,
     ):
 
-        _format_expander_pca_comparison_base_assumptions()
+        format_expander_pca_comparison_base_assumptions()
         with st.expander(
                 "Active Base Assumptions",
                 expanded=False,
@@ -352,7 +352,7 @@ class PcaScenarioComparisonPage:
             self,
             active_request: PcaAnalysisRequest,
     ) -> PreparedComparison:
-        _format_expander_pca_comparison_input_parameters()
+        format_expander_pca_comparison_input_parameters()
         with st.expander(
                 "Comparison Parameters",
                 expanded=False,

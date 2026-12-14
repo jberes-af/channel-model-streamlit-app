@@ -12,7 +12,7 @@ from src.gui.streamlit.screens.pca_shared.utils_pca_format import (
     format_metric_card_white_pca_wages_fee,
     format_metric_card_green_pca_wages_fee,
     # format_metric_card_peach_pca_wages_fee,
-    _format_expander_pca_wage_fee_section,
+    format_expander_pca_wage_fee_section,
     format_metric_card_pink_pca_wages_fee2,
     format_metric_card_green_pca_wages_fee2
 )
@@ -371,7 +371,7 @@ def _render_header(
 def render_pca_wages_fee_section(
         view_model: PcaWageFeeComparisonViewModel,
 ) -> None:
-    _format_expander_pca_wage_fee_section()
+    format_expander_pca_wage_fee_section()
 
     with st.expander(
             "PCA Wages & Available Collections",

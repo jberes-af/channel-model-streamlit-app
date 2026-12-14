@@ -13,7 +13,7 @@ from src.gui.streamlit.screens.pca_shared.pca_shared import (
     extract_metric_value,
 )
 from src.gui.streamlit.screens.pca_shared.utils_pca_format import (
-    _format_expander_pca_results_rtm_activity
+    format_expander_pca_results_rtm_activity
 )
 from src.gui.streamlit.screens.pca_model.results.subsection_results_device_service import (
     extract_device_monitoring_rows,
@@ -174,7 +174,7 @@ def render_patient_rtm_activity(
     minutes_metrics = _lookup_activity_metrics_minutes(code_rows)
     device_metrics = _lookup_activity_metrics_device(device_rows)
 
-    _format_expander_pca_results_rtm_activity()
+    format_expander_pca_results_rtm_activity()
 
     with st.expander(
             "RTM CPT Code Contributions",

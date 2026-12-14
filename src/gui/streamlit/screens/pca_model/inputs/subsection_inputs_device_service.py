@@ -5,7 +5,7 @@ from decimal import Decimal
 import streamlit as st
 
 from src.gui.streamlit.screens.pca_shared.utils_pca_format import (
-    _format_expander_pca_device_monitoring_included
+    format_expander_pca_device_monitoring_included
 )
 
 from src.gui.streamlit.screens.pca_shared.pca_state_keys import (
@@ -93,7 +93,7 @@ def render_device_service_assumptions(
     weights = EXCLUDED_DEVICE_WEIGHTS
     eligibility = ZERO
 
-    _format_expander_pca_device_monitoring_included()
+    format_expander_pca_device_monitoring_included()
 
     with st.expander(
             label=title,

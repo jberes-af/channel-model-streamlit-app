@@ -9,7 +9,7 @@ from src.gui.streamlit.screens.pca_shared.pca_shared import (
     PCA_INPUTS_TEXT_NOTES_LOOKUP,
 )
 from src.gui.streamlit.screens.pca_shared.utils_pca_format import (
-    _format_expander_pca_availability,
+    format_expander_pca_availability,
 )
 from src.interface_adapters.controllers.pca_analysis_inputs import PCA_DEFAULT_INPUTS
 
@@ -19,7 +19,7 @@ def render_pca_time_availability(
 ) -> PcaTimeAvailabilityInputs:
     # st.markdown("**PCA Availability**")
 
-    _format_expander_pca_availability()
+    format_expander_pca_availability()
 
     with st.expander(
         label=title,

@@ -39,3 +39,4 @@ PCA_COMPARE_VALIDATION_CHECK_EXPANDER_KEY = "pca_run_vs_matching_scenario_valida
 
 PCA_COMPARE_SCENARIOS_USE_LAST_BUTTON_KEY = "pca_model-compare-use-last-button-key"
 PCA_COMPARE_USE_CONFIGURED_BUTTON_KEY = "pca_compare_scenario_use_configured_defaults"
+PCA_MODEL_SPLITS_P_PM_EXPANDER_KEY = "pca_additive_ccc_collection_splits_expander"

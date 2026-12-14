@@ -13,7 +13,7 @@ from src.gui.streamlit.screens.pca_shared.pca_shared import (
     metric_summaries_to_tables_rows,
 )
 from src.gui.streamlit.screens.pca_shared.utils_pca_format import (
-    _format_expander_pca_results_ccc_fee,
+    format_expander_pca_results_ccc_fee,
 )
 
 
@@ -113,7 +113,7 @@ def _build_fee_table(
 def render_ccc_fee_analysis(
         result: PcaAnalysisResponse,
 ):
-    _format_expander_pca_results_ccc_fee()
+    format_expander_pca_results_ccc_fee()
     with st.expander(
             "Collection allocation and CCC fee pca_comparison",
             expanded=False,
