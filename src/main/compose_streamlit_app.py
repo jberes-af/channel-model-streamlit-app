@@ -104,4 +104,46 @@ def build_streamlit_app(
         path_file_favicon=project_root / FILE_NAME_FAVICON,
     )
 
+    """
+    def render_authenticated_phase(
+            *,
+            session: SessionContext,
+            app_container: AppContainer,
+            dashboard_dependencies: DashboardPageDependencies,
+            sensing_dependencies: SensingPageDependencies,
+    ) -> None:
+        if session.access_scope is None:
+            raise RuntimeError(
+                "Authenticated phase requires AccessScope."
+            )
+
+        render_router(
+            app_name=_APP_NAME,
+            default_route=_DEFAULT_ROUTE_ID,
+            container=app_container,
+            access_scope=session.access_scope,
+            dashboard_dependencies=dashboard_dependencies,
+            sensing_dependencies=sensing_dependencies,
+        )
+
+        if st.sidebar.button("Logout"):
+            logout()
+
+    def render_login_phase(authentication: AuthenticationContainer) -> None:
+        login_form = LoginForm(
+            auth_controller=authentication.auth_controller,
+            auth_presenter=authentication.auth_presenter,
+        )
+
+        login_form.render()
+
+    render_login_phase(
+        authentication=authentication,
+    )
+
+    render_authenticated_phase(
+        app=app,
+    )
+    """
+
     return app
